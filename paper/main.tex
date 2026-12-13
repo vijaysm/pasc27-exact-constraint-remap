@@ -377,11 +377,14 @@ where the right-hand side is the additional cost of refinement per transfer. Acc
 \section{Results}
 \label{sec:results}
 
-\paragraph{Verification on Testbed A}\label{sec:verif}
+\subsection{Learned limiters and weights on Testbed A}
+\label{sec:tbAres}
+
+\paragraph{Verification}\label{sec:verif}
 
 Under the shared quadrature, $\Rone$ and $\Rtwo$ converged at first and second order on $Y_2^2$, respectively (Table~\ref{tab:convergence}). The CAAS-limited learned outputs stayed within the source range and conserved the global integral to below $2\times10^{-14}$ relative error across five seeds. Without limiting, the combined overshoot and undershoot of $\Rtwo$ reached 21\% of the source range on the disk.
 
-\subsection{Limiter selection on unseen meshes (Design 1)}
+\paragraph{Limiter selection on unseen meshes (Design 1)}
 
 
 
@@ -389,7 +392,7 @@ Strict CAAS clipped smooth extrema on the four unseen pairs, increasing the maxi
 
 The reference labels favored extended bounds in most flagged training cells. Applying those labels reduced $L_1$ error by 0.4--4.9\% relative to the best fixed rule for each field. Since labels are selected before CAAS redistributes mass, this measured gain is not an upper bound on classifier performance.
 
-\subsection{Sparse weights on unseen meshes (Design 2)}
+\paragraph{Sparse weights on unseen meshes (Design 2)}
 
 
 
@@ -397,7 +400,7 @@ Optimizing field error improved on imitating overlap weights, but none of the le
 
 Projecting the finite-iteration Sinkhorn weights of 2A and 2B introduced small negative entries, with bound violations below $3\times10^{-6}$ of the source range. In contrast, nearly half the 2C weights were negative for seed~0. The learned bounds were feasible for every seed, and CAAS removed the violations with little change in the $L_2$ norm of the output.
 
-\subsection{Convergence beyond the training resolution}
+\paragraph{Convergence beyond the training resolution}
 
 \begin{table}[t]
 \caption{Testbed~A: normalized $L_2$ errors on $Y_2^2$ and successive orders; five-seed means for learned maps.}
@@ -424,8 +427,7 @@ On $\Omega_2$, with more than four times as many source cells as any training me
 
 For $\Rtwo$, strict bounds reduced the observed order on $Y_2^2$ to about one, while extended bounds retained at least second order on both smooth fields. On $\Omega_2$ the learned limiter incurred roughly twice the error of fixed extended bounds.
 
-\subsection{Drift under repeated two-way remapping}
-\label{sec:twoway}
+\paragraph{Drift under repeated two-way remapping}\label{sec:twoway}
 
 The single-transfer advantage of 2B reversed under repetition. After 100 round trips between jit2500 and vr4000, 2A tracked $\Rone$, 2C+CAAS (seed~0) reduced drift on both $Y_2^2$ and the bell, and strict CAAS-limited $\Rtwo$ had the least drift among the bounded maps. For every seed, 2B damped spherical harmonics more than $\Rone$ at every degree tested (1--40), after both one and 100 round trips. The same drift penalty appeared on the unstructured Testbed~B pair at $\Omega_0$: normalized $L_2$ drift on $Y_2^2$ after 100 trips was 0.263 for FV1 and 0.350--0.403 for 2B.
 
@@ -461,8 +463,10 @@ On $Y_2^2$, G2 converged at second order and G3 at third order (Table~\ref{tab:d
 Learning mattered more at second order and away from smooth fields. G2 was 2.7--8.3 times more accurate than G0 with $k=1$ and more accurate than 2B on every field (4.2 times on $Y_2^2$), but 1.2--3.8 times less accurate than $\Rtwo$. Two G3 seeds were 1.5--2.2 times more accurate than G0 on the other four fields but 11--13\% less accurate on $Y_2^2$. The third stopped at a higher training loss and trailed G0 everywhere.
 
 %% >>> FROM OVERLEAF (his Section 6, spatial results only; numbers as in his version)
-\subsection{Consistency projections under refinement}
-\label{sec:p2res}
+\subsection{Projections and learned corrections on Testbed B}
+\label{sec:tbBres}
+
+\paragraph{Consistency projections under refinement}\label{sec:p2res}
 
 \begin{table*}[t]
 \caption{Testbed~B: relative $L_2$ error on $\Omega_3$ and observed order from $\Omega_2$ to $\Omega_3$ (parentheses).}
@@ -485,8 +489,7 @@ bilinear / linear & 1.0e-4 (2.0) & 2.6e-4 (2.0) & 4.4e-2 (0.5) & 9.5e-5 (2.0) & 
 
 Piecewise constant aggregation reduced the observed order of FV2 on $Y_2^2$ to about one on both Testbed~B pairs, consistent with the cellwise defect in Proposition~\ref{prop:defect}. Linear aggregation restored measured orders of 2.05 and 2.03 on the structured and unstructured pairs, respectively (Table~\ref{tab:p2}). Neither projection improved the half-order convergence on the discontinuous cap. On the shallow-water data, $\PP$ reduced error on the coarser pairs but increased it on $\Omega_3$, whereas FV2+$\PPt$ matched or improved on FV2 throughout and conserved the global integral to roundoff. In a separate two-core benchmark with a cached factorization, applying $\PPt$ to three fields took 1--312\,ms per transfer across the two mesh families.
 
-\subsection{Learned corrections (Design 3)}
-\label{sec:d3res}
+\paragraph{Learned corrections (Design 3)}\label{sec:d3res}
 
 \begin{table*}[t]
 \caption{Heat-flux error relative to FV2+$\PPt$ on the same meshes: paired reductions for shallow water (95\% bootstrap intervals on the test set), error ratios for analytic flows (wins among five seeds).}
@@ -516,8 +519,7 @@ Changing the flow structure gave a different result. Every graph correction incu
 
 In additional structured-pair runs (42 of 49 planned), the $\Omega_0$ SFNO with Cartesian velocities improved on FV2+$\PPt$ for TC2, while its latitude--longitude counterpart did not, even with longer training. Neither rotating the graph model's training data nor adding analytic flow families removed its TC2 penalty. On $\Omega_2$, the half-data runs retained nearly all of the full-data heat-flux gain, while the quarter-data runs retained a smaller but substantial gain. These comparisons used two and three seeds, respectively. The additional flow-family datasets were regenerated under different library versions and did not reproduce the reference checksums.
 
-\subsection{Matched cost}
-\label{sec:matched}
+\paragraph{Matched cost}\label{sec:matched}
 
 \begin{table}[t]
 \caption{Structured pair on Polaris: ms per atmosphere hour plus two transfers (32 CPU cores or one A100), and relative heat-flux error (five-seed mean for the graph network).}
@@ -542,8 +544,10 @@ The two classical baselines on $\Omega_2$ differed by about 1.8\% between pipeli
 %% <<< FROM OVERLEAF
 
 %% >>> v3 (Dec 11): zero-shot results of Designs 1 and 2 on exact supermesh pairs (merged in v8; the Testbed B table moved to prose)
-\subsection{Designs 1 and 2 on new mesh pairs}
-\label{sec:crossmesh}
+\subsection{Zero-shot transfer to new meshes}
+\label{sec:zeroshotres}
+
+\paragraph{Designs 1 and 2 on native cells}\label{sec:crossmesh}
 
 Without retraining on the unstructured Testbed~B pair, Design~1 occasionally improved on FV2+$\PPt$ on $\Omega_0$ and $\Omega_1$, but its five-seed mean never improved on fixed extended bounds. Design~2 retained roughly first-order convergence: 2B improved on FV1 throughout, yet its error relative to FV2+$\PPt$ roughly doubled from $\Omega_2$ to $\Omega_3$ on $Y_2^2$, TC2 and RH4. All learned outputs conserved to roundoff on this mesh family, and only 2A and 2B showed small violations of the cap range.
 
@@ -571,8 +575,7 @@ On the four native cell-type pairs, 2B again improved on FV1, but the error gap 
 
 Polar source cells on LL$\to$CS and LL$\to$Vor could occupy only a small fraction of their dominant target cell. Imposing every source constraint made the projection ill-conditioned, with global conservation errors as large as 35\% after refinement. Merging at $\tau=1$ stabilized the solve on both pairs and left the cubed-sphere sources unchanged. However, the merged projection was less accurate than FV2 on the finer LL-source pairs, despite the improvement in conditioning.
 
-\subsection{Ocean target with land holes}
-\label{sec:masked}
+\paragraph{Ocean target with land holes}\label{sec:masked}
 
 \begin{figure}[t]
 \centering
@@ -589,8 +592,7 @@ Constraining only source cells at least half covered by ocean, together with the
 %% v11: commented out with the vortex figure
 %Figure~\ref{fig:masked-vortex} shows what the learned limiter retained on an unseen smooth field: the vortex structure is visible after transfer from cubed-sphere source cells to the masked Voronoi ocean target. The signed difference is evaluated against independent target cell averages; fixed extended bounds were slightly more accurate in this case.
 
-\subsection{Monotonicity on rough fields}
-\label{sec:monotone}
+\paragraph{Monotonicity on rough fields}\label{sec:monotone}
 
 
 On the native-cell pairs and the unstructured Testbed~B pairs $\Omega_1$ and $\Omega_2$, FV1 and limited FV2 respected the extended local bounds on the discontinuous cap and land indicator. FV2+$\PPt$ could violate them over much of the target, particularly on land. Applying extended CAAS after projection restored the bounds and often gave the lowest error, but increased the maximum source-consistency residual from below $5\times10^{-13}$ of the source range to 5--25\% on the cap and 10--59\% on land. On the oscillatory $Y_{16}^{32}$ field the unlimited maps were the most accurate.
@@ -611,25 +613,16 @@ Design~1 respected its selected bounds, though choosing global bounds allowed lo
 %% <<< v3
 
 %% ===================================================================
-\section{Discussion}
-\label{sec:discussion}
-
-\paragraph{What learning contributed} For Design~1, even bounds selected from the reference field before mass redistribution offered little over a fixed rule. Design~2G shows that skipping the intersection does not cap the order. Design~3 had a different opportunity: the same source integrals admit many target fields, and Eq.~\eqref{eq:split} identifies which part of their difference can be learned without changing those integrals.
-
-\paragraph{Generalization and safeguards} The heat-flux advantage survived a change of amplitude but not of flow structure, and neither rotation nor added flow families removed the TC2 penalty. The better TC2 result of the SFNO with Cartesian velocity suggests that input representation matters. Since conservation cannot detect an inaccurate correction, a coupler might monitor $P\delta$ relative to the classical field and revert to the uncorrected map, although this safeguard remains untested.
-
-
-\paragraph{Cost and scope} After the candidate search and feature construction, assembling all three weight maps together took 3.8--5.5\,s per Testbed~A pair in Python, whereas parallel intersection and weight generation~\cite{CrociFarrell2020,Mahadevan2020} were not timed on the same meshes. Design~2G was tested on Testbed~A only, with three seeds (one trained poorly), quadrature second moments and no setup timing. Testbed~A shares one quadrature between overlaps and reference values, the shallow-water tests omit coupled feedback, the native-mesh tests use great-circle edges and a centroid-based land mask, thresholds were chosen empirically, and the finest polar and coastal comparisons rest on one refinement step.
-
-%% ===================================================================
-\section{Conclusions}
+\section{Conclusions and Future Work}
 \label{sec:conclusions}
 
 A coupler cannot accept a remap that loses mass or creates extrema, however accurate it is on average, and a neural operator offers neither guarantee by itself. We have presented three hybrid designs in which an exact constraint layer follows the network, and the results answer the question of the title affirmatively wherever the constraints are feasible. The layers enforced conservation and, where imposed, bounds, source-cell integrals or polynomial reproduction on mesh pairs, resolutions and flows absent from training, independently of what the network learned. Feasibility is the binding condition: coastal constraints finer than the target had to be thresholded, and limiting after the source-consistent projection restored bounds only at the expense of source consistency.
 
-Within these guarantees, learning acts only on what the constraints leave free, and its value differed by design. Learned limiter bounds gave no consistent gain over fixed bounds, and learned weights without intersections damped smooth fields under repeated transfer. Once these weights reproduced quadratics exactly, they converged at third order on unseen meshes, with the order set by the constraint and the clearest gain from learning at second order. A learned correction in the null space of aggregation reduced the structured-pair heat-flux error at a coarse level below that of the classical configuration one level finer, at comparable or lower cost, but increased the error on the tilted Williamson flow, so no configuration met both acceptance criteria.
+Within these guarantees, learning acts only on what the constraints leave free, and its value differed by design. Learned limiter bounds gave no consistent gain over fixed bounds, and even bounds selected from the reference field before mass redistribution offered little over a fixed rule. Learned weights without intersections damped smooth fields under repeated transfer, but once they reproduced quadratics exactly they converged at third order on unseen meshes. Hence, skipping the intersection does not cap the order, which comes from the constraint, while the clearest gain from learning appeared at second order. For Design~3, Eq.~\eqref{eq:split} identifies the part of the error that can be learned without changing the source integrals. A learned correction in that null space reduced the structured-pair heat-flux error at a coarse level below that of the classical configuration one level finer, at comparable or lower cost. Its advantage survived a change of flow amplitude but not of flow structure, since every graph correction increased the error on the tilted Williamson flow and neither rotation nor added flow families removed this penalty, so no configuration met both acceptance criteria. The better result of the SFNO with Cartesian velocity on that flow suggests that input representation matters.
 
-Common fluxes and MIRA tests~\cite{Mahadevan2022} on production meshes with fractional coastal cells~\cite{E3SMv4plan,Taylor2024} would compare the designs directly. Open questions are whether training can beat the untrained prior of Design~2G on rough fields, what generating its weights costs against a parallel intersection, and whether cell-scaled edge features~\cite{Pfaff2021} and multiscale message passing~\cite{Fortunato2022} carry Design~3 across mesh families. Exactness and learning need not be traded against each other. Exact layers make a learned remap safe for conservation and consistency, which leaves one question for each field and flow: whether its accuracy is worth its cost against classical refinement.
+These conclusions carry the limits of the tests. After the candidate search and feature construction, assembling the three Design~2 weight maps took 3.8--5.5\,s per Testbed~A pair in Python, whereas parallel intersection and weight generation~\cite{CrociFarrell2020,Mahadevan2020} were not timed on the same meshes. Design~2G was tested on Testbed~A only, with three seeds (one trained poorly), quadrature second moments and no setup timing. Testbed~A shares one quadrature between overlaps and reference values, the shallow-water tests omit coupled feedback, the native-mesh tests use great-circle edges and a centroid-based land mask, thresholds were chosen empirically, and the finest polar and coastal comparisons rest on one refinement step.
+
+Common fluxes and MIRA tests~\cite{Mahadevan2022} on production meshes with fractional coastal cells~\cite{E3SMv4plan,Taylor2024} would compare the designs directly. Open questions are whether training can beat the untrained prior of Design~2G on rough fields, what generating its weights costs against a parallel intersection, and whether cell-scaled edge features~\cite{Pfaff2021} and multiscale message passing~\cite{Fortunato2022} carry Design~3 across mesh families. Since conservation cannot detect an inaccurate correction, a coupler could also monitor $P\delta$ relative to the classical field and revert to the uncorrected map, a safeguard that remains to be tested. Exactness and learning need not be traded against each other. Exact layers make a learned remap safe for conservation and consistency, which leaves one question for each field and flow: whether its accuracy is worth its cost against classical refinement.
 
 
 \begin{acks}

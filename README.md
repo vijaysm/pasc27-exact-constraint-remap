@@ -15,13 +15,13 @@ source-consistent projection (Design 3). A snapshot of the submitted manuscript 
 | Path | Content | Paper |
 |---|---|---|
 | `testbed_a/prototype/` | Remap core, Designs 1 and 2 on spherical Voronoi pairs with quadrature overlaps | Sec. 3.3, 3.4, 4.1 |
-| `testbed_a/seeds/` | Five-seed runs of Designs 1 and 2, convergence under refinement, two-way drift and spectra | Sec. 5.1 to 5.4, Table 2 |
-| `testbed_a/design2g/` | Design 2G (G2, G3) and the untrained prior G0; trained networks, logs, results | Sec. 3.5, 5.5, Table 3 |
-| `zeroshot/` | Designs 1 and 2 applied without retraining to Testbed B meshes, native cells and a masked ocean target | Sec. 4.3, 5.9 to 5.11, Table 7, Fig. 1 |
-| `zeroshot/perlmutter/` | Level-3 and five-seed runs on Perlmutter (batches 1 to 3) and their analysis scripts | Sec. 5.9 to 5.11 |
-| `testbed_b/experiments/` | Shallow-water testbed, classical maps (FV1, FV2), projections P and P2, Design 3 (SFNO, graph) | Sec. 3.6, 4.2, 5.6, 5.7, Tables 4, 5 |
+| `testbed_a/seeds/` | Five-seed runs of Designs 1 and 2, convergence under refinement, two-way drift and spectra | Sec. 5.1, Table 2 |
+| `testbed_a/design2g/` | Design 2G (G2, G3) and the untrained prior G0; trained networks, logs, results | Sec. 3.5, 5.2, Table 3 |
+| `zeroshot/` | Designs 1 and 2 applied without retraining to Testbed B meshes, native cells and a masked ocean target | Sec. 4.3, 5.4, Table 7, Fig. 1 |
+| `zeroshot/perlmutter/` | Level-3 and five-seed runs on Perlmutter (batches 1 to 3) and their analysis scripts | Sec. 5.4 |
+| `testbed_b/experiments/` | Shallow-water testbed, classical maps (FV1, FV2), projections P and P2, Design 3 (SFNO, graph) | Sec. 3.6, 4.2, 5.3, Tables 4, 5 |
 | `testbed_b/hpc/` | Polaris (PBS) and Perlmutter (Slurm) job scripts and sweep configurations | Sec. 4.2 |
-| `testbed_b/results/` | Stage 0 to 3 GPU results, cost benchmarks and extra evaluations | Sec. 5.6 to 5.8, Tables 5, 6 |
+| `testbed_b/results/` | Stage 0 to 3 GPU results, cost benchmarks and extra evaluations | Sec. 5.3, Tables 5, 6 |
 | `checks/` | Scripts that recompute numbers quoted in the paper from the shipped results | |
 | `paper/` | Manuscript source and PDF as submitted, and the figure scripts | |
 | `provenance/` | Origin and checksum of every file, the cleanup diff, notes on archived outputs | |
@@ -53,16 +53,16 @@ tests. See `provenance/VERIFICATION.md` for the expected output and the two know
 
 | Paper item | Command (from the folder named) | Output |
 |---|---|---|
-| Table 2, Sec. 5.1 to 5.3 (Testbed A) | `testbed_a/seeds`: `python3 seeds_d1.py`, `python3 seeds_d2.py <seed>`, `python3 conv_seeds.py <seed>`, then `python3 summarize_d1.py`, `summarize_d2.py`, `summarize_conv.py` | `summary_*.json` |
-| Sec. 5.4 (two-way drift, Testbed A) | `testbed_a/seeds`: `python3 roundtrip_spectrum.py` | `results_roundtrip_spectrum.json` |
-| Table 3, Sec. 5.5 (Design 2G) | `testbed_a/design2g`: `./run_all.sh` (training, about 25 to 50 min per run), `python3 summarize.py`, `python3 weight_norms.py` | `results_o{2,3}_s*.json`, `summary_design2g.*` |
-| Table 4, Sec. 5.6 (P and P2 under refinement) | `testbed_b/experiments`: `python3 refine_study.py` | `results_refine_classical.json` |
-| Table 5, Sec. 5.7 (Design 3) | `testbed_b/hpc`: stage 1 to 3 sweeps (see `testbed_b/README.md`), then `python3 experiments/analyze_stage.py results/<stage>` from `testbed_b/` | `results/<stage>/summary.{json,md}` |
-| Table 6, Sec. 5.8 (matched cost) | `testbed_b/hpc/bench_cost_polaris.pbs`, then `python3 experiments/matched_ci.py` | `results/bench_cost/`, `results/matched_ci.json` |
-| Sec. 5.9, Table 7 (native pairs) | `zeroshot`: `python3 exp_topology.py <pair>` for the four pairs, `python3 summarize_topology.py`; level 1 in `perlmutter/batch1` | `results_topology_*.json` |
-| Sec. 5.9 (unstructured Testbed B pair) | `zeroshot`: `python3 eval_pair.py <k> d2`, `python3 summarize_v3.py` | `results_his_L<k>.json`, `summary_v3.json` |
-| Sec. 5.10, Fig. 1 (ocean target) | `zeroshot`: `python3 exp_masked.py ...`, `python3 masked_aggproj.py ...`; figure: `paper/make_figures.py ../zeroshot figures` | `results_masked_*.json`, `fig_masked.pdf` |
-| Sec. 5.11 (monotonicity) | `zeroshot`: `python3 exp_monotone.py <pair>`; table: `python3 perlmutter/batch2/table_mono.py <dir>` | `results_monotone_*.json` |
+| Table 2, Sec. 5.1 (Testbed A) | `testbed_a/seeds`: `python3 seeds_d1.py`, `python3 seeds_d2.py <seed>`, `python3 conv_seeds.py <seed>`, then `python3 summarize_d1.py`, `summarize_d2.py`, `summarize_conv.py` | `summary_*.json` |
+| Sec. 5.1 (two-way drift, Testbed A) | `testbed_a/seeds`: `python3 roundtrip_spectrum.py` | `results_roundtrip_spectrum.json` |
+| Table 3, Sec. 5.2 (Design 2G) | `testbed_a/design2g`: `./run_all.sh` (training, about 25 to 50 min per run), `python3 summarize.py`, `python3 weight_norms.py` | `results_o{2,3}_s*.json`, `summary_design2g.*` |
+| Table 4, Sec. 5.3 (P and P2 under refinement) | `testbed_b/experiments`: `python3 refine_study.py` | `results_refine_classical.json` |
+| Table 5, Sec. 5.3 (Design 3) | `testbed_b/hpc`: stage 1 to 3 sweeps (see `testbed_b/README.md`), then `python3 experiments/analyze_stage.py results/<stage>` from `testbed_b/` | `results/<stage>/summary.{json,md}` |
+| Table 6, Sec. 5.3 (matched cost) | `testbed_b/hpc/bench_cost_polaris.pbs`, then `python3 experiments/matched_ci.py` | `results/bench_cost/`, `results/matched_ci.json` |
+| Sec. 5.4, Table 7 (native pairs) | `zeroshot`: `python3 exp_topology.py <pair>` for the four pairs, `python3 summarize_topology.py`; level 1 in `perlmutter/batch1` | `results_topology_*.json` |
+| Sec. 5.4 (unstructured Testbed B pair) | `zeroshot`: `python3 eval_pair.py <k> d2`, `python3 summarize_v3.py` | `results_his_L<k>.json`, `summary_v3.json` |
+| Sec. 5.4, Fig. 1 (ocean target) | `zeroshot`: `python3 exp_masked.py ...`, `python3 masked_aggproj.py ...`; figure: `paper/make_figures.py ../zeroshot figures` | `results_masked_*.json`, `fig_masked.pdf` |
+| Sec. 5.4 (monotonicity) | `zeroshot`: `python3 exp_monotone.py <pair>`; table: `python3 perlmutter/batch2/table_mono.py <dir>` | `results_monotone_*.json` |
 | Perlmutter batches | `zeroshot/run_all.sh` (jobs A to D) | `zeroshot/perlmutter/batch*/` |
 
 The Testbed B training and test data are not shipped. `testbed_b/experiments/gen_data.py`, `gen_diverse.py` and
