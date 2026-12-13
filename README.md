@@ -80,6 +80,7 @@ tests. See `provenance/VERIFICATION.md` for the expected output and the two know
 | Sec. 5.4, Table 7 (native pairs) | `zeroshot`: `python3 exp_topology.py <pair>` for the four pairs, `python3 summarize_topology.py`; level 1 in `perlmutter/batch1` | `results_topology_*.json` |
 | Sec. 5.4 (unstructured Testbed B pair) | `zeroshot`: `python3 eval_pair.py <k> d2`, `python3 summarize_v3.py` | `results_his_L<k>.json`, `summary_v3.json` |
 | Sec. 5.4, Fig. 1 (ocean target) | `zeroshot`: `python3 exp_masked.py ...`, `python3 masked_aggproj.py ...`; figure: `paper/make_figures.py ../zeroshot figures` | `results_masked_*.json`, `fig_masked.pdf` |
+| Sec. 5.4, Fig. 2 (held-out vortex, ocean target) | figure: `cd paper && python3 make_vortex_compare.py` | `results_masked_globe_L0.json`, `vortex_compare.pdf` |
 | Sec. 5.4 (monotonicity) | `zeroshot`: `python3 exp_monotone.py <pair>`; table: `python3 perlmutter/batch2/table_mono.py <dir>` | `results_monotone_*.json` |
 | Perlmutter batches | `zeroshot/run_all.sh` (jobs A to D) | `zeroshot/perlmutter/batch*/` |
 
