@@ -1,0 +1,27 @@
+{
+  "title": "Conservative remapping with learned components under exact constraints: code, data and results",
+  "upload_type": "software",
+  "description": "Code, data, results and the submitted manuscript for \"Conservative Remapping for Coupled Earth System Models: Can Neural Operators Learn Under Exact Constraints?\" (submitted to PASC '27). Three designs place a learned component inside a conservative remap, each followed by an exact constraint layer: a learned limiter, sparse weights predicted from mesh geometry (including a graph network with exact polynomial reproduction), and a learned correction in the null space of a source-consistent projection. Includes Testbed A (spherical Voronoi pairs), zero-shot tests on native and masked meshes, the shallow-water Testbed B with GPU runs on ALCF Polaris, checks that recompute the reported numbers, and provenance records.",
+  "creators": [
+    {
+      "name": "Mahadevan, Vijay S.",
+      "affiliation": "Argonne National Laboratory"
+    },
+    {
+      "name": "Jacob, Robert L.",
+      "affiliation": "Argonne National Laboratory"
+    }
+  ],
+  "license": "BSD-3-Clause",
+  "keywords": [
+    "conservative remapping",
+    "neural operators",
+    "coupled Earth system models",
+    "hard constraints",
+    "E3SM",
+    "MOAB",
+    "TempestRemap"
+  ],
+  "access_right": "open",
+  "notes": "Supported by the Energy Exascale Earth System Model (E3SM) project, U.S. Department of Energy, Office of Science, Office of Biological and Environmental Research. Used resources of the Argonne Leadership Computing Facility (Contract No. DE-AC02-06CH11357)."
+}

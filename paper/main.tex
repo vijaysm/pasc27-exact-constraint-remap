@@ -377,7 +377,7 @@ where the right-hand side is the additional cost of refinement per transfer. Acc
 \section{Results}
 \label{sec:results}
 
-\subsection{Learned limiters and weights on Testbed A}
+\subsection{Learned limiters and weights}
 \label{sec:tbAres}
 
 \paragraph{Verification}\label{sec:verif}
@@ -431,7 +431,7 @@ For $\Rtwo$, strict bounds reduced the observed order on $Y_2^2$ to about one, w
 
 The single-transfer advantage of 2B reversed under repetition. After 100 round trips between jit2500 and vr4000, 2A tracked $\Rone$, 2C+CAAS (first replicate) reduced drift on both $Y_2^2$ and the bell, and strict CAAS-limited $\Rtwo$ had the least drift among the bounded maps. For every replicate, 2B damped spherical harmonics more than $\Rone$ at every degree tested (1--40), after both one and 100 round trips. The same drift penalty appeared on the unstructured Testbed~B pair at $\Omega_0$: normalized $L_2$ drift on $Y_2^2$ after 100 trips was 0.263 for FV1 and 0.350--0.403 for 2B.
 
-\subsection{Exact polynomial reproduction (Design 2G)}
+\subsection{Exact polynomial reproduction}
 \label{sec:design2gres}
 
 \begin{table}[t]
@@ -463,7 +463,7 @@ On $Y_2^2$, G2 converged at second order and G3 at third order (Table~\ref{tab:d
 Learning mattered more at second order and away from smooth fields. G2 was 2.7--8.3 times more accurate than G0 with $k=1$ and more accurate than 2B on every field (4.2 times on $Y_2^2$), but 1.2--3.8 times less accurate than $\Rtwo$. Two G3 replicates were 1.5--2.2 times more accurate than G0 on the other four fields but 11--13\% less accurate on $Y_2^2$. The third stopped at a higher training loss and trailed G0 everywhere.
 
 %% >>> FROM OVERLEAF (his Section 6, spatial results only; numbers as in his version)
-\subsection{Projections and learned corrections on Testbed B}
+\subsection{Projections and learned corrections}
 \label{sec:tbBres}
 
 \paragraph{Consistency projections under refinement}\label{sec:p2res}

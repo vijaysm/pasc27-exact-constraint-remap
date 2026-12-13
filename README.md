@@ -1,14 +1,27 @@
 # Conservative remapping with learned components under exact constraints
 
-Code, data and results for the PASC '27 paper
+Code, data and results for the paper
 
 > V. S. Mahadevan and R. L. Jacob, *Conservative Remapping for Coupled Earth System Models: Can Neural Operators
-> Learn Under Exact Constraints?* Proceedings of the Platform for Advanced Scientific Computing Conference (PASC '27).
+> Learn Under Exact Constraints?* Submitted to the Platform for Advanced Scientific Computing Conference (PASC '27).
 
-The paper tests three ways of placing a learned component inside a conservative remap, each followed by an exact
-constraint layer: a learned limiter (Design 1), sparse weights predicted from mesh geometry (Design 2, and the graph
-network with exact polynomial reproduction, Design 2G), and a learned correction in the null space of a
-source-consistent projection (Design 3). A snapshot of the submitted manuscript is in `paper/`.
+The submitted manuscript is in [`paper/main.pdf`](paper/main.pdf). The tag `pasc27-submission` marks the version of
+this repository that accompanies it.
+
+## Context
+
+Earth system couplers, such as the one in the Energy Exascale Earth System Model (E3SM), transfer fluxes and states
+between component meshes with conservative remapping. A remap must preserve the global integral, reproduce constants
+and, for bounded tracers, stay within the range of source values. Neural operators can be evaluated on meshes that
+were not seen in training, but nothing in that ability guarantees these properties.
+
+The paper asks whether learned components can work under exact constraints. It tests three designs, each followed
+by an exact constraint layer: a learned limiter (Design 1), sparse remap weights predicted from mesh geometry
+without computing intersections (Design 2, with the graph network of Design 2G that reproduces polynomials exactly),
+and a learned correction in the null space of a source-consistent projection (Design 3). The constraint layers held
+their guarantees on every unseen mesh, resolution and flow wherever the constraints were feasible, independently of
+training. Within those guarantees, the value of learning differed by design and was compared against classical
+remapping at matched cost.
 
 ## Layout
 
@@ -81,9 +94,26 @@ references in comments; no computation was changed. `provenance/ORIGINS.tsv` lis
 file, `provenance/cleanup.diff` shows every change to the copied files, and `provenance/VERIFICATION.md` records
 the checks run after the cleanup. Superseded Design 2G runs are kept in `testbed_a/design2g/superseded/`.
 
-## License and citation
+## How to cite
 
-BSD 3-Clause, see `LICENSE`. Please cite the paper above; `CITATION.cff` has the metadata.
+Please cite the paper. Until the proceedings appear, cite the submitted manuscript:
+
+```bibtex
+@misc{MahadevanJacob2026remap,
+  author       = {Mahadevan, Vijay S. and Jacob, Robert L.},
+  title        = {Conservative Remapping for Coupled Earth System Models: Can Neural Operators Learn Under Exact Constraints?},
+  year         = {2026},
+  note         = {Submitted to the Platform for Advanced Scientific Computing Conference (PASC '27)},
+  howpublished = {\url{https://github.com/vijaysm/pasc27-exact-constraint-remap/blob/pasc27-submission/paper/main.pdf}}
+}
+```
+
+To cite this software and data, use the DOI of the archived release on Zenodo, which also lists a BibTeX entry.
+`CITATION.cff` holds the same metadata for the GitHub citation widget.
+
+## License
+
+BSD 3-Clause, see `LICENSE`.
 
 ## Acknowledgments
 
