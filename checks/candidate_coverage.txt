@@ -1,0 +1,6 @@
+Does the Design 2 candidate pattern contain the support of the overlap matrix A? (run Dec 12 2026, CandV3, scripts in this folder)
+cs64-vor6   nnz(A) 141816  covered 100%      overlap area covered 100%
+ll90-cs64   nnz(A)  86664  covered 100%      overlap area covered 100%
+cs64-ll180  nnz(A) 183136  covered 100%      overlap area covered 100%
+ll90-vor6   nnz(A) 119656  covered 99.81%    overlap area covered 99.9911%   target rows fully covered 99.90%
+Testbed B pair L0, L1, L2   covered 100%     overlap area covered 100%

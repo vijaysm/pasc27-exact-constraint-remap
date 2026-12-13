@@ -1,0 +1,21 @@
+epoch 0 loss 3.9615e-03 222s
+epoch 1 loss 2.4681e-03 432s
+epoch 2 loss 1.6692e-03 638s
+epoch 3 loss 1.5907e-03 850s
+epoch 4 loss 1.8348e-03 1062s
+epoch 5 loss 1.6023e-03 1258s
+epoch 6 loss 1.5353e-03 1455s
+epoch 7 loss 1.5147e-03 1650s
+epoch 8 loss 1.4956e-03 1852s
+epoch 9 loss 1.4599e-03 2059s
+epoch 10 loss 1.3979e-03 2272s
+epoch 11 loss 1.3356e-03 2479s
+epoch 12 loss 1.3072e-03 2684s
+epoch 13 loss 1.2762e-03 2907s
+epoch 14 loss 1.2576e-03 3126s
+epoch 15 loss 1.2444e-03 3337s
+epoch 16 loss 1.2349e-03 3543s
+epoch 17 loss 1.2283e-03 3744s
+epoch 18 loss 1.2245e-03 3948s
+epoch 19 loss 1.2228e-03 4147s
+saved gnn_unstructured_L1.pt

@@ -1,0 +1,31 @@
+{
+ "mode": "sfno_unstructured",
+ "train_seconds": 903.1,
+ "params": 295136,
+ "cons_cell_rel": 1.1345275081057304e-14,
+ "test": {
+  "FV2+P_shf": 0.2113461095977648,
+  "learned_shf": 0.17850596694276222,
+  "paired": {
+   "mean_rel_reduction": 0.1557821408036107,
+   "ci95": [
+    0.14606197075218527,
+    0.16617850376320517
+   ],
+   "win_fraction": 1.0
+  }
+ },
+ "ood": {
+  "FV2+P_shf": 0.22987932007621378,
+  "learned_shf": 0.19015195818773634,
+  "paired": {
+   "mean_rel_reduction": 0.17437341129024367,
+   "ci95": [
+    0.1689202395293383,
+    0.17959816817218524
+   ],
+   "win_fraction": 1.0
+  }
+ },
+ "inference_seconds": 0.039229682499808405
+}

@@ -1,0 +1,8 @@
+L0: 1536 -> 10242, overlaps 20904, pair ready 2s
+  Y22     FV2+P2 1.770e-03 FV2 1.787e-03 ext 1.609e-03 D1 s0 1.854e-03  (3s)
+  Y16_32  FV2+P2 3.145e-01 FV2 3.378e-01 ext 3.305e-01 D1 s0 3.424e-01  (4s)
+  hills   FV2+P2 5.145e-03 FV2 5.211e-03 ext 4.483e-03 D1 s0 1.659e-02  (5s)
+  cap     FV2+P2 1.095e-01 FV2 1.119e-01 ext 1.199e-01 D1 s0 1.276e-01  (6s)
+  TC2_h   FV2+P2 2.232e-03 FV2 2.265e-03 ext 1.702e-03 D1 s0 3.441e-03  (7s)
+  RH4_h   FV2+P2 4.963e-03 FV2 5.058e-03 ext 4.860e-03 D1 s0 1.051e-02  (9s)
+done 9s

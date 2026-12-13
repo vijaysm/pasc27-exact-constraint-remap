@@ -1,0 +1,21 @@
+  overlaps cs128-vor7: 566688 in 206s
+cs128-vor7: cubed sphere ne128 98304 -> icosahedral Voronoi level 7 163842, overlaps 566688, coverage error 2.5e-12, ready 326s
+    candidate graph v3: 0 deficient target cells (0 empty) in the original rule, 0 edges added
+    2C bounds: 0 target cells with no candidate above 0.01, all candidates kept
+    d2 seed 0: {'edges_per_cell': 9.875123594682682, 'minA': -6.0216342234275e-05, 'minB': -3.721386233039708e-05, 'sinkA': 2.0947970409285688e-05, 'sinkB': 1.4492109807299995e-05, 'build_s': 185.54023694992065}
+    2C bounds: 0 target cells with no candidate above 0.01, all candidates kept
+    d2 seed 1: {'edges_per_cell': 9.875123594682682, 'minA': -2.5382551563238145e-05, 'minB': -4.595876011037802e-06, 'sinkA': 1.0074332684302597e-05, 'sinkB': 3.406376003148727e-06, 'build_s': 193.99999594688416}
+    2C bounds: 0 target cells with no candidate above 0.01, all candidates kept
+    d2 seed 2: {'edges_per_cell': 9.875123594682682, 'minA': -3.822004665528713e-05, 'minB': -1.832483611738624e-05, 'sinkA': 1.396419003741027e-05, 'sinkB': 8.1746673965007e-06, 'build_s': 165.03955960273743}
+    2C bounds: 0 target cells with no candidate above 0.01, all candidates kept
+    d2 seed 3: {'edges_per_cell': 9.875123594682682, 'minA': -8.416043933843402e-06, 'minB': -1.2286490882562934e-05, 'sinkA': 4.554766994609411e-06, 'sinkB': 4.559768253475594e-06, 'build_s': 163.83309364318848}
+    2C bounds: 0 target cells with no candidate above 0.01, all candidates kept
+    d2 seed 4: {'edges_per_cell': 9.875123594682682, 'minA': -3.8213165674874645e-05, 'minB': -1.3426178289626613e-05, 'sinkA': 1.3661105704667223e-05, 'sinkB': 6.173976034105127e-06, 'build_s': 165.53610157966614}
+  Y22     FV1 2.22e-03 FV2 8.55e-06 FV2+P2 6.36e-06 ext 8.50e-06 D1 5.07e-05 2B 1.46e-03 (1208s)
+  Y16_32  FV1 1.54e-02 FV2 8.90e-04 FV2+P2 4.43e-04 ext 6.13e-04 D1 6.77e-04 2B 9.25e-03 (1216s)
+  hills   FV1 2.75e-03 FV2 2.19e-05 FV2+P2 1.65e-05 ext 2.17e-05 D1 5.58e-05 2B 1.56e-03 (1226s)
+  cap     FV1 3.38e-02 FV2 2.43e-02 FV2+P2 3.77e-02 ext 2.77e-02 D1 2.77e-02 2B 3.39e-02 (1237s)
+  TC2_h   FV1 2.05e-03 FV2 1.08e-05 FV2+P2 8.32e-06 ext 9.08e-06 D1 3.79e-05 2B 1.11e-03 (1245s)
+  RH4_h   FV1 2.64e-03 FV2 1.87e-05 FV2+P2 1.25e-05 ext 1.86e-05 D1 3.92e-05 2B 1.78e-03 (1257s)
+  vortex  FV1 4.03e-03 FV2 4.60e-04 FV2+P2 3.26e-04 ext 1.97e-04 D1 2.32e-04 2B 2.35e-03 (1268s)
+done 1268s

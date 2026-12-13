@@ -1,0 +1,50 @@
+
+Lmod is automatically replacing "nvidia/25.9" with "gcc-native/14".
+
+
+Lmod is automatically replacing "PrgEnv-nvidia/8.7.0" with "PrgEnv-gnu/8.7.0".
+
+
+Due to MODULEPATH changes, the following have been reloaded:
+  1) cray-libsci/26.03.0     2) cray-mpich/9.1.0
+
+torch 2.8.0 cuda 12.9 gpus 4 th 0.8.0 pyg 2.8.1 numpy 2.2.6 scipy 1.16.2
+job 8049089.polaris-pbs-01.hsn.cm.polaris.alcf.anl.gov on x3001c0s13b1n0, commit 53de827
+structured_L0 2048 -> 10368 ms: {'fv2': 1.78, 'P2': 1.84, 'P2_solver': 'chol', 'learned_gnn': 8.75, 'network_gnn': 4.93, 'learned_sfno': 6.1, 'network_sfno': 2.57} atm s/h: 0.02175095901475288
+structured_L1 8192 -> 41472 ms: {'fv2': 4.89, 'P2': 7.14, 'P2_solver': 'chol', 'learned_gnn': 30.75, 'network_gnn': 14.62, 'learned_sfno': 14.71, 'network_sfno': 2.78} atm s/h: 0.04368273698491976
+structured_L2 32768 -> 165888 ms: {'fv2': 18.24, 'P2': 48.06, 'P2_solver': 'chol', 'learned_gnn': 124.26, 'network_gnn': 58.06, 'learned_sfno': 74.65, 'network_sfno': 8.43} atm s/h: 0.08624638200853951
+structured_L3 131072 -> 663552 ms: {'fv2': 79.0, 'P2': 5.81, 'P2_solver': 'cg', 'learned_gnn': 312.4, 'network_gnn': 229.83, 'learned_sfno': 131.88, 'network_sfno': 46.22} atm s/h: 0.17058000899851322
+wrote /lus/grand/projects/MOAB_App/vijaysm/e3sm-gnn-sfno/pasc27-learned-coupling/results/bench_cost/x3001c0s13b1n0_cuda_t8_rep.json
+structured_L0 2048 -> 10368 ms: {'fv2': 1.99, 'P2': 4.13, 'P2_solver': 'lu', 'learned_gnn': 50.61, 'network_gnn': 44.02, 'learned_sfno': 29.91, 'network_sfno': 22.91} atm s/h: 0.024375703011173755
+structured_L1 8192 -> 41472 ms: {'fv2': 6.09, 'P2': 18.35, 'P2_solver': 'lu', 'learned_gnn': 152.59, 'network_gnn': 125.11, 'learned_sfno': 101.94, 'network_sfno': 58.0} atm s/h: 0.08035654900595546
+structured_L2 32768 -> 165888 ms: {'fv2': 21.03, 'P2': 79.6, 'P2_solver': 'lu', 'learned_gnn': 537.88, 'network_gnn': 427.37, 'learned_sfno': 371.96, 'network_sfno': 254.86} atm s/h: 0.4682882940105628
+structured_L3 131072 -> 663552 ms: {'fv2': 69.23, 'P2': 375.69, 'P2_solver': 'lu', 'learned_gnn': 2015.83, 'network_gnn': 1594.38, 'learned_sfno': 1606.66, 'network_sfno': 1163.21} atm s/h: 5.211916065018158
+wrote /lus/grand/projects/MOAB_App/vijaysm/e3sm-gnn-sfno/pasc27-learned-coupling/results/bench_cost/x3001c0s13b1n0_cpu_t32_rep.json
+structured_L0 2048 -> 10368 ms: {'fv2': 14.48, 'P2': 2.24, 'P2_solver': 'chol', 'learned_gnn': 52.38, 'network_gnn': 29.03} atm s/h: None
+structured_L1 8192 -> 41472 ms: {'fv2': 39.21, 'P2': 7.86, 'P2_solver': 'chol', 'learned_gnn': 162.34, 'network_gnn': 115.2} atm s/h: None
+structured_L2 32768 -> 165888 ms: {'fv2': 149.83, 'P2': 46.04, 'P2_solver': 'chol', 'learned_gnn': 444.14, 'network_gnn': 256.69} atm s/h: None
+structured_L3 131072 -> 663552 ms: {'fv2': 668.96, 'P2': 25.21, 'P2_solver': 'cg', 'learned_gnn': 'failed: CUDA out of memory. Tried to allocate 10.11 GiB. GPU 0 has a total capacity of 39.49 GiB of which 481.25 MiB is free. Including non-PyTorch memory, this process has 39.01 GiB memory in use. Of the all'} atm s/h: None
+wrote /lus/grand/projects/MOAB_App/vijaysm/e3sm-gnn-sfno/pasc27-learned-coupling/results/bench_cost/x3001c0s13b1n0_cuda_t8_b8.json
+structured_L0 2048 -> 10368 ms: {'fv2': 18.64, 'P2': 20.35, 'P2_solver': 'lu', 'learned_gnn': 279.99, 'network_gnn': 232.01} atm s/h: None
+structured_L1 8192 -> 41472 ms: {'fv2': 37.43, 'P2': 117.61, 'P2_solver': 'lu', 'learned_gnn': 1080.19, 'network_gnn': 864.67} atm s/h: None
+structured_L2 32768 -> 165888 ms: {'fv2': 134.62, 'P2': 484.82, 'P2_solver': 'lu', 'learned_gnn': 3921.93, 'network_gnn': 3285.61} atm s/h: None
+wrote /lus/grand/projects/MOAB_App/vijaysm/e3sm-gnn-sfno/pasc27-learned-coupling/results/bench_cost/x3001c0s13b1n0_cpu_t32_b8.json
+structured_L0 2048 -> 10368 ms: {'fv2': 63.95, 'P2': 2.41, 'P2_solver': 'chol', 'learned_gnn': 172.63, 'network_gnn': 114.51} atm s/h: None
+structured_L1 8192 -> 41472 ms: {'fv2': 173.63, 'P2': 9.03, 'P2_solver': 'chol', 'learned_gnn': 420.09, 'network_gnn': 256.28} atm s/h: None
+structured_L2 32768 -> 165888 ms: {'fv2': 587.79, 'P2': 60.56, 'P2_solver': 'chol', 'learned_gnn': 'failed: CUDA out of memory. Tried to allocate 10.10 GiB. GPU 0 has a total capacity of 39.49 GiB of which 3.63 GiB is free. Including non-PyTorch memory, this process has 35.85 GiB memory in use. Of the alloc'} atm s/h: None
+structured_L3 131072 -> 663552 ms: {'fv2': 2593.35, 'P2': 100.25, 'P2_solver': 'cg', 'learned_gnn': 'failed: CUDA out of memory. Tried to allocate 40.45 GiB. GPU 0 has a total capacity of 39.49 GiB of which 4.26 GiB is free. Including non-PyTorch memory, this process has 35.23 GiB memory in use. Of the alloc'} atm s/h: None
+wrote /lus/grand/projects/MOAB_App/vijaysm/e3sm-gnn-sfno/pasc27-learned-coupling/results/bench_cost/x3001c0s13b1n0_cuda_t8_b32.json
+structured_L0 2048 -> 10368 ms: {'fv2': 56.56, 'P2': 83.45, 'P2_solver': 'lu', 'learned_gnn': 1024.09, 'network_gnn': 837.79} atm s/h: None
+structured_L1 8192 -> 41472 ms: {'fv2': 152.84, 'P2': 399.3, 'P2_solver': 'lu', 'learned_gnn': 3841.05, 'network_gnn': 3216.53} atm s/h: None
+structured_L2 32768 -> 165888 ms: {'fv2': 570.93, 'P2': 1739.31, 'P2_solver': 'lu', 'learned_gnn': 14669.59, 'network_gnn': 12504.91} atm s/h: None
+wrote /lus/grand/projects/MOAB_App/vijaysm/e3sm-gnn-sfno/pasc27-learned-coupling/results/bench_cost/x3001c0s13b1n0_cpu_t32_b32.json
+total 41
+drwxr-sr-x 2 vijaysm MOAB_App 4096 Dec 10 16:37 pbs
+-rw-r--r-- 1 vijaysm MOAB_App 6245 Dec 10 06:21 x3001c0s13b0n0_cpu_t32.json
+-rw-r--r-- 1 vijaysm MOAB_App 7040 Dec 10 05:58 x3001c0s13b0n0_cuda_t8.json
+-rw-r--r-- 1 vijaysm MOAB_App 1644 Dec 10 22:05 x3001c0s13b1n0_cpu_t32_b32.json
+-rw-r--r-- 1 vijaysm MOAB_App 1662 Dec 10 21:54 x3001c0s13b1n0_cpu_t32_b8.json
+-rw-r--r-- 1 vijaysm MOAB_App 3472 Dec 10 21:45 x3001c0s13b1n0_cpu_t32_rep.json
+-rw-r--r-- 1 vijaysm MOAB_App 2296 Dec 10 22:00 x3001c0s13b1n0_cuda_t8_b32.json
+-rw-r--r-- 1 vijaysm MOAB_App 2333 Dec 10 21:51 x3001c0s13b1n0_cuda_t8_b8.json
+-rw-r--r-- 1 vijaysm MOAB_App 3885 Dec 10 21:37 x3001c0s13b1n0_cuda_t8_rep.json

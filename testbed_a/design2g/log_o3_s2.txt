@@ -1,0 +1,33 @@
+[o3_s2] train graphs ready 34s, edges per target 34.8
+[o3_s2] epoch 0 field loss 2.203e-03 65s
+[o3_s2] epoch 12 field loss 9.294e-04 391s
+[o3_s2] epoch 24 field loss 1.081e-03 702s
+[o3_s2] epoch 36 field loss 1.038e-03 1011s
+[o3_s2] epoch 48 field loss 1.105e-03 1311s
+[o3_s2] epoch 60 field loss 8.947e-04 1582s
+[o3_s2] epoch 72 field loss 9.153e-04 1906s
+[o3_s2] epoch 84 field loss 9.556e-04 2220s
+[o3_s2] epoch 96 field loss 9.276e-04 2523s
+[o3_s2] epoch 108 field loss 9.213e-04 2774s
+[o3_s2] epoch 119 field loss 9.198e-04 2877s
+/mnt/project-files/neural-remap-gnn/design2g.py:126: DeprecationWarning: `block_diag` is switching to the sparse array interface.
+
+        For the case where input arrays are numpy arrays, this function is
+        switching to returning a sparse array instead of sparse matrix.
+        Recover the sparse matrix return value by making one input a sparse matrix.
+        For example, block_diag([coo_matrix(A), B]).
+        Avoid this message for sparse array output using block_diag([coo_array(A), B]).
+        For more information, see the spmatrix to sparray migration guide
+        https://docs.scipy.org/doc/scipy/reference/sparse.migration_to_sparray.html
+
+        This function will be changed no earlier than v1.20.
+        
+  Binv = sp.block_diag(list(Minv), format="csr")
+[o3_s2] jit2500->vr4000 {'G': {'row_const': 1.1102230246251565e-15, 'row_moments': 3.5318969970887792e-15, 'cons': 1.3322676295501878e-15, 'min_w': -0.32667798070746895, 'neg_frac': 0.4674254138621066, 'proj_change': 0.06348674976947961}, 'G0': {'row_const': 9.992007221626409e-16, 'row_moments': 4.246603069191224e-15, 'cons': 1.3322676295501878e-15, 'min_w': -0.3251885089844135, 'neg_frac': 0.4013552847007459, 'proj_change': 0.20789079960831836}, 'recall': (1.0000000000000022, 0.9999921321868918), 'edges': 21.988}
+[o3_s2] vr4000->jit2500 {'G': {'row_const': 1.1102230246251565e-15, 'row_moments': 1.4155343563970746e-15, 'cons': 1.2212453270876722e-15, 'min_w': -0.26575510481819387, 'neg_frac': 0.42203073683728703, 'proj_change': 0.08678532224826181}, 'G0': {'row_const': 1.2212453270876722e-15, 'row_moments': 9.43689570931383e-16, 'cons': 2.4424906541753444e-15, 'min_w': -0.19405543335975226, 'neg_frac': 0.36205614107361506, 'proj_change': 0.3072108990800853}, 'recall': (1.0000000000000022, 1.0000000000000022), 'edges': 34.9548}
+[o3_s2] cs20->jit6000 {'G': {'row_const': 1.1102230246251565e-15, 'row_moments': 1.4155343563970746e-15, 'cons': 1.3322676295501878e-15, 'min_w': -0.0981329344033209, 'neg_frac': 0.48568149670394195, 'proj_change': 0.022379852635554746}, 'G0': {'row_const': 8.881784197001252e-16, 'row_moments': 1.3739009929736312e-15, 'cons': 1.3322676295501878e-15, 'min_w': -0.13435692783939873, 'neg_frac': 0.3864172160096791, 'proj_change': 0.047414511482100026}, 'recall': (1.0000000000000044, 1.0000000000000044), 'edges': 18.7345}
+[o3_s2] jit6000->ll30 {'G': {'row_const': 1.3322676295501878e-15, 'row_moments': 6.661338147750939e-16, 'cons': 9.992007221626409e-16, 'min_w': -0.1505565315221449, 'neg_frac': 0.40758307947249867, 'proj_change': 0.12044919388599484}, 'G0': {'row_const': 1.5543122344752192e-15, 'row_moments': 1.1102230246251565e-15, 'cons': 1.3322676295501878e-15, 'min_w': -0.12890851661720357, 'neg_frac': 0.34549549996526985, 'proj_change': 0.15499454627299084}, 'recall': (1.0000000000000047, 0.9999039173126267), 'edges': 55.98722222222222}
+[o3_s2] conv cs864->jit1300 {'G': {'row_const': 8.881784197001252e-16, 'row_moments': 6.661338147750939e-16, 'cons': 1.1102230246251565e-15, 'min_w': -0.08352183237270597, 'neg_frac': 0.47979965503515987, 'proj_change': 0.032146237866581384}, 'G0': {'row_const': 6.661338147750939e-16, 'row_moments': 6.938893903907228e-16, 'cons': 9.992007221626409e-16, 'min_w': -0.12269030014128678, 'neg_frac': 0.3787315908186281, 'proj_change': 0.056993757462689996}, 'recall': (1.000000000000034, 1.000000000000034), 'edges': 23.19076923076923}
+[o3_s2] conv cs3456->jit5200 {'G': {'row_const': 8.881784197001252e-16, 'row_moments': 7.771561172376096e-16, 'cons': 1.7763568394002505e-15, 'min_w': -0.08367044403686909, 'neg_frac': 0.47714371078577833, 'proj_change': 0.03297908276499194}, 'G0': {'row_const': 8.881784197001252e-16, 'row_moments': 8.743006318923108e-16, 'cons': 1.3322676295501878e-15, 'min_w': -0.12268035294734497, 'neg_frac': 0.374921156591309, 'proj_change': 0.051018271966459576}, 'recall': (1.000000000000002, 1.000000000000002), 'edges': 23.17153846153846}
+[o3_s2] conv cs13824->jit20800 {'G': {'row_const': 2.220446049250313e-15, 'row_moments': 4.1494585545365226e-15, 'cons': 3.4861002973229915e-14, 'min_w': -0.09474750360828506, 'neg_frac': 0.4765963276472615, 'proj_change': 0.03216005448459109}, 'G0': {'row_const': 2.9976021664879227e-15, 'row_moments': 8.409939411535561e-15, 'cons': 5.750955267558311e-14, 'min_w': -0.150124290058812, 'neg_frac': 0.3736741378523005, 'proj_change': 0.049570130851133765}, 'recall': (0.9999999999999989, 0.9999999999999989), 'edges': 23.161634615384614}
+[o3_s2] done 2946s

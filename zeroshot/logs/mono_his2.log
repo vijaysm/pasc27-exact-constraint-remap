@@ -1,0 +1,8 @@
+his2: 24576 -> 163842, merged constraints 24576 of 24576 (0 small cells), ready 31s
+    candidate graph v3: 0 deficient target cells (0 empty) in the original rule, 0 edges added
+    2C bounds: 0 target cells with no candidate above 0.01, all candidates kept
+    d2 seed 0: {'edges_per_cell': 6.05427179843996, 'minA': 7.582500835268052e-06, 'minB': 3.768507607468796e-05, 'sinkA': 4.560809942320326e-06, 'sinkB': 1.7750720986448095e-06, 'build_s': 95.74248003959656}
+    2C bounds: 0 target cells with no candidate above 0.01, all candidates kept
+    d2 seed 1: {'edges_per_cell': 6.05427179843996, 'minA': -8.190001769853794e-06, 'minB': 1.1797467128594543e-05, 'sinkA': 5.87410222301329e-06, 'sinkB': 1.5044094224991297e-06, 'build_s': 95.52326273918152}
+    2C bounds: 0 target cells with no candidate above 0.01, all candidates kept
+    d2 seed 2: {'edges_per_cell': 6.05427179843996, 'minA': 2.16360217769833e-06, 'minB': 2.395952889254985e-05, 'sinkA': 3.649965999774957e-06, 'sinkB': 1.2333491426266556e-06, 'build_s': 93.3879976272583}

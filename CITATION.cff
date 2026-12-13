@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software or data, please cite the paper below."
+title: "Conservative remapping with learned components under exact constraints: code, data and results for PASC '27"
+type: software
+license: BSD-3-Clause
+authors:
+  - family-names: Mahadevan
+    given-names: Vijay S.
+    affiliation: Argonne National Laboratory
+  - family-names: Jacob
+    given-names: Robert L.
+    affiliation: Argonne National Laboratory
+preferred-citation:
+  type: conference-paper
+  title: "Conservative Remapping for Coupled Earth System Models: Can Neural Operators Learn Under Exact Constraints?"
+  authors:
+    - family-names: Mahadevan
+      given-names: Vijay S.
+    - family-names: Jacob
+      given-names: Robert L.
+  collection-title: "Proceedings of the Platform for Advanced Scientific Computing Conference (PASC '27)"
+  publisher:
+    name: ACM
+  year: 2027

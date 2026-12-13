@@ -1,0 +1,9 @@
+trained 308s
+
+mean L2 over 4 test pairs; learned limiter per seed; ratio to extended bounds
+[Y2_2      ] strict 9.7206e-04 ext 1.7447e-04 glob 1.7388e-04 oracle 1.7304e-04 | learned 2.2862e-04 2.8920e-04 1.9781e-04 2.7929e-04 2.5149e-04 | ratio mean 1.4288 min 1.1338 max 1.6576 | max extrema 0.0e+00 cons 2.8e-16
+[Y16_32    ] strict 1.8864e-02 ext 1.8049e-02 glob 1.7889e-02 oracle 1.7857e-02 | learned 1.8779e-02 1.8672e-02 1.8703e-02 1.8733e-02 1.8714e-02 | ratio mean 1.0372 min 1.0345 max 1.0405 | max extrema 0.0e+00 cons 2.8e-16
+[bell      ] strict 4.6440e-03 ext 3.5973e-03 glob 3.6508e-03 oracle 3.5258e-03 | learned 4.5650e-03 4.3513e-03 4.5399e-03 4.5693e-03 4.3503e-03 | ratio mean 1.2440 min 1.2093 max 1.2702 | max extrema 0.0e+00 cons 1.5e-16
+[disk      ] strict 5.4155e-02 ext 5.4025e-02 glob 5.3888e-02 oracle 5.3838e-02 | learned 5.4104e-02 5.3982e-02 5.4160e-02 5.4167e-02 5.4165e-02 | ratio mean 1.0017 min 0.9992 max 1.0026 | max extrema 0.0e+00 cons 1.2e-16
+[random(20)] strict 2.8870e-02 ext 2.8293e-02 glob 2.8507e-02 oracle 2.7914e-02 | learned 2.8453e-02 2.8379e-02 2.8402e-02 2.8439e-02 2.8360e-02 | ratio mean 1.0040 min 1.0023 max 1.0056 | max extrema 0.0e+00 cons 1.6e-14
+total 328s

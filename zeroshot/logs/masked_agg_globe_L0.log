@@ -1,0 +1,13 @@
+L0 mask globe: 1 isolated ocean cells dropped, target 10242 -> 7272 ocean cells (29.0% land), source active 1286, coastal 437, min f 1.90e-05, target coverage error 7.3e-14 (2s)
+  projections factored (3s): {'P': {'n_constraints': 1286, 'singular': True}, 'P2': {'n_constraints': 1286, 'singular': True}, 'P tau': {'n_constraints': 1113, 'singular': False}, 'P2 tau': {'n_constraints': 1113, 'singular': False}}
+  agg tau 0.5: {'n_constraints': 1282, 'n_small': 50, 'singular': False, 'gram_P2': (7.389055317356054e-11, 125685640.62607618)}
+  agg tau 1.0: {'n_constraints': 1281, 'n_small': 81, 'singular': False, 'gram_P2': (7.389055317356054e-11, 125685640.62607616)}
+  agg tau 2.0: {'n_constraints': 1279, 'n_small': 132, 'singular': False, 'gram_P2': (7.389055317356054e-11, 125685640.62607619)}
+  Y22     FV1 4.06e-02 FV2 1.87e-03 FV2+P2 (masked, f>=0.5) 1.85e-03 FV2+P agg0.5 3.46e-02 FV2+P2 agg0.5 1.91e-03 FV2+P agg1.0 1.82e-02 FV2+P2 agg1.0 1.91e-03 FV2+P agg2.0 1.80e-02 FV2+P2 agg2.0 1.90e-03
+  Y16_32  FV1 4.35e-01 FV2 3.39e-01 FV2+P2 (masked, f>=0.5) 3.17e-01 FV2+P agg0.5 3.51e-01 FV2+P2 agg0.5 3.18e-01 FV2+P agg1.0 3.38e-01 FV2+P2 agg1.0 3.18e-01 FV2+P agg2.0 3.38e-01 FV2+P2 agg2.0 3.18e-01
+  hills   FV1 5.41e-02 FV2 5.41e-03 FV2+P2 (masked, f>=0.5) 5.35e-03 FV2+P agg0.5 1.43e-02 FV2+P2 agg0.5 5.35e-03 FV2+P agg1.0 1.43e-02 FV2+P2 agg1.0 5.35e-03 FV2+P agg2.0 1.43e-02 FV2+P2 agg2.0 5.35e-03
+  cap     FV1 1.42e-01 FV2 1.07e-01 FV2+P2 (masked, f>=0.5) 1.05e-01 FV2+P agg0.5 1.14e-01 FV2+P2 agg0.5 1.07e-01 FV2+P agg1.0 1.14e-01 FV2+P2 agg1.0 1.07e-01 FV2+P agg2.0 1.14e-01 FV2+P2 agg2.0 1.07e-01
+  TC2_h   FV1 3.69e-02 FV2 2.23e-03 FV2+P2 (masked, f>=0.5) 2.20e-03 FV2+P agg0.5 2.03e-02 FV2+P2 agg0.5 2.39e-03 FV2+P agg1.0 1.68e-02 FV2+P2 agg1.0 2.39e-03 FV2+P agg2.0 1.60e-02 FV2+P2 agg2.0 2.18e-03
+  RH4_h   FV1 5.25e-02 FV2 5.24e-03 FV2+P2 (masked, f>=0.5) 5.15e-03 FV2+P agg0.5 9.18e-02 FV2+P2 agg0.5 5.29e-03 FV2+P agg1.0 2.29e-02 FV2+P2 agg1.0 5.28e-03 FV2+P agg2.0 2.23e-02 FV2+P2 agg2.0 5.29e-03
+  vortex  FV1 8.07e-02 FV2 6.25e-02 FV2+P2 (masked, f>=0.5) 6.06e-02 FV2+P agg0.5 6.78e-02 FV2+P2 agg0.5 6.07e-02 FV2+P agg1.0 6.47e-02 FV2+P2 agg1.0 6.07e-02 FV2+P agg2.0 6.47e-02 FV2+P2 agg2.0 6.07e-02
+done 4s

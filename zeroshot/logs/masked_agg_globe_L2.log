@@ -1,0 +1,13 @@
+L2 mask globe: 28 isolated ocean cells dropped, target 163842 -> 116138 ocean cells (29.1% land), source active 18732, coastal 2806, min f 1.18e-08, target coverage error 1.7e-12 (13s)
+  projections factored (32s): {'P': {'n_constraints': 18732, 'singular': False}, 'P2': {'n_constraints': 18732, 'singular': False}, 'P tau': {'n_constraints': 17516, 'singular': False}, 'P2 tau': {'n_constraints': 17516, 'singular': False}}
+  agg tau 0.5: {'n_constraints': 18719, 'n_small': 351, 'singular': False, 'gram_P2': (9.358010122627797e-19, 657050629998.5281)}
+  agg tau 1.0: {'n_constraints': 18710, 'n_small': 519, 'singular': False, 'gram_P2': (9.358010122627801e-19, 657050629998.528)}
+  agg tau 2.0: {'n_constraints': 18704, 'n_small': 810, 'singular': False, 'gram_P2': (9.358010122627801e-19, 657050629998.5278)}
+  Y22     FV1 1.01e-02 FV2 8.37e-05 FV2+P2 (masked, f>=0.5) 8.37e-05 FV2+P2 agg0.5 1.16e-04 FV2+P agg1.0 3.11e-03 FV2+P2 agg1.0 9.42e-05 FV2+P agg2.0 2.78e-03 FV2+P2 agg2.0 9.27e-05
+  Y16_32  FV1 9.00e-02 FV2 1.28e-02 FV2+P2 (masked, f>=0.5) 1.25e-02 FV2+P2 agg0.5 1.27e-02 FV2+P agg1.0 2.77e-02 FV2+P2 agg1.0 1.25e-02 FV2+P agg2.0 2.64e-02 FV2+P2 agg2.0 1.25e-02
+  hills   FV1 1.33e-02 FV2 2.30e-04 FV2+P2 (masked, f>=0.5) 2.30e-04 FV2+P2 agg0.5 2.41e-04 FV2+P agg1.0 2.45e-03 FV2+P2 agg1.0 2.39e-04 FV2+P agg2.0 2.44e-03 FV2+P2 agg2.0 2.39e-04
+  cap     FV1 6.78e-02 FV2 5.16e-02 FV2+P2 (masked, f>=0.5) 5.07e-02 FV2+P2 agg0.5 5.09e-02 FV2+P agg1.0 5.17e-02 FV2+P2 agg1.0 5.09e-02 FV2+P agg2.0 5.17e-02 FV2+P2 agg2.0 5.09e-02
+  TC2_h   FV1 9.19e-03 FV2 9.56e-05 FV2+P2 (masked, f>=0.5) 9.50e-05 FV2+P2 agg0.5 1.38e-04 FV2+P agg1.0 3.42e-03 FV2+P2 agg1.0 1.10e-04 FV2+P agg2.0 2.72e-03 FV2+P2 agg2.0 1.10e-04
+  RH4_h   FV1 1.30e-02 FV2 2.31e-04 FV2+P2 (masked, f>=0.5) 2.30e-04 FV2+P2 agg0.5 2.55e-04 FV2+P agg1.0 4.73e-03 FV2+P2 agg1.0 2.42e-04 FV2+P agg2.0 3.73e-03 FV2+P2 agg2.0 2.39e-04
+  vortex  FV1 1.84e-02 FV2 3.97e-03 FV2+P2 (masked, f>=0.5) 3.88e-03 FV2+P2 agg0.5 3.89e-03 FV2+P agg1.0 7.78e-03 FV2+P2 agg1.0 3.89e-03 FV2+P agg2.0 6.62e-03 FV2+P2 agg2.0 3.89e-03
+done 44s

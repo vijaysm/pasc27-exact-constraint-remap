@@ -1,0 +1,55 @@
+epoch 1/100 loss 6.9191e-05 198s
+epoch 2/100 loss 1.4762e-05 396s
+epoch 3/100 loss 9.8845e-06 594s
+epoch 4/100 loss 6.7516e-06 792s
+epoch 5/100 loss 5.3936e-06 990s
+epoch 6/100 loss 4.6838e-06 1188s
+epoch 7/100 loss 4.5686e-06 1386s
+epoch 8/100 loss 4.5261e-06 1583s
+epoch 9/100 loss 4.4580e-06 1781s
+epoch 10/100 loss 4.2310e-06 1979s
+epoch 11/100 loss 7.4320e-06 2177s
+epoch 12/100 loss 6.5537e-06 2375s
+epoch 13/100 loss 4.4024e-06 2573s
+epoch 14/100 loss 4.2598e-06 2771s
+epoch 15/100 loss 4.2360e-06 2969s
+epoch 16/100 loss 5.2456e-06 3166s
+epoch 17/100 loss 4.0170e-06 3364s
+epoch 18/100 loss 3.0057e-06 3562s
+epoch 19/100 loss 1.7712e-06 3760s
+epoch 20/100 loss 6.7158e-06 3958s
+epoch 21/100 loss 2.6887e-06 4156s
+epoch 22/100 loss 1.8756e-06 4354s
+epoch 23/100 loss 1.4966e-06 4552s
+epoch 24/100 loss 3.3555e-06 4750s
+epoch 25/100 loss 2.6864e-06 4948s
+epoch 26/100 loss 1.8079e-06 5145s
+epoch 27/100 loss 1.7745e-06 5343s
+epoch 28/100 loss 1.3286e-06 5541s
+epoch 29/100 loss 1.4946e-06 5739s
+epoch 30/100 loss 1.2530e-06 5937s
+epoch 31/100 loss 1.2416e-06 6135s
+epoch 32/100 loss 1.1040e-06 6333s
+epoch 33/100 loss 1.0491e-06 6531s
+epoch 34/100 loss 1.0151e-06 6729s
+epoch 35/100 loss 1.0692e-06 6927s
+epoch 36/100 loss 1.0045e-06 7124s
+epoch 37/100 loss 9.4080e-07 7322s
+epoch 38/100 loss 2.1208e-06 7520s
+epoch 39/100 loss 1.0621e-06 7718s
+epoch 40/100 loss 9.5045e-07 7916s
+epoch 41/100 loss 1.1860e-06 8114s
+epoch 42/100 loss 1.1175e-06 8312s
+epoch 43/100 loss 8.8401e-07 8510s
+epoch 44/100 loss 8.5489e-07 8708s
+epoch 45/100 loss 8.5116e-07 8906s
+epoch 46/100 loss 8.2547e-07 9104s
+epoch 47/100 loss 8.0319e-07 9301s
+epoch 48/100 loss 8.1114e-07 9499s
+Traceback (most recent call last):
+  File "/lus/grand/projects/MOAB_App/vijaysm/e3sm-gnn-sfno/pasc27-learned-coupling/experiments/train_gpu.py", line 65, in <module>
+    ep0, hist = c["epoch"], c["hist"]; np.random.set_state(c["np_rng"]); torch.set_rng_state(c["torch_rng"])
+                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/soft/applications/conda/2025-09-25/mconda3/lib/python3.12/site-packages/torch/random.py", line 19, in set_rng_state
+    default_generator.set_state(new_state)
+TypeError: RNG state must be a torch.ByteTensor

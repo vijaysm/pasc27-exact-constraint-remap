@@ -1,0 +1,27 @@
+#!/bin/bash -l
+# Stage 0 on one Polaris node (4 A100 40 GB), debug queue (max 1 h): 1 node hour. Polaris allocates whole nodes, so
+# GPUs 1 to 3 retrain three level 0 models in parallel with the checks on GPU 0 at no extra charge:
+# round 4 protocol (lat lon velocity, P), Cartesian velocity, Cartesian velocity with P2 in the loop.
+#PBS -N pasc27-stage0
+#PBS -A ACCOUNT_TO_FILL
+#PBS -q debug
+#PBS -l select=1:system=polaris
+#PBS -l place=scatter
+#PBS -l walltime=1:00:00
+#PBS -l filesystems=home:grand:eagle
+#PBS -j oe
+set -eo pipefail
+ROOT=$(git -C "${PBS_O_WORKDIR}" rev-parse --show-toplevel 2>/dev/null || echo "${PBS_O_WORKDIR}/..")
+cd "$ROOT/experiments"     # works when submitted from the repository root or any subdirectory
+source ../hpc/env_alcf.sh
+echo "job $PBS_JOBID on $(hostname) in $(pwd)"
+nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
+G="--kind structured --arch gnn --level 0 --epochs 20 --batch 4 --seed 0"
+CUDA_VISIBLE_DEVICES=1 python -W ignore train_gpu.py $G --tag stage0_gnn_structured_L0_s0 > stage0_retrain.log 2>&1 &
+CUDA_VISIBLE_DEVICES=2 python -W ignore train_gpu.py $G --vel cart --tag stage0_gnn_structured_L0_cart_s0 > stage0_retrain_cart.log 2>&1 &
+CUDA_VISIBLE_DEVICES=3 python -W ignore train_gpu.py $G --vel cart --proj P2 --tag stage0_gnn_structured_L0_cart_P2_s0 > stage0_retrain_cart_P2.log 2>&1 &
+export CUDA_VISIBLE_DEVICES=0
+python -W ignore test_tproj.py cuda
+python -W ignore repro_check.py cuda 0 1
+python -W ignore bench_gpu.py --levels 0 1 2 --widths 0 128 --projs P P2 --steps 10
+wait; tail -n 2 stage0_retrain*.log

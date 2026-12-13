@@ -1,0 +1,31 @@
+{
+ "mode": "gnn_structured",
+ "train_seconds": 3313.7,
+ "params": 61251,
+ "cons_cell_rel": 7.080504725543957e-15,
+ "test": {
+  "FV2+P_shf": 0.18239798649440359,
+  "learned_shf": 0.14369550806520176,
+  "paired": {
+   "mean_rel_reduction": 0.2133455634613254,
+   "ci95": [
+    0.2062618423099521,
+    0.22050190730412955
+   ],
+   "win_fraction": 1.0
+  }
+ },
+ "ood": {
+  "FV2+P_shf": 0.20342583892684005,
+  "learned_shf": 0.16260214907413711,
+  "paired": {
+   "mean_rel_reduction": 0.20339675505216961,
+   "ci95": [
+    0.19894951770487002,
+    0.20872027491722392
+   ],
+   "win_fraction": 1.0
+  }
+ },
+ "inference_seconds": 0.08736689850024959
+}

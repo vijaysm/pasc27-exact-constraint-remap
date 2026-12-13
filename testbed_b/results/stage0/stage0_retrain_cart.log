@@ -1,0 +1,21 @@
+epoch 1/20 loss 4.5917e-02 2s
+epoch 2/20 loss 4.1792e-02 4s
+epoch 3/20 loss 3.8935e-02 6s
+epoch 4/20 loss 3.7724e-02 8s
+epoch 5/20 loss 3.7093e-02 9s
+epoch 6/20 loss 3.6774e-02 11s
+epoch 7/20 loss 3.6462e-02 13s
+epoch 8/20 loss 3.6287e-02 15s
+epoch 9/20 loss 3.6169e-02 17s
+epoch 10/20 loss 3.5917e-02 19s
+epoch 11/20 loss 3.5808e-02 20s
+epoch 12/20 loss 3.5562e-02 22s
+epoch 13/20 loss 3.5420e-02 24s
+epoch 14/20 loss 3.5291e-02 26s
+epoch 15/20 loss 3.5133e-02 28s
+epoch 16/20 loss 3.5035e-02 29s
+epoch 17/20 loss 3.4932e-02 31s
+epoch 18/20 loss 3.4865e-02 33s
+epoch 19/20 loss 3.4811e-02 35s
+epoch 20/20 loss 3.4787e-02 37s
+stage0_gnn_structured_L0_cart_s0 test shf FV2+P 0.1868 learned 0.1525 gain 18.4% [17.8, 19.1] TC2 shf learned/FV2+P2 1.77 RH4 shf learned/FV2+P2 1.25

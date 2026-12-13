@@ -1,0 +1,47 @@
+
+Lmod is automatically replacing "nvidia/25.9" with "gcc-native/14".
+
+
+Lmod is automatically replacing "PrgEnv-nvidia/8.7.0" with "PrgEnv-gnu/8.7.0".
+
+
+Due to MODULEPATH changes, the following have been reloaded:
+  1) cray-libsci/26.03.0     2) cray-mpich/9.1.0
+
+torch 2.8.0 cuda 12.9 gpus 4 th 0.8.0 pyg 2.8.1 numpy 2.2.6 scipy 1.16.2
+job 8049088.polaris-pbs-01.hsn.cm.polaris.alcf.anl.gov on x3211c0s7b1n0, commit 53de827
+==> logs/extra_gpu0.log <==
+  roundtrip RH4 FV2+P2: after 200 cycles h drift 2.346e-01 mass +7.3e-15 shf err 0.0136 -> 0.4726 (1s)
+  roundtrip RH4 learned: after 200 cycles h drift 2.268e-01 mass +8.4e-15 shf err 0.0150 -> 0.4631 (1s)
+s1_gnn_structured_L0_w64_P2_cart_s2 done in 27s -> /lus/grand/projects/MOAB_App/vijaysm/e3sm-gnn-sfno/pasc27-learned-coupling/results/extra/s1_gnn_structured_L0_w64_P2_cart_s2.json
+
+==> logs/extra_gpu1.log <==
+  roundtrip RH4 FV2+P2: after 200 cycles h drift 2.346e-01 mass +7.3e-15 shf err 0.0136 -> 0.4726 (1s)
+  roundtrip RH4 learned: after 200 cycles h drift 2.269e-01 mass +8.0e-15 shf err 0.0136 -> 0.4632 (2s)
+s1_gnn_structured_L0_w64_P2_cart_s3 done in 28s -> /lus/grand/projects/MOAB_App/vijaysm/e3sm-gnn-sfno/pasc27-learned-coupling/results/extra/s1_gnn_structured_L0_w64_P2_cart_s3.json
+
+==> logs/extra_gpu2.log <==
+  roundtrip RH4 FV2+P2: after 200 cycles h drift 2.346e-01 mass +7.3e-15 shf err 0.0136 -> 0.4726 (1s)
+  roundtrip RH4 learned: after 200 cycles h drift 2.270e-01 mass +8.2e-15 shf err 0.0145 -> 0.4634 (2s)
+s1_gnn_structured_L0_w64_P2_cart_s4 done in 28s -> /lus/grand/projects/MOAB_App/vijaysm/e3sm-gnn-sfno/pasc27-learned-coupling/results/extra/s1_gnn_structured_L0_w64_P2_cart_s4.json
+
+==> logs/extra_gpu3.log <==
+  roundtrip RH4 FV2+P2: after 200 cycles h drift 2.346e-01 mass +7.3e-15 shf err 0.0136 -> 0.4726 (1s)
+  roundtrip RH4 learned: after 200 cycles h drift 2.271e-01 mass +8.4e-15 shf err 0.0137 -> 0.4629 (2s)
+s1_gnn_structured_L0_w64_P2_cart_s1 done in 30s -> /lus/grand/projects/MOAB_App/vijaysm/e3sm-gnn-sfno/pasc27-learned-coupling/results/extra/s1_gnn_structured_L0_w64_P2_cart_s1.json
+total 3349
+-rw-r--r-- 1 vijaysm MOAB_App 122794 Dec 11 12:37 s1_gnn_structured_L0_w64_P2_cart_s0.json
+-rw-r--r-- 1 vijaysm MOAB_App 122785 Dec 11 12:37 s1_gnn_structured_L0_w64_P2_cart_s1.json
+-rw-r--r-- 1 vijaysm MOAB_App 122783 Dec 11 12:43 s1_gnn_structured_L0_w64_P2_cart_s2.json
+-rw-r--r-- 1 vijaysm MOAB_App 122753 Dec 11 12:38 s1_gnn_structured_L0_w64_P2_cart_s3.json
+-rw-r--r-- 1 vijaysm MOAB_App 122864 Dec 11 12:37 s1_gnn_structured_L0_w64_P2_cart_s4.json
+-rw-r--r-- 1 vijaysm MOAB_App 214551 Dec 11 12:36 s1_gnn_structured_L1_w64_P2_cart_s0.json
+-rw-r--r-- 1 vijaysm MOAB_App 214588 Dec 11 12:36 s1_gnn_structured_L1_w64_P2_cart_s1.json
+-rw-r--r-- 1 vijaysm MOAB_App 214525 Dec 11 12:36 s1_gnn_structured_L1_w64_P2_cart_s2.json
+-rw-r--r-- 1 vijaysm MOAB_App 214623 Dec 11 12:43 s1_gnn_structured_L1_w64_P2_cart_s3.json
+-rw-r--r-- 1 vijaysm MOAB_App 214613 Dec 11 12:38 s1_gnn_structured_L1_w64_P2_cart_s4.json
+-rw-r--r-- 1 vijaysm MOAB_App 412613 Dec 11 12:34 s1_gnn_structured_L2_w64_P2_cart_s0.json
+-rw-r--r-- 1 vijaysm MOAB_App 412541 Dec 11 12:34 s1_gnn_structured_L2_w64_P2_cart_s1.json
+-rw-r--r-- 1 vijaysm MOAB_App 412568 Dec 11 12:34 s1_gnn_structured_L2_w64_P2_cart_s2.json
+-rw-r--r-- 1 vijaysm MOAB_App 412516 Dec 11 12:34 s1_gnn_structured_L2_w64_P2_cart_s3.json
+-rw-r--r-- 1 vijaysm MOAB_App 412562 Dec 11 12:41 s1_gnn_structured_L2_w64_P2_cart_s4.json

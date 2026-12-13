@@ -1,0 +1,27 @@
+
+Lmod is automatically replacing "nvidia/25.9" with "gcc-native/14".
+
+
+Lmod is automatically replacing "PrgEnv-nvidia/8.7.0" with "PrgEnv-gnu/8.7.0".
+
+
+Due to MODULEPATH changes, the following have been reloaded:
+  1) cray-libsci/26.03.0     2) cray-mpich/9.1.0
+
+torch 2.8.0 cuda 12.9 gpus 4 th 0.8.0 pyg 2.8.1 numpy 2.2.6 scipy 1.16.2
+job 8049087.polaris-pbs-01.hsn.cm.polaris.alcf.anl.gov on x3004c0s19b0n0 in /lus/grand/projects/MOAB_App/vijaysm/e3sm-gnn-sfno/pasc27-learned-coupling/experiments
+part 3/4: 12 runs, 12 to do, 4 GPUs
+/lus/grand/projects/MOAB_App/vijaysm/e3sm-gnn-sfno/pasc27-learned-coupling/experiments/../hpc/ensemble.py:40: DeprecationWarning: This process (pid=389838) is multi-threaded, use of fork() may lead to deadlocks in the child.
+  pid = os.fork()
+gpu 3 s3_gnn_structured_L1_holdgeo_s0 exit 0 02:32:59
+gpu 3 s3_gnn_structured_L0_rot_s2 exit 0 02:36:52
+gpu 3 s3_sfno_structured_L0_w32_P_cart_e40_s3 exit 0 02:37:31
+gpu 2 s3_gnn_structured_L1_holdnone_s2 exit 0 02:45:21
+gpu 2 s3_gnn_structured_L2_f25_s1 exit 0 03:09:31
+gpu 2 s3_sfno_structured_L0_w32_P_latlon_e100_s4 exit 0 03:10:49
+gpu 1 s3_gnn_structured_L2_holdgeo_s1 exit 0 06:06:00
+gpu 0 s3_gnn_structured_L2_holdrh_s0 exit 0 06:06:00
+gpu 1 s3_gnn_structured_L1_rot_s2 exit 0 06:25:10
+gpu 1 s3_sfno_structured_L0_w32_P_latlon_e100_s0 exit 0 06:26:31
+gpu 0 s3_gnn_structured_L2_f50_s1 exit 0 06:52:19
+gpu 0 s3_sfno_structured_L0_w32_P_latlon_e40_s1 exit 0 06:52:54

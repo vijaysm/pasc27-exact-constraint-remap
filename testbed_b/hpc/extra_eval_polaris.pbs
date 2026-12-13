@@ -1,0 +1,30 @@
+#!/bin/bash -l
+# Stage 3 evaluations of already trained models on one Polaris node, one process per A100 (experiments/extra_eval.py):
+# scale split, roughness sweep (needs prep_stage3_polaris.pbs) and repeated round trip. Writes results/extra/<tag>.json.
+# Default TAGS: the S1g structured graph networks (width 64, P2) at levels 0 to 2, five seeds. Other sets, e.g.
+#   qsub -v TAGS="$(cd experiments/runs && ls -d s3_gnn_structured_L*_rot_s* | tr '\n' ' ')" hpc/extra_eval_polaris.pbs
+# Afterwards: git add results/extra && git commit -m "extra_eval" && git push
+#PBS -N pasc27-extra
+#PBS -A ACCOUNT_TO_FILL
+#PBS -q preemptable
+#PBS -l select=1:system=polaris
+#PBS -l place=scatter
+#PBS -l walltime=03:00:00
+#PBS -l filesystems=home:grand:eagle
+#PBS -r y
+#PBS -j oe
+set -eo pipefail
+ROOT=$(git -C "${PBS_O_WORKDIR}" rev-parse --show-toplevel 2>/dev/null || echo "${PBS_O_WORKDIR}/..")
+cd "$ROOT/experiments"
+source ../hpc/env_alcf.sh
+echo "job $PBS_JOBID on $(hostname), commit $(git rev-parse --short HEAD)"
+TAGS=${TAGS:-$(for l in 2 1 0; do for s in 0 1 2 3 4; do echo -n "s1_gnn_structured_L${l}_w64_P2_cart_s$s "; done; done)}
+WHAT=${WHAT:-scale sweep roundtrip}
+read -ra T <<< "$TAGS"
+mkdir -p logs
+for g in 0 1 2 3; do
+  mine=(); for ((i = g; i < ${#T[@]}; i += 4)); do [ -f runs/${T[$i]}/model.pt ] && mine+=("${T[$i]}") || echo "skip ${T[$i]}: no runs/${T[$i]}/model.pt"; done
+  [ ${#mine[@]} -gt 0 ] && CUDA_VISIBLE_DEVICES=$g OMP_NUM_THREADS=8 python -W ignore extra_eval.py --tags "${mine[@]}" --what $WHAT > logs/extra_gpu$g.log 2>&1 &
+done
+wait
+tail -n 3 logs/extra_gpu*.log; ls -l ../results/extra/

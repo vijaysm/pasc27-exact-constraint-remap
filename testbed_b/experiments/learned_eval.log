@@ -1,0 +1,6 @@
+sfno_structured_L0 37s SWE test {'shf': (0.187, 0.164), 'lhf': (0.213, 0.186), 'u3': (0.383, 0.342)} RH4 shf {'FV2': 0.0135, 'FV2+P': 0.0155, 'FV2+P2': 0.0132, 'learned': 0.0124, 'learned+P2': 0.0097, 'oracle': 0.0016}
+gnn_unstructured_L0 37s SWE test {'shf': (0.211, 0.166), 'lhf': (0.229, 0.178), 'u3': (0.42, 0.335)} RH4 shf {'FV2': 0.0103, 'FV2+P': 0.0113, 'FV2+P2': 0.0102, 'learned': 0.0319, 'learned+P2': 0.0358, 'oracle': 0.0017}
+gnn_structured_L0 29s SWE test {'shf': (0.187, 0.148), 'lhf': (0.213, 0.17), 'u3': (0.383, 0.307)} RH4 shf {'FV2': 0.0135, 'FV2+P': 0.0155, 'FV2+P2': 0.0132, 'learned': 0.014, 'learned+P2': 0.0121, 'oracle': 0.0016}
+sfno_unstructured_L0 15s SWE test {'shf': (0.211, 0.179), 'lhf': (0.229, 0.193), 'u3': (0.42, 0.361)} RH4 shf {'FV2': 0.0103, 'FV2+P': 0.0113, 'FV2+P2': 0.0102, 'learned': 0.0135, 'learned+P2': 0.014, 'oracle': 0.0017}
+gnn_structured_L1 282s SWE test {'shf': (0.065, 0.028), 'lhf': (0.074, 0.032), 'u3': (0.141, 0.06)} RH4 shf {'FV2': 0.0029, 'FV2+P': 0.0047, 'FV2+P2': 0.0028, 'learned': 0.0055, 'learned+P2': 0.0044, 'oracle': 0.0004}
+gnn_unstructured_L1 123s SWE test {'shf': (0.072, 0.032), 'lhf': (0.077, 0.034), 'u3': (0.153, 0.066)} RH4 shf {'FV2': 0.0022, 'FV2+P': 0.0027, 'FV2+P2': 0.0022, 'learned': 0.0092, 'learned+P2': 0.0096, 'oracle': 0.0004}

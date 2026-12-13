@@ -1,0 +1,18 @@
+#!/bin/bash -l
+# Sweep on Sophia: by-gpu queue with 8 GPUs of one DGX node (valid: 1, 2, 4, 8); max 5 running jobs per project.
+# Submit K parts:  for k in 0 1; do qsub -v CFG=../hpc/configs_stage1.txt,PART=$k,NPARTS=2 sweep_sophia.pbs; done
+#PBS -N pasc27-sweep
+#PBS -A ACCOUNT_TO_FILL
+#PBS -q by-gpu
+#PBS -l select=8
+#PBS -l walltime=24:00:00
+#PBS -l filesystems=home:grand:eagle
+#PBS -r y
+#PBS -j oe
+set -eo pipefail
+ROOT=$(git -C "${PBS_O_WORKDIR}" rev-parse --show-toplevel 2>/dev/null || echo "${PBS_O_WORKDIR}/..")
+cd "$ROOT/experiments"     # works when submitted from the repository root or any subdirectory
+source ../hpc/env_alcf.sh
+echo "job $PBS_JOBID on $(hostname) in $(pwd)"
+CFG=$(cd "${PBS_O_WORKDIR}" && readlink -f "${CFG:?qsub -v CFG=...}")
+python ../hpc/ensemble.py "${CFG}" --part ${PART:-0} --nparts ${NPARTS:-1}

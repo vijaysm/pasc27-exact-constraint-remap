@@ -1,0 +1,42 @@
+
+Lmod is automatically replacing "nvidia/25.9" with "gcc-native/14".
+
+
+Lmod is automatically replacing "PrgEnv-nvidia/8.7.0" with "PrgEnv-gnu/8.7.0".
+
+
+Due to MODULEPATH changes, the following have been reloaded:
+  1) cray-libsci/26.03.0     2) cray-mpich/9.1.0
+
+torch 2.8.0 cuda 12.9 gpus 4 th 0.8.0 pyg 2.8.1 numpy 2.2.6 scipy 1.16.2
+job 8024951.polaris-pbs-01.hsn.cm.polaris.alcf.anl.gov on x3001c0s13b0n0 in /lus/grand/projects/MOAB_App/vijaysm/e3sm-gnn-sfno/pasc27-learned-coupling/experiments, commit b5cd6a0
+name, memory.total [MiB], driver_version
+NVIDIA A100-SXM4-40GB, 40960 MiB, 580.65.06
+NVIDIA A100-SXM4-40GB, 40960 MiB, 580.65.06
+NVIDIA A100-SXM4-40GB, 40960 MiB, 580.65.06
+NVIDIA A100-SXM4-40GB, 40960 MiB, 580.65.06
+CPU(s):                                  64
+Model name:                              AMD EPYC 7543P 32-Core Processor
+Thread(s) per core:                      2
+Core(s) per socket:                      32
+structured_L0 2048 -> 10368 ms: {'fv2': 1.8, 'P2': 1.85, 'P2_solver': 'chol', 'learned_gnn': 8.61, 'network_gnn': 4.92, 'learned_sfno': 6.26, 'network_sfno': 2.67} atm s/h: 0.019626326975412667
+unstructured_L0 1536 -> 10242 ms: {'fv2': 7.61, 'P2': 2.03, 'P2_solver': 'chol', 'learned_gnn': 13.52, 'network_gnn': 3.89, 'learned_sfno': 12.54, 'network_sfno': 2.75} atm s/h: None
+structured_L1 8192 -> 41472 ms: {'fv2': 4.83, 'P2': 8.04, 'P2_solver': 'chol', 'learned_gnn': 28.71, 'network_gnn': 14.51, 'learned_sfno': 14.29, 'network_sfno': 2.66} atm s/h: 0.04171067592687905
+unstructured_L1 6144 -> 40962 ms: {'fv2': 30.09, 'P2': 5.95, 'P2_solver': 'chol', 'learned_gnn': 51.28, 'network_gnn': 12.24, 'learned_sfno': 39.37, 'network_sfno': 2.77} atm s/h: None
+structured_L2 32768 -> 165888 ms: {'fv2': 15.57, 'P2': 48.8, 'P2_solver': 'chol', 'learned_gnn': 123.59, 'network_gnn': 57.97, 'learned_sfno': 73.94, 'network_sfno': 8.44} atm s/h: 0.08141136704944074
+unstructured_L2 24576 -> 163842 ms: {'fv2': 119.07, 'P2': 28.74, 'P2_solver': 'chol', 'learned_gnn': 200.1, 'network_gnn': 46.7, 'learned_sfno': 163.26, 'network_sfno': 10.62} atm s/h: None
+structured_L3 131072 -> 663552 ms: {'fv2': 75.91, 'P2': 5.7, 'P2_solver': 'cg', 'learned_gnn': 312.74, 'network_gnn': 230.27, 'learned_sfno': 126.58, 'network_sfno': 46.25} atm s/h: 0.16248103592079133
+unstructured_L3 98304 -> 655362 ms: {'fv2': 481.69, 'P2': 5.97, 'P2_solver': 'cg', 'learned_gnn': 672.99, 'network_gnn': 185.52, 'learned_sfno': 545.5, 'network_sfno': 46.82} atm s/h: None
+wrote /lus/grand/projects/MOAB_App/vijaysm/e3sm-gnn-sfno/pasc27-learned-coupling/results/bench_cost/x3001c0s13b0n0_cuda_t8.json
+structured_L0 2048 -> 10368 ms: {'fv2': 1.99, 'P2': 6.38, 'P2_solver': 'lu', 'learned_gnn': 50.25, 'network_gnn': 43.35, 'learned_sfno': 30.35, 'network_sfno': 23.85} atm s/h: 0.024313276982866228
+unstructured_L0 1536 -> 10242 ms: {'fv2': 7.63, 'P2': 3.53, 'P2_solver': 'lu', 'learned_gnn': 53.66, 'network_gnn': 40.7, 'learned_sfno': 38.64, 'network_sfno': 25.44} atm s/h: None
+structured_L1 8192 -> 41472 ms: {'fv2': 5.54, 'P2': 18.18, 'P2_solver': 'lu', 'learned_gnn': 145.13, 'network_gnn': 117.51, 'learned_sfno': 81.64, 'network_sfno': 55.55} atm s/h: 0.08057501295115799
+unstructured_L1 6144 -> 40962 ms: {'fv2': 30.76, 'P2': 15.5, 'P2_solver': 'lu', 'learned_gnn': 161.7, 'network_gnn': 109.42, 'learned_sfno': 122.62, 'network_sfno': 70.19} atm s/h: None
+structured_L2 32768 -> 165888 ms: {'fv2': 17.95, 'P2': 79.67, 'P2_solver': 'lu', 'learned_gnn': 587.11, 'network_gnn': 445.28, 'learned_sfno': 360.19, 'network_sfno': 242.49} atm s/h: 0.4731260919943452
+unstructured_L2 24576 -> 163842 ms: {'fv2': 119.5, 'P2': 72.44, 'P2_solver': 'lu', 'learned_gnn': 604.2, 'network_gnn': 386.21, 'learned_sfno': 506.04, 'network_sfno': 290.47} atm s/h: None
+structured_L3 131072 -> 663552 ms: {'fv2': 61.17, 'P2': 339.18, 'P2_solver': 'lu', 'learned_gnn': 2000.42, 'network_gnn': 1581.02, 'learned_sfno': 1538.87, 'network_sfno': 1102.9} atm s/h: 5.135427787085064
+unstructured_L3 98304 -> 655362 ms: {'fv2': 493.84, 'P2': 317.3, 'P2_solver': 'lu', 'learned_gnn': 2264.9, 'network_gnn': 1405.48, 'learned_sfno': 2240.61, 'network_sfno': 1401.64} atm s/h: None
+wrote /lus/grand/projects/MOAB_App/vijaysm/e3sm-gnn-sfno/pasc27-learned-coupling/results/bench_cost/x3001c0s13b0n0_cpu_t32.json
+total 9
+-rw-r--r-- 1 vijaysm MOAB_App 6245 Dec 10 06:21 x3001c0s13b0n0_cpu_t32.json
+-rw-r--r-- 1 vijaysm MOAB_App 7040 Dec 10 05:58 x3001c0s13b0n0_cuda_t8.json

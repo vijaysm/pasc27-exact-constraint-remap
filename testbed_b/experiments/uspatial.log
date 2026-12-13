@@ -1,0 +1,42 @@
+  epoch 0 loss 4.6390e-02
+  epoch 5 loss 3.5842e-02
+  epoch 10 loss 3.4838e-02
+  epoch 15 loss 3.4337e-02
+  epoch 19 loss 3.4159e-02
+GNN+P trained 883.1 s
+  epoch 0 loss 6.0262e-02
+  epoch 5 loss 5.3220e-02
+  epoch 10 loss 4.8289e-02
+  epoch 15 loss 4.6892e-02
+  epoch 19 loss 4.6680e-02
+GNN trained 909.2 s
+test {'mean_rel_reduction': 0.21764801738844836, 'ci95': [0.2081282929437779, 0.22609057862600115], 'win_fraction': 1.0}
+  FV1     shf 0.2645 (44.2 W/m2) tau 0.4912 h 0.2107 u 0.3243 v 0.3041 cell 1.3e-01 glob 6.8e-16
+  FV1+P   shf 0.2469 (41.3 W/m2) tau 0.4486 h 0.2030 u 0.3166 v 0.2965 cell 1.2e-14 glob 7.9e-16
+  FV2     shf 0.2248 (37.4 W/m2) tau 0.4362 h 0.1543 u 0.2883 v 0.2693 cell 1.1e-01 glob 1.8e-15
+  FV2+P   shf 0.2113 (35.2 W/m2) tau 0.4021 h 0.1491 u 0.2829 v 0.2640 cell 1.2e-14 glob 7.5e-16
+  linear  shf 0.2730 (45.5 W/m2) tau 0.5260 h 0.1897 u 0.3233 v 0.2984 cell 2.3e-01 glob 1.3e-03
+  GNN     shf 0.2001 (33.3 W/m2) tau 0.3713 h 0.1525 u 0.2544 v 0.2378 cell 9.7e-02 glob 7.5e-03
+  GNN+P   shf 0.1655 (27.5 W/m2) tau 0.3213 h 0.0964 u 0.2285 v 0.2106 cell 1.1e-14 glob 8.7e-16
+  oracle  shf 0.0244 (4.0 W/m2) tau 0.0402 h 0.0000 u 0.0000 v 0.0000 cell 4.3e-02 glob 2.1e-06
+ood {'mean_rel_reduction': 0.20727811245149183, 'ci95': [0.19987585893445445, 0.21472371409490254], 'win_fraction': 1.0}
+  FV1     shf 0.2954 (125.9 W/m2) tau 0.4769 h 0.2134 u 0.3152 v 0.2998 cell 1.3e-01 glob 8.9e-16
+  FV1+P   shf 0.2760 (117.6 W/m2) tau 0.4338 h 0.2064 u 0.3072 v 0.2919 cell 5.7e-15 glob 8.8e-16
+  FV2     shf 0.2448 (104.3 W/m2) tau 0.4154 h 0.1620 u 0.2748 v 0.2603 cell 1.1e-01 glob 1.9e-15
+  FV2+P   shf 0.2299 (98.0 W/m2) tau 0.3814 h 0.1574 u 0.2693 v 0.2547 cell 5.7e-15 glob 6.1e-16
+  linear  shf 0.3026 (128.8 W/m2) tau 0.5093 h 0.1949 u 0.3116 v 0.2909 cell 2.3e-01 glob 1.1e-03
+  GNN     shf 0.2225 (95.0 W/m2) tau 0.3636 h 0.1605 u 0.2436 v 0.2304 cell 9.6e-02 glob 6.7e-03
+  GNN+P   shf 0.1827 (78.1 W/m2) tau 0.3092 h 0.1135 u 0.2166 v 0.2021 cell 5.6e-15 glob 7.9e-16
+  oracle  shf 0.0256 (10.8 W/m2) tau 0.0385 h 0.0000 u 0.0000 v 0.0000 cell 4.3e-02 glob 1.5e-06
+{
+ "FV1_sparse_spmv": 4.396549979901465e-05,
+ "FV2_vectorized": 0.0037347580000641756,
+ "linear": 5.426699999588891e-05,
+ "projection_sparse_lu": 0.00038169950016708754,
+ "GNN+P_inference": 0.05437878749989977,
+ "n_src": 1536,
+ "n_tgt": 10242,
+ "nnz_W": 20904,
+ "hardware": "2 CPU cores, no GPU; seconds per coupling event, 3 fields"
+}
+total 1809 s

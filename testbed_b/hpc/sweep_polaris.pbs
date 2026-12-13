@@ -1,0 +1,22 @@
+#!/bin/bash -l
+# Sweep on Polaris: whole nodes (jobs cannot share nodes), 4 runs at a time per node via ensemble.py.
+# preemptable queue: 1 to 10 nodes, up to 72 h, may be killed by demand jobs; -r y requeues and runs resume.
+# To change a queued job, restate the account or the ALCF account hook refuses it:
+#   qalter -A ACCOUNT_TO_FILL -l walltime=06:00:00 <jobid>
+# Submit K parts:  for k in 0 1 2 3; do qsub -v CFG=../hpc/configs_stage1.txt,PART=$k,NPARTS=4 sweep_polaris.pbs; done
+#PBS -N pasc27-sweep
+#PBS -A ACCOUNT_TO_FILL
+#PBS -q preemptable
+#PBS -l select=1:system=polaris
+#PBS -l place=scatter
+#PBS -l walltime=06:00:00
+#PBS -l filesystems=home:grand:eagle
+#PBS -r y
+#PBS -j oe
+set -eo pipefail
+ROOT=$(git -C "${PBS_O_WORKDIR}" rev-parse --show-toplevel 2>/dev/null || echo "${PBS_O_WORKDIR}/..")
+cd "$ROOT/experiments"     # works when submitted from the repository root or any subdirectory
+source ../hpc/env_alcf.sh
+echo "job $PBS_JOBID on $(hostname) in $(pwd)"
+CFG=$(cd "${PBS_O_WORKDIR}" && readlink -f "${CFG:?qsub -v CFG=...}")
+python ../hpc/ensemble.py "${CFG}" --part ${PART:-0} --nparts ${NPARTS:-1}

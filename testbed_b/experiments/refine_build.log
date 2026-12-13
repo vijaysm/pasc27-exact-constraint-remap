@@ -1,0 +1,3 @@
+level 1: 6144 -> 40962, overlaps 85056, row/col sum errors 2.2e-16/1.4e-16, 24s
+level 2: 24576 -> 163842, overlaps 340848, row/col sum errors 2.2e-16/1.6e-16, 100s
+level 3: 98304 -> 655362, overlaps 1361736, row/col sum errors 2.5e-16/1.7e-16, 403s

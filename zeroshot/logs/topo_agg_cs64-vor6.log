@@ -1,0 +1,12 @@
+  tau 0.25: 24576 constraints, 0 small cells, gram None
+  tau 0.5: 24576 constraints, 0 small cells, gram None
+  tau 1.0: 24576 constraints, 0 small cells, gram None
+cs64-vor6: plain P2 gram None, ratio {'min': 1.2537201481504971, 'p01': 1.2704319476861574, 'median': 1.6484525744892546, 'frac_below_1': 0.0} (21s)
+  Y22     FV1 4.48e-03 FV2 3.66e-05 FV2+P 1.83e-03 FV2+P2 2.79e-05 FV2+P agg0.25 1.83e-03 FV2+P2 agg0.25 2.79e-05 FV2+P agg0.5 1.83e-03 FV2+P2 agg0.5 2.79e-05 FV2+P agg1.0 1.83e-03 FV2+P2 agg1.0 2.79e-05
+  Y16_32  FV1 3.77e-02 FV2 6.11e-03 FV2+P 1.78e-02 FV2+P2 3.24e-03 FV2+P agg0.25 1.78e-02 FV2+P2 agg0.25 3.24e-03 FV2+P agg0.5 1.78e-02 FV2+P2 agg0.5 3.24e-03 FV2+P agg1.0 1.78e-02 FV2+P2 agg1.0 3.24e-03
+  hills   FV1 5.52e-03 FV2 1.00e-04 FV2+P 1.81e-03 FV2+P2 7.97e-05 FV2+P agg0.25 1.81e-03 FV2+P2 agg0.25 7.97e-05 FV2+P agg0.5 1.81e-03 FV2+P2 agg0.5 7.97e-05 FV2+P agg1.0 1.81e-03 FV2+P2 agg1.0 7.97e-05
+  cap     FV1 5.25e-02 FV2 3.82e-02 FV2+P 4.95e-02 FV2+P2 4.48e-02 FV2+P agg0.25 4.95e-02 FV2+P2 agg0.25 4.48e-02 FV2+P agg0.5 4.95e-02 FV2+P2 agg0.5 4.48e-02 FV2+P agg1.0 4.95e-02 FV2+P2 agg1.0 4.48e-02
+  TC2_h   FV1 4.11e-03 FV2 5.45e-05 FV2+P 1.69e-03 FV2+P2 4.36e-05 FV2+P agg0.25 1.69e-03 FV2+P2 agg0.25 4.36e-05 FV2+P agg0.5 1.69e-03 FV2+P2 agg0.5 4.36e-05 FV2+P agg1.0 1.69e-03 FV2+P2 agg1.0 4.36e-05
+  RH4_h   FV1 5.39e-03 FV2 7.97e-05 FV2+P 2.33e-03 FV2+P2 5.41e-05 FV2+P agg0.25 2.33e-03 FV2+P2 agg0.25 5.41e-05 FV2+P agg0.5 2.33e-03 FV2+P2 agg0.5 5.41e-05 FV2+P agg1.0 2.33e-03 FV2+P2 agg1.0 5.41e-05
+  vortex  FV1 9.01e-03 FV2 2.31e-03 FV2+P 4.10e-03 FV2+P2 1.56e-03 FV2+P agg0.25 4.10e-03 FV2+P2 agg0.25 1.56e-03 FV2+P agg0.5 4.10e-03 FV2+P2 agg0.5 1.56e-03 FV2+P agg1.0 4.10e-03 FV2+P2 agg1.0 1.56e-03
+done 37s

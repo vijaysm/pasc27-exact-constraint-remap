@@ -1,0 +1,34 @@
+  epoch 0 loss 4.6390e-02
+GNN+P trained 45.9 s
+  epoch 0 loss 6.0225e-02
+GNN trained 46.7 s
+test {'mean_rel_reduction': 0.11362629500403615, 'ci95': [0.10957783216214399, 0.11757839339767542], 'win_fraction': 1.0}
+  FV1     shf 0.2645 (44.2 W/m2) tau 0.4912 h 0.2107 u 0.3243 v 0.3041 cell 1.3e-01 glob 6.8e-16
+  FV1+P   shf 0.2469 (41.3 W/m2) tau 0.4486 h 0.2030 u 0.3166 v 0.2965 cell 1.2e-14 glob 7.9e-16
+  FV2     shf 0.2248 (37.4 W/m2) tau 0.4362 h 0.1543 u 0.2883 v 0.2693 cell 1.1e-01 glob 1.8e-15
+  FV2+P   shf 0.2113 (35.2 W/m2) tau 0.4021 h 0.1491 u 0.2829 v 0.2640 cell 1.2e-14 glob 7.5e-16
+  linear  shf 0.2730 (45.5 W/m2) tau 0.5260 h 0.1897 u 0.3233 v 0.2984 cell 2.3e-01 glob 1.3e-03
+  GNN     shf 0.2158 (35.9 W/m2) tau 0.4109 h 0.1529 u 0.2854 v 0.2671 cell 1.0e-01 glob 1.8e-02
+  GNN+P   shf 0.1874 (31.2 W/m2) tau 0.3555 h 0.1260 u 0.2487 v 0.2297 cell 1.1e-14 glob 7.8e-16
+  oracle  shf 0.0244 (4.0 W/m2) tau 0.0402 h 0.0000 u 0.0000 v 0.0000 cell 4.3e-02 glob 2.1e-06
+ood {'mean_rel_reduction': 0.10274576363620484, 'ci95': [0.09868797097465104, 0.10680355629775866], 'win_fraction': 1.0}
+  FV1     shf 0.2954 (125.9 W/m2) tau 0.4769 h 0.2134 u 0.3152 v 0.2998 cell 1.3e-01 glob 8.9e-16
+  FV1+P   shf 0.2760 (117.6 W/m2) tau 0.4338 h 0.2064 u 0.3072 v 0.2919 cell 5.7e-15 glob 8.8e-16
+  FV2     shf 0.2448 (104.3 W/m2) tau 0.4154 h 0.1620 u 0.2748 v 0.2603 cell 1.1e-01 glob 1.9e-15
+  FV2+P   shf 0.2299 (98.0 W/m2) tau 0.3814 h 0.1574 u 0.2693 v 0.2547 cell 5.7e-15 glob 6.1e-16
+  linear  shf 0.3026 (128.8 W/m2) tau 0.5093 h 0.1949 u 0.3116 v 0.2909 cell 2.3e-01 glob 1.1e-03
+  GNN     shf 0.2371 (101.1 W/m2) tau 0.3955 h 0.1610 u 0.2719 v 0.2581 cell 1.1e-01 glob 9.1e-03
+  GNN+P   shf 0.2066 (88.2 W/m2) tau 0.3419 h 0.1391 u 0.2369 v 0.2211 cell 5.7e-15 glob 8.2e-16
+  oracle  shf 0.0256 (10.8 W/m2) tau 0.0385 h 0.0000 u 0.0000 v 0.0000 cell 4.3e-02 glob 1.5e-06
+{
+ "FV1_sparse_spmv": 4.431299996099369e-05,
+ "FV2_vectorized": 0.003980321499994943,
+ "linear": 5.596200000468343e-05,
+ "projection_sparse_lu": 0.0004783094999822879,
+ "GNN+P_inference": 0.05937325900001156,
+ "n_src": 1536,
+ "n_tgt": 10242,
+ "nnz_W": 20904,
+ "hardware": "2 CPU cores, no GPU; seconds per coupling event, 3 fields"
+}
+total 109 s

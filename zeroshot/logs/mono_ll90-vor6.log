@@ -1,0 +1,46 @@
+ll90-vor6: 16200 -> 40962, merged constraints 14560 of 16200 (2744 small cells), ready 12s
+    candidate graph v3: 2 deficient target cells (2 empty) in the original rule, 360 edges added
+    2C bounds: 2 target cells with no candidate above 0.01, all candidates kept
+    d2 seed 0: {'edges_per_cell': 8.163663883599433, 'minA': -0.0005699917811806056, 'minB': -0.00024198512005494646, 'sinkA': 0.0003375538818559819, 'sinkB': 0.00014770085822679569, 'build_s': 55.03375244140625}
+    2C bounds: 2 target cells with no candidate above 0.01, all candidates kept
+    d2 seed 1: {'edges_per_cell': 8.163663883599433, 'minA': -0.0004863272634442859, 'minB': -0.00014953315193310318, 'sinkA': 0.00029134770365619203, 'sinkB': 9.28244050767118e-05, 'build_s': 53.90193223953247}
+    2C bounds: 2 target cells with no candidate above 0.01, all candidates kept
+    d2 seed 2: {'edges_per_cell': 8.163663883599433, 'minA': -0.0005703869473830376, 'minB': -0.00020224986629746664, 'sinkA': 0.0003470256958513311, 'sinkB': 0.0001311825221446941, 'build_s': 53.93604826927185}
+    2C bounds: 2 target cells with no candidate above 0.01, all candidates kept
+    d2 seed 3: {'edges_per_cell': 8.163663883599433, 'minA': -0.0004742942401085372, 'minB': -9.930194266373111e-05, 'sinkA': 0.00029125568948705776, 'sinkB': 5.8870693094321936e-05, 'build_s': 52.93098545074463}
+    2C bounds: 2 target cells with no candidate above 0.01, all candidates kept
+    d2 seed 4: {'edges_per_cell': 8.163663883599433, 'minA': -0.0005468150862194902, 'minB': -0.0001867647012629128, 'sinkA': 0.0003281488560073524, 'sinkB': 0.00011349016219817945, 'build_s': 55.01471734046936}
+  cap
+    FV1: l2 7.32e-02 glob 3.2e-13 locE 4.7e-13/0.000
+    FV2: l2 5.51e-02 glob 3.2e-13 locE 4.7e-13/0.000
+    FV2 unlimited: l2 6.15e-02 glob 1.2e-01 locE 1.2e-01/0.028
+    FV2+P2: l2 7.45e-02 glob 1.1e+00 locE 1.1e+00/0.209
+    FV2+P2+CAAS extended: l2 6.27e-02 glob 0.0e+00 locE 0.0e+00/0.000
+    FV2u+CAAS extended: l2 5.97e-02 glob 0.0e+00 locE 0.0e+00/0.000
+    D1 learned limiter: l2 6.07e-02 glob 0.0e+00 locE 5.6e-05/0.416
+    2A: l2 7.41e-02 glob 1.0e-03 locE 1.0e-03/0.003
+    2B: l2 7.28e-02 glob 4.5e-04 locE 4.5e-04/0.001
+    2C+CAAS: l2 7.30e-02 glob 0.0e+00 locE 0.0e+00/0.000
+  Y16_32
+    FV1: l2 6.71e-02 glob 0.0e+00 locE 1.5e-13/0.000
+    FV2: l2 1.02e-02 glob 0.0e+00 locE 1.5e-13/0.000
+    FV2 unlimited: l2 6.84e-03 glob 4.3e-03 locE 2.4e-02/0.038
+    FV2+P2: l2 8.94e-03 glob 2.3e-03 locE 7.4e-03/0.018
+    FV2+P2+CAAS extended: l2 9.21e-03 glob 0.0e+00 locE 0.0e+00/0.000
+    FV2u+CAAS extended: l2 7.77e-03 glob 0.0e+00 locE 0.0e+00/0.000
+    D1 learned limiter: l2 1.09e-02 glob 0.0e+00 locE 1.9e-02/0.079
+    2A: l2 6.33e-02 glob 0.0e+00 locE 1.8e-05/0.000
+    2B: l2 4.87e-02 glob 0.0e+00 locE 2.3e-16/0.000
+    2C+CAAS: l2 6.04e-02 glob 0.0e+00 locE 0.0e+00/0.000
+  land
+    FV1: l2 1.68e-01 glob 3.2e-13 locE 3.2e-13/0.000
+    FV2: l2 1.41e-01 glob 3.2e-13 locE 3.2e-13/0.000
+    FV2 unlimited: l2 1.48e-01 glob 1.4e-01 locE 1.4e-01/0.189
+    FV2+P2: l2 3.77e-01 glob 7.6e+00 locE 7.7e+00/0.683
+    FV2+P2+CAAS extended: l2 1.77e-01 glob 0.0e+00 locE 0.0e+00/0.000
+    FV2u+CAAS extended: l2 1.46e-01 glob 0.0e+00 locE 0.0e+00/0.000
+    D1 learned limiter: l2 1.48e-01 glob 0.0e+00 locE 5.6e-02/0.074
+    2A: l2 1.71e-01 glob 9.7e-04 locE 9.7e-04/0.025
+    2B: l2 1.68e-01 glob 3.8e-04 locE 3.8e-04/0.012
+    2C+CAAS: l2 1.70e-01 glob 0.0e+00 locE 0.0e+00/0.000
+done 291s

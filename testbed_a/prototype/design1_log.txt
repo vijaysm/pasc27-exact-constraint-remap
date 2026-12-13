@@ -1,0 +1,53 @@
+meshes built 7.8s
+training cells 53596 label shares [0.16486305 0.81944548 0.01569147]
+train accuracy 0.8145570564967535
+
+mean over the 4 unseen test pairs (L1 / L2 / Linf, normalized; max overshoot+undershoot)
+
+[Y2_2]
+  R1                     2.474e-03 3.384e-03 1.643e-02  extrema 0.0e+00  cons 4.4e-15
+  R2                     1.210e-04 1.737e-04 9.899e-04  extrema 1.6e-03  cons 4.7e-15
+  R2+CAAS strict         2.812e-04 9.721e-04 1.246e-02  extrema 0.0e+00  cons 4.2e-16
+  R2+CAAS extended       1.213e-04 1.745e-04 1.024e-03  extrema 0.0e+00  cons 1.4e-16
+  R2+CAAS global         1.211e-04 1.739e-04 1.024e-03  extrema 0.0e+00  cons 1.4e-16
+  R2+learned limiter     1.277e-04 2.286e-04 3.868e-03  extrema 0.0e+00  cons 2.8e-16
+  R2+oracle limiter      1.207e-04 1.730e-04 1.024e-03  extrema 0.0e+00  cons 4.2e-16
+
+[Y16_32]
+  R1                     1.377e-02 3.070e-02 1.688e-01  extrema 0.0e+00  cons 4.5e-15
+  R2                     7.695e-03 1.789e-02 1.063e-01  extrema 1.5e-01  cons 4.7e-15
+  R2+CAAS strict         8.024e-03 1.886e-02 1.288e-01  extrema 0.0e+00  cons 1.4e-16
+  R2+CAAS extended       7.755e-03 1.805e-02 1.071e-01  extrema 0.0e+00  cons 2.8e-16
+  R2+CAAS global         7.693e-03 1.789e-02 1.063e-01  extrema 0.0e+00  cons 1.4e-16
+  R2+learned limiter     8.001e-03 1.878e-02 1.288e-01  extrema 0.0e+00  cons 1.4e-16
+  R2+oracle limiter      7.665e-03 1.786e-02 1.062e-01  extrema 0.0e+00  cons 0.0e+00
+
+[bell]
+  R1                     4.953e-03 2.023e-02 4.598e-02  extrema 1.1e-15  cons 4.4e-15
+  R2                     9.683e-04 3.531e-03 6.405e-03  extrema 2.2e-02  cons 4.4e-15
+  R2+CAAS strict         9.412e-04 4.644e-03 1.730e-02  extrema 0.0e+00  cons 1.5e-16
+  R2+CAAS extended       8.539e-04 3.597e-03 9.236e-03  extrema 0.0e+00  cons 0.0e+00
+  R2+CAAS global         8.640e-04 3.651e-03 9.526e-03  extrema 0.0e+00  cons 0.0e+00
+  R2+learned limiter     9.251e-04 4.565e-03 1.730e-02  extrema 0.0e+00  cons 0.0e+00
+  R2+oracle limiter      8.315e-04 3.526e-03 9.041e-03  extrema 0.0e+00  cons 1.5e-16
+
+[disk]
+  R1                     1.648e-02 6.857e-02 3.247e-01  extrema 3.3e-14  cons 4.6e-15
+  R2                     1.624e-02 5.611e-02 2.453e-01  extrema 2.1e-01  cons 4.6e-15
+  R2+CAAS strict         1.246e-02 5.415e-02 2.446e-01  extrema 0.0e+00  cons 0.0e+00
+  R2+CAAS extended       1.270e-02 5.402e-02 2.447e-01  extrema 0.0e+00  cons 1.2e-16
+  R2+CAAS global         1.274e-02 5.389e-02 2.450e-01  extrema 0.0e+00  cons 1.2e-16
+  R2+learned limiter     1.253e-02 5.410e-02 2.449e-01  extrema 0.0e+00  cons 1.2e-16
+  R2+oracle limiter      1.239e-02 5.384e-02 2.443e-01  extrema 0.0e+00  cons 1.2e-16
+
+[random(20)]
+  R1                     1.596e-02 3.892e-02 1.731e-01  extrema 1.0e-14  cons 1.2e-13
+  R2                     8.198e-03 2.859e-02 1.287e-01  extrema 1.1e-01  cons 1.2e-13
+  R2+CAAS strict         8.026e-03 2.887e-02 1.378e-01  extrema 0.0e+00  cons 9.0e-15
+  R2+CAAS extended       7.902e-03 2.829e-02 1.291e-01  extrema 0.0e+00  cons 1.4e-14
+  R2+CAAS global         8.119e-03 2.851e-02 1.289e-01  extrema 0.0e+00  cons 9.7e-15
+  R2+learned limiter     7.880e-03 2.845e-02 1.329e-01  extrema 0.0e+00  cons 8.6e-15
+  R2+oracle limiter      7.517e-03 2.791e-02 1.288e-01  extrema 0.0e+00  cons 9.7e-15
+
+test classifier accuracy per pair: {'jit2500->vr4000': 0.763, 'vr4000->jit2500': 0.703, 'cs20->jit6000': 0.761, 'jit6000->ll30': 0.703}
+total 45s

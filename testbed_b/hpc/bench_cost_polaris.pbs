@@ -1,0 +1,27 @@
+#!/bin/bash -l
+# Same hardware cost study on one Polaris node (1 AMD EPYC Milan CPU, 4 A100 40 GB), debug queue: experiments/bench_cost.py
+# times the atmosphere, FV2, P2 and the learned transfers at levels 0 to 3 on one A100 and on the CPU cores of the node,
+# so that tab:matched and fig_cost can use one machine. Run hpc/prep_alcf.sh first (meshes up to level 3).
+# Submit from the repository root or hpc/:  qsub hpc/bench_cost_polaris.pbs
+# Afterwards: git add results/bench_cost && git commit -m "bench_cost on Polaris" && git push
+#PBS -N pasc27-benchcost
+#PBS -A ACCOUNT_TO_FILL
+#PBS -q debug
+#PBS -l select=1:system=polaris
+#PBS -l place=scatter
+#PBS -l walltime=1:00:00
+#PBS -l filesystems=home:grand:eagle
+#PBS -j oe
+set -eo pipefail
+ROOT=$(git -C "${PBS_O_WORKDIR}" rev-parse --show-toplevel 2>/dev/null || echo "${PBS_O_WORKDIR}/..")
+cd "$ROOT/experiments"
+source ../hpc/env_alcf.sh
+echo "job $PBS_JOBID on $(hostname) in $(pwd), commit $(git rev-parse --short HEAD)"
+nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
+lscpu | grep -E "Model name|^CPU\(s\)|Core\(s\) per socket|Thread\(s\) per core"
+NCORES=$(lscpu -p=CORE | grep -v '^#' | sort -u | wc -l)     # physical cores (hardware threads not counted)
+# 1) everything that can run on the GPU on one A100 (FV2 stays on the CPU, as in train_gpu.py)
+CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=8 python -W ignore bench_cost.py --device cuda --threads 8 --levels 0 1 2 3
+# 2) everything on the CPU cores of the node, no GPU
+CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=$NCORES python -W ignore bench_cost.py --device cpu --threads $NCORES --levels 0 1 2 3
+ls -l ../results/bench_cost/

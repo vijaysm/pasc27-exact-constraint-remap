@@ -1,0 +1,20 @@
+  ce epoch 0 loss 2.190e+00
+  ce epoch 30 loss 1.216e+00
+  ce epoch 60 loss 1.212e+00
+  ce epoch 90 loss 1.211e+00
+  ce epoch 120 loss 1.210e+00
+  ce epoch 149 loss 1.210e+00
+  field epoch 0 loss 1.293e-03
+  field epoch 30 loss 1.209e-03
+  field epoch 60 loss 1.138e-03
+  field epoch 90 loss 1.092e-03
+  field epoch 120 loss 1.068e-03
+  field epoch 149 loss 1.057e-03
+  signed epoch 0 loss 1.500e-03
+  signed epoch 30 loss 1.263e-03
+  signed epoch 60 loss 1.223e-03
+  signed epoch 90 loss 1.218e-03
+  signed epoch 120 loss 1.211e-03
+  signed epoch 149 loss 1.209e-03
+seed 4 trained 568s
+seed 4 done 617s

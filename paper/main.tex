@@ -1,0 +1,648 @@
+%% Hybrid neural remapping, PASC27 working draft.
+%% Format per the PASC27 submission page (read 2026-12-11): ACM sigconf, at most 10 pages
+%% including figures, tables and appendices, excluding references; title at most 20 words.
+\documentclass[sigconf]{acmart}
+
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+
+%% Submission draft: no rights block until PASC issues the final metadata.
+\setcopyright{none}
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\acmConference[PASC '27]{Platform for Advanced Scientific Computing Conference}{June 28--30, 2027}{Lugano, Switzerland}
+
+%% Placeholder macro, rendered in red so that unresolved items stand out.
+%% acmart defines theorem, lemma, proposition, corollary and definition; remark is added here.
+\AtEndPreamble{%
+  \theoremstyle{acmdefinition}%
+  \newtheorem{remark}[theorem]{Remark}}
+
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+\newcommand{\Rone}{\mathrm{R}_1}
+\newcommand{\Rtwo}{\mathrm{R}_2}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\Dt}{D_t}
+\newcommand{\PP}{\mathrm{P}}
+\newcommand{\PPt}{\mathrm{P}_2}
+
+\begin{document}
+
+\title[Conservative Remapping for Coupled Earth System Models]{Conservative Remapping for Coupled Earth System Models: Can Neural Operators Learn Under Exact Constraints?}
+
+\author{Vijay S. Mahadevan}
+\email{mahadevan@anl.gov}
+\affiliation{%
+  \institution{Argonne National Laboratory}
+  \city{Lemont}
+  \state{Illinois}
+  \country{USA}}
+
+\author{Robert L. Jacob}
+\email{jacob@anl.gov}
+\affiliation{%
+	\institution{Argonne National Laboratory}
+	\city{Lemont}
+	\state{Illinois}
+	\country{USA}}
+
+
+\renewcommand{\shortauthors}{Mahadevan and Jacob}
+
+\begin{abstract}
+Earth system couplers use conservative remaps to transfer fields between nonmatching meshes while preserving the global integral and, for bounded tracers, the source range. Neural operators can be evaluated on meshes unseen in training, but this alone guarantees neither property. We ask whether they can learn under exact constraints, comparing three uses of learning, each followed by an exact layer: selecting limiter bounds, predicting sparse weights without intersections, and correcting a classical reconstruction subject to source-cell integrals, for which we separate the learnable error from the defect of aggregation. The answer is yes wherever the constraints are feasible. The exact layers held conservation and the imposed bounds, integrals or polynomial reproduction on every unseen mesh and flow, independently of training, and thresholding coastal constraints finer than the target restored feasibility. Within these guarantees, the value of learning depended on the design. Fixed bounds matched or beat the learned limiter on most fields, and learned weights damped smooth fields under repeated transfer. Graph-network weights reproducing quadratics exactly converged faster than the classical second-order map without intersections, but the same constraints on untrained weights did as well on a smooth field. A graph correction reduced shallow-water heat-flux error below projected finite-volume remapping but increased it on a pole-crossing flow absent from training. With exact constraint layers, a learned remap is no longer a risk to conservation but a question of accuracy at matched cost, to be settled field by field.
+\end{abstract}
+
+\begin{CCSXML}
+<ccs2012>
+<concept>
+<concept_id>10010147.10010341.10010349.10010350</concept_id>
+<concept_desc>Computing methodologies~Model verification and validation</concept_desc>
+<concept_significance>300</concept_significance>
+</concept>
+<concept>
+<concept_id>10010147.10010257</concept_id>
+<concept_desc>Computing methodologies~Machine learning</concept_desc>
+<concept_significance>500</concept_significance>
+</concept>
+<concept>
+<concept_id>10010405.10010432.10010437</concept_id>
+<concept_desc>Applied computing~Earth and atmospheric sciences</concept_desc>
+<concept_significance>500</concept_significance>
+</concept>
+</ccs2012>
+\end{CCSXML}
+
+\ccsdesc[500]{Applied computing~Earth and atmospheric sciences}
+\ccsdesc[500]{Computing methodologies~Machine learning}
+\ccsdesc[300]{Computing methodologies~Model verification and validation}
+
+\keywords{conservative remapping, neural operators, coupled Earth system models, property preservation, CAAS, hard constraints, source-consistent projection}
+
+\maketitle
+
+%% ===================================================================
+\section{Introduction}
+\label{sec:intro}
+
+In the Energy Exascale Earth System Model (E3SM)~\cite{Golaz2019}, the atmosphere, ocean, land, sea ice and land ice components exchange fluxes and state variables on independently designed meshes. A black-box neural remapper would have to transfer an arbitrary field between nonmatching meshes, even when neither the field nor the mesh topology was represented in training. The coupler still requires the global integral to be preserved, constants to be reproduced and bounded tracers to remain within their source range~\cite{UllrichTaylor2015,Bradley2019}. We examine what a neural operator can learn when these requirements are imposed explicitly, and whether it improves on a classical conservative map on held-out fields and spherical mesh pairs at comparable cost. The comparison accounts for repeated use, since classical weights are computed once per mesh pair and reused across fields, vertical levels, time steps and ensemble members.
+
+Neural operators admit evaluation on new discretizations~\cite{Kovachki2023}, and weather models such as GraphCast learn transfers between structured grids and unstructured meshes~\cite{Lam2023}. Neither capability establishes that an arbitrary tracer will be conserved or that its remap error will decrease under refinement. Classical intercomparisons already characterize accuracy, extrema, drift and cost for packages such as TempestRemap and the Earth System Modeling Framework (ESMF)~\cite{Mahadevan2022,Valcke2022}. We use their test fields with in-house finite-volume baselines. Since weak baselines can overstate the gains from learning~\cite{McGreivy2024}, we also compare the learned correction with refining the classical configuration at comparable cost.
+
+Unlike a forecast, remapping leaves the underlying field unchanged. The first-order conservative map already gives the $L^2$ projection of the piecewise constant source reconstruction onto the target cells. Inferring variation within a source cell requires additional information~\cite{Lanthaler2022}, such as a smoothness assumption, statistics from finer training data or a target land mask.
+
+We test these possibilities in three hybrid designs. Design~1 selects local or global bounds for a limiter applied to a second-order map. Design~2 predicts sparse weights from local, scale-free geometry without computing intersections at inference. Intersections are routine on the sphere~\cite{Mahadevan2020}, but in space--time transfer, where they are four-dimensional, their complexity favors quadrature-based alternatives~\cite{Larose2024}. It tests whether learned weights transfer to cell shapes absent from training. Its variant Design~2G uses a graph network and imposes exact polynomial reproduction in every row. Design~3 learns a correction to a classical reconstruction, subject to the requirement that the corrected field reproduce the source-cell integrals. We derive the guarantees of each constraint layer under its feasibility condition (projected weights need not be nonnegative), split the Design~3 error into a part that learning can reduce and a defect fixed by the aggregation rule, show that linear aggregation improves the cellwise defect bound from first to second order on smooth fields, and that exact reproduction of degree-$k$ polynomials with bounded weights gives order $k+1$.
+
+Designs~1 and~2 are trained on spherical Voronoi meshes and applied without retraining to native cubed-sphere, latitude--longitude and icosahedral Voronoi cells. Design~3 is judged on shallow-water bulk fluxes against criteria fixed before training, and on polar and coastal cells we test whether merging or dropping poorly resolved constraints retains the accuracy of the underlying reconstruction.
+
+%% ===================================================================
+\section{Background and Related Work}
+\label{sec:background}
+
+\subsection{Classical conservative remapping}
+
+SCRIP~\cite{Jones1999} constructs first- and second-order finite-volume maps by integrating the source reconstruction over each overlap with a target cell, while TempestRemap extends this to higher-order finite-volume, finite-element and spectral-element discretizations and expresses conservation, consistency and monotonicity as algebraic conditions on the weights~\cite{UllrichTaylor2015,Ullrich2016}. Weights are generated offline with SCRIP, ESMF~\cite{Hill2004} or TempestRemap, whereas in E3SM the Mesh Oriented datABase (MOAB) computes the intersections in parallel by an advancing-front algorithm during coupling initialization~\cite{Mahadevan2020}. Exact spherical intersection~\cite{Kritsikis2017} and local supermeshing~\cite{Farrell2009,FarrellMaddison2011} provide the integration domains, and on quasi-uniform meshes the supermesh grows linearly with the input sizes~\cite{CrociFarrell2020}.
+
+Conservation and constant preservation require equal source and target areas and consistent masks~\cite{UllrichTaylor2015,Taylor2024}, and nonnegative weights restrict a monotone linear map to at most second order~\cite{UllrichTaylor2015}. The MIRA protocol measured these trade-offs through convergence, extrema and drift under repeated transfers~\cite{Mahadevan2022}: high-order $L^2$-minimizing maps introduced new extrema, while nonlinear filters stabilized the meshless GMLS and WLS-ENOR alternatives, which also avoid a supermesh. The clip and assured sum (CAAS) and quasi-local tree (QLT) limiters in MOAB--TempestRemap enforce local bounds and global conservation with one collective communication~\cite{Bradley2019}. Marsico and Ullrich~\cite{MarsicoUllrich2023} compared monotone schemes on the sphere, including CAAS as a filter, and optimization-based remaps impose conservation and bounds by constrained least squares~\cite{Bochev2011,Peterson2018,Keith2026}. For CAAS, the bounds decide which extrema are clipped, and Design~1 learns this choice.
+
+\subsection{Learned operators and hard constraints}
+
+Neural operators learn solution operators on structured grids~\cite{Li2021FNO,Bonev2023}, point sets~\cite{Li2023GINO,LiuSchiaffini2024} and general geometries~\cite{Li2023GeoFNO,Wu2024Transolver}, but for a particular equation, whereas a coupler must transfer any field. Discretization invariance gives consistency without a rate~\cite{Kovachki2023}, errors can stagnate or grow beyond the training resolution~\cite{Li2021FNO,LiuSchiaffini2024}, aliasing between nonnested discretizations cannot in general be removed~\cite{Bartolucci2023,Sakarvadia2025}, super-resolution needs added regularity~\cite{SubediTewari2026}, and spectral bias~\cite{Rahaman2019} motivates testing smooth and rough fields separately. DataTransfer~\cite{Hao2025DataTransfer} fits each source field without an integral constraint. GraphCast's encoder~\cite{Lam2023} serves one grid and mesh, other learned forecasts use TempestRemap or overlap-area regridding~\cite{Weyn2020,Kochkov2024}, and ACE2 conserves dry air mass within the forecast~\cite{WattMeyer2025}. Hard constraints appear in climate emulators~\cite{Beucler2021}, projection layers~\cite{Hansen2024,MinAzizan2024} and downscaling~\cite{Harder2023}. With zero noise and inverse target areas as covariance, the update of Hansen et al.\ is the source-consistent projection of Section~\ref{sec:method}, although on nonnested meshes exact target averages need not aggregate to the source averages. Learned multigrid weights~\cite{Luz2020}, reconstructions~\cite{BarSinai2019,Kochkov2021} and troubled-cell indicators~\cite{RayHesthaven2018} leave conservation to the scheme.
+
+%% ===================================================================
+\section{Methodology}
+\label{sec:method}
+
+\subsection{Notation and admissible maps}
+
+Let $\{S_j\}_{j=1}^{n_s}$ and $\{T_i\}_{i=1}^{n_t}$ denote the source and target meshes on the unit sphere, with cell areas $a_s \in \mathbb{R}^{n_s}$ and $a_t \in \mathbb{R}^{n_t}$, and let $x \in \mathbb{R}^{n_s}$ denote the source cell averages of a field $\psi$. A linear remap computes $y = R x$ with $R \in \mathbb{R}^{n_t \times n_s}$. The overlap matrix $A \in \mathbb{R}^{n_t \times n_s}$, with $A_{ij} = |T_i \cap S_j|$, defines the first-order conservative map $\Rone = \mathrm{diag}(a_t)^{-1} A$.
+
+\begin{definition}[Admissible map]
+\label{def:admissible}
+A remap matrix $R$ is \emph{conservative} if $a_t^\top R = a_s^\top$, \emph{consistent} if $R\one = \one$, and \emph{monotone} if it is consistent and $R_{ij} \geq 0$ for all $i,j$.
+\end{definition}
+
+Conservation preserves $\int \psi$ exactly, consistency reproduces constant fields, and monotonicity excludes new extrema~\cite{UllrichTaylor2015}. The second-order map $\Rtwo$ used in this study augments $\Rone$ with a linear reconstruction in each source cell,
+\begin{equation}
+\Rtwo = \Rone + \mathrm{diag}(a_t)^{-1} \left( D_1 \Gamma_1 + D_2 \Gamma_2 \right),
+\label{eq:r2}
+\end{equation}
+where $\Gamma_k \in \mathbb{R}^{n_s \times n_s}$ maps cell averages to the $k$th tangential gradient component through a least-squares fit over the eight nearest source centroids, and $(D_k)_{ij} = \int_{T_i \cap S_j} (\mathbf{p} - \mathbf{c}_j) \cdot \mathbf{e}_{k,j} \, d\mathbf{p}$ collects the first moments of each overlap about the source centroid $\mathbf{c}_j$ in the local tangent basis $\mathbf{e}_{k,j}$. Since $\Gamma_k \one = 0$ and the first moments of each source cell about its own centroid vanish, $\Rtwo$ is consistent and conservative but not monotone. On the exact supermeshes of the shallow-water tests, FV1 denotes the first-order map and FV2 the second-order map with a Barth--Jespersen-type limiter.
+
+%% >>> FROM OVERLEAF (aggregation operator and best approximation property, his Section 3.1)
+Design~3 below also uses the aggregation operator
+\begin{equation}
+B = \mathrm{diag}(a_s)^{-1} A^\top \in \mathbb{R}^{n_s \times n_t},
+\label{eq:agg}
+\end{equation}
+where $(By)_j$ averages the piecewise constant target reconstruction over $S_j$. Conversely, $\Rone x$ averages the piecewise constant source reconstruction over each $T_i$. In the area-weighted inner products these maps are adjoints: $\mathrm{diag}(a_t)\Rone = B^\top \mathrm{diag}(a_s)$. This cell averaging gives the $L^2$ projection used as the first-order baseline.
+%% <<< FROM OVERLEAF
+
+\subsection{Exact constraint layers}
+
+The first two layers act on the weights of a sparse map, while the latter two act on the remapped field. For the weights, affine projection enforces the equalities in Definition~\ref{def:admissible} whenever the chosen sparsity pattern admits a feasible map.
+
+\begin{lemma}[Exact affine projection]
+\label{lem:projection}
+Let $E \subset \{1,\dots,n_t\} \times \{1,\dots,n_s\}$ be a sparsity pattern, let $w \in \mathbb{R}^{|E|}$ hold the entries of $R$ on $E$, and let $C \in \mathbb{R}^{(n_t+n_s) \times |E|}$ map $w$ to the stacked row sums $R\one$ and weighted column sums $R^\top a_t$. If $C v = b$ with $b = [\one; a_s]$ admits a solution, its unique solution nearest to $w$ in the Euclidean norm is
+\begin{equation}
+w^\star = w + C^{+} \left( b - C w \right)
+\label{eq:projection}
+\end{equation}
+where $C^{+}$ denotes the Moore--Penrose pseudoinverse. The resulting map is conservative and consistent. A necessary condition for solvability is $\one^\top a_t = \one^\top a_s$.
+\end{lemma}
+
+Eq.~\eqref{eq:projection} is the minimum-norm correction onto the solution set. Weighting the row sums by $a_t$ and summing the column sums both give $a_t^\top R\one$, which yields the necessary condition and makes the rows of $C$ linearly dependent. The projection preserves sparsity but not the signs of the weights.
+
+The second layer scales nonnegative weights on $E$. Starting from $\mathrm{diag}(a_t)R^{(0)}$, the Sinkhorn iteration alternately normalizes rows to $a_t$ and columns to $a_s$~\cite{SinkhornKnopp1967}. A positive diagonal scaling exists if a matrix with the same positive support attains both margins~\cite{Sinkhorn1974}. For the scaled matrix $P$ at convergence, $R=\mathrm{diag}(a_t)^{-1}P$ is conservative, consistent and monotone. A subsequent affine projection enforces the equalities but can introduce negative entries.
+
+For target values $y$, bounds $\ell \le u$ and prescribed mass $M = a_s^\top x$, CAAS~\cite{Bradley2019} clips $y$ to $[\ell,u]$ and redistributes the mass defect $\delta = M - a_t^\top \mathrm{clip}(y)$ in proportion to the remaining capacity of each target cell. The feasibility condition below determines whether both the mass and the bounds can be attained, independent of the prediction.
+
+\begin{theorem}[Guarantees of the constrained pipeline]
+\label{thm:guarantees}
+Let $y \in \mathbb{R}^{n_t}$ be arbitrary and let the bounds satisfy the feasibility condition
+\begin{equation}
+a_t^\top \ell \;\le\; M \;\le\; a_t^\top u .
+\label{eq:feasible}
+\end{equation}
+Then $z = \mathrm{CAAS}(y; \ell, u, M)$ satisfies (i) $a_t^\top z = M$ and (ii) $\ell \le z \le u$. If, in addition, $y = R x$ with $R$ consistent, $x = c\one$, and every $\ell_i$ and $u_i$ is a minimum or maximum over a subset of source values, then (iii) $z = c\one$.
+\end{theorem}
+
+\begin{proof}
+For $\bar z = \mathrm{clip}(y; \ell, u)$ and $\delta = M - a_t^\top \bar z > 0$, Eq.~\eqref{eq:feasible} gives the capacity $\kappa = a_t^\top (u - \bar z) \ge \delta$, so $z = \bar z + (\delta/\kappa)(u - \bar z)$ satisfies (i) and (ii), and $\delta < 0$ is symmetric. For (iii), $y = \ell = u = c\one$, and Eq.~\eqref{eq:feasible} forces $\delta = 0$.
+\end{proof}
+
+Bounds computed from exact overlaps provide a sufficient condition for feasibility.
+
+\begin{lemma}[Feasibility of overlap bounds]
+\label{lem:feasible}
+Let the bounds satisfy
+\begin{equation*}
+\ell_i \le \min_{j \,:\, A_{ij} > 0} x_j, \qquad u_i \ge \max_{j \,:\, A_{ij} > 0} x_j ,
+\end{equation*}
+where $A$ is the overlap matrix, with row sums $a_t$ and column sums $a_s$. Then Eq.~\eqref{eq:feasible} holds.
+\end{lemma}
+
+\begin{proof}
+$a_t^\top \ell = \sum_{i,j} A_{ij}\, \ell_i \le \sum_{i,j} A_{ij}\, x_j = a_s^\top x = M$, and the upper bound follows identically.
+\end{proof}
+
+%% >>> FROM OVERLEAF (Theorem 3.1, Proposition 3.2 and Proposition 3.3 of his version, in the notation of this paper)
+The fourth layer constrains a field rather than a matrix. A target field $y$ is \emph{source-consistent} if $By = x$, so that it reproduces every source cell integral. The first-order map is not source-consistent unless the target mesh refines the source mesh, since $B\Rone \neq I$ in general.
+
+\begin{theorem}[Source-consistent projection]
+\label{thm:scp}
+Let $B$ have full row rank, $\Dt = \mathrm{diag}(a_t)$, $G = B \Dt^{-1} B^\top$, $B^{+} = \Dt^{-1} B^\top G^{-1}$ and $P = I - B^{+}B$. For any raw prediction $z \in \mathbb{R}^{n_t}$, define
+\begin{equation}
+y = z + B^{+}(x - Bz).
+\label{eq:scp}
+\end{equation}
+(a) $y$ is the unique minimizer of $\|v - z\|_{\Dt}$ subject to $Bv = x$, and $P$ is the $\Dt$ orthogonal projector onto $\ker B$. (b) $a_t^\top y = a_s^\top x$. (c) Let $\bar f$ hold the exact target cell averages of the field and $r = x - B\bar f$ their consistency defect. Then
+\begin{equation}
+\|y - \bar f\|_{\Dt}^2 = \|P(z - \bar f)\|_{\Dt}^2 + \|r\|_{G^{-1}}^2 ,
+\label{eq:split}
+\end{equation}
+where $\|v\|_{\Dt}^2 = v^\top \Dt v$ and $\|r\|_{G^{-1}}^2 = r^\top G^{-1}r$. Every $v$ with $Bv = x$ satisfies $\|v - \bar f\|_{\Dt} \ge \|r\|_{G^{-1}}$, with equality for $v = \bar f + B^{+}r$. If the target mesh refines the source mesh, then $r = 0$.
+\end{theorem}
+
+\begin{proof}
+(a) The Lagrange conditions give $v = z + \Dt^{-1}B^\top\lambda$ with $G\lambda = x - Bz$, which is Eq.~\eqref{eq:scp}, and $P$ is idempotent with $\Dt P$ symmetric and $BP = 0$. (b) Since the row sums of $A$ equal $a_t$, $a_s^\top B = a_t^\top$. (c) Since $y - \bar f = P(z - \bar f) + B^{+}r$ and $BP = 0$, the two terms are $\Dt$ orthogonal, with $\|B^{+}r\|_{\Dt}^2 = r^\top G^{-1}r$. A field $v$ with $Bv = x$ is its own projection, so Eq.~\eqref{eq:split} with $z = v$ gives the lower bound, attained since $PB^{+} = 0$. Nested targets give $B\bar f = x$.
+\end{proof}
+
+For a classical prediction $z_0$ and a learned correction $\delta$, projecting $z_0+\delta$ adds only $P\delta$ to the projection of $z_0$. Learning can reduce the first term of Eq.~\eqref{eq:split}, while the second is fixed by the aggregation and the field. If each source cell contains a target cell, the corresponding columns of $B$ form a positive diagonal submatrix, which suffices for full row rank. Otherwise we check rank numerically. The positive definite matrix $G$ couples two source cells only if they overlap a common target cell. With its factorization cached, a projection requires two sparse matrix products and two triangular solves.
+
+\begin{proposition}[Order of the consistency defect]
+\label{prop:defect}
+Let $f \in C^2$, let target cells have diameter at most $h_t$, and let source cells be shape regular with diameter $h_s \ge h_t$, area comparable to $h_s^2$ and perimeter $O(h_s)$. With piecewise constant aggregation, $|r_j| \le C (h_t^2/h_s) \|\nabla f\|_\infty$. If $B$ is replaced by the aggregation $B_2$ of a linear reconstruction $\hat y_i(\mathbf{p}) = y_i + \mathbf{g}_i \cdot (\mathbf{p} - \mathbf{c}_i)$ about the exact target centroids $\mathbf{c}_i$, with first-order accurate gradients $\mathbf{g}_i$, then $|r_j| \le C (h_t^3/h_s) \|\nabla^2 f\|_\infty$, and $a_s^\top B_2 y = a_t^\top y$.
+\end{proposition}
+
+\begin{proof}
+A representation with the exact mean of $T_i$ integrates to the same value as $f$ over any $T_i \subset S_j$, so only target cells that straddle the boundary of $S_j$ contribute to $r_j$. They cover an area fraction $O(h_t/h_s)$ of $S_j$, where the representation error is $O(h_t \|\nabla f\|_\infty)$ for constants and $O(h_t^2 \|\nabla^2 f\|_\infty)$ for linear reconstructions about $\mathbf{c}_i$. Summing $\int \hat y_i$ over all overlaps gives conservation.
+\end{proof}
+
+Under uniform refinement, $h_t \propto h_s \propto h$, linear reconstruction reduces the cellwise defect bound from $O(h)$ to $O(h^2)$. This bound alone gives no rate for the projection error in Eq.~\eqref{eq:split}, since full row rank at each level does not control amplification in the $G^{-1}$ norm across levels. We denote the projections with constant and linear aggregation by $\PP$ and $\PPt$, respectively. For $\PPt$, Theorem~\ref{thm:scp} applies with $B_2$ in place of $B$ when $B_2$ has full row rank, which we check numerically. The source integrals are then those of the linear target reconstruction.
+
+CAAS following $\PP$ or $\PPt$ with the bounds of Lemma~\ref{lem:feasible} preserves the global integral but can destroy source consistency. On nested meshes with the target finer, a bounded projection with piecewise constant aggregation reduces to one scalar root problem per source cell~\cite{Bochev2011,Peterson2018}, whereas on nonnested meshes even a full-rank $B$ can require values outside the source range.
+%% <<< FROM OVERLEAF
+
+\subsection{Design 1: classical map with a learned limiter}
+
+Design~1 classifies target cells in which $\Rtwo x$ exceeds the strict bounds (the range of overlapping source values). The options are to retain these bounds, extend them to the eight nearest neighbors of each overlapping source, or use the global range $[\min x,\max x]$. CAAS then enforces the selected bounds. A multilayer perceptron with two hidden layers of 32 units and hyperbolic tangent activations uses eight scale-free inputs derived from the violation, the strict and extended widths, $\Rtwo x-\Rone x$, the local gradient magnitude, the distance to the global bound and the logarithmic target-to-source area ratio. For each flagged training cell, the label is the option whose clipped value is closest to the exact target average, and ties within one percent of the largest option error are resolved in favor of the stricter option.
+
+Each option yields bounds that contain the strict bounds and lie within the global bounds. Hence, by Lemma~\ref{lem:feasible} and Theorem~\ref{thm:guarantees}, and since $\Rtwo$ is consistent, the Design~1 output is conservative, lies within $[\min x, \max x]$ and reproduces constant fields for any classifier output.
+
+\subsection{Design 2: sparse weights from mesh geometry}
+
+The second design removes the intersection from the map construction. For each target cell $T_i$, the candidate sources are those whose unit centroid vectors lie within a chord distance $h_i + h_j$ of the target centroid, where $h = \sqrt{\text{area}}$ and $h_j$ is taken from the source cell nearest to $T_i$. In order to guarantee that every source cell contributes, each source cell is also paired with its nearest target cell. A network with two hidden layers of 64 units scores every candidate pair from seven rotation-invariant and scale-free features: the centroid distance relative to $h_i$, $h_j$, $h_i + h_j$ and the nearest-neighbor distances of both cells, the logarithmic area ratio, and the logarithmic candidate count of $T_i$. Three variants are considered.
+
+\emph{Design 2A} normalizes the scores with a softmax over the candidates of each target cell and is trained with a cross-entropy loss against the exact first-order weights $\Rone$ restricted to the pattern. The weights are then scaled by 3000 Sinkhorn iterations and finalized by the projection of Lemma~\ref{lem:projection}.
+
+\emph{Design 2B} starts from 2A and is fine-tuned on a field loss, the area-weighted squared error of the remapped cell averages on random training fields, with a penalty on the row sum defect, followed by the same scaling and projection.
+
+\emph{Design 2C} predicts signed weights $w = w_A + 0.1\, f_\theta$, where $w_A$ are the softmax weights of 2A and $f_\theta$ is a separately trained correction network, trained on the field loss. Its output is projected by Lemma~\ref{lem:projection} and limited by CAAS with bounds computed from the sources to which 2A assigns at least one percent weight. These bounds come from a learned support rather than from $A$, so Lemma~\ref{lem:feasible} does not apply, but the global bounds, which are always feasible under the area condition, provide a fallback that retains Theorem~\ref{thm:guarantees}.
+
+\begin{remark}
+\label{rem:polytope}
+The nonnegative conservative, consistent maps on $E$ form an area-weighted transportation polytope. If $E$ covers the overlap support, $\Rone$ is a feasible training target for 2A. Where overlaps are missing, the truncated rows of $\Rone$ are renormalized and need not satisfy the weighted column sums. On the native-cell pairs of Section~\ref{sec:zeroshot}, only the latitude--longitude to Voronoi pair missed overlaps, retaining 99.991\% of their area. Unlike 2A, both 2B and 2C optimize field error.
+\end{remark}
+
+
+\subsection{Design 2G: graph network with exact polynomial reproduction}
+\label{sec:design2g}
+
+By Remark~\ref{rem:polytope}, 2A imitates a first-order map, and the field loss of 2B does not raise its order. Design~2G imposes polynomial reproduction exactly instead. Let $\Pi_k^{(i)}$ be the polynomials of degree at most $k$ in the tangent coordinates $u_m(\mathbf{p}) = (\mathbf{p}-\mathbf{c}_i)\cdot\mathbf{e}_{m,i}$, $m=1,2$, of the plane tangent at $\mathbf{n}_i=\mathbf{c}_i/\|\mathbf{c}_i\|$, where $\mathbf{c}_i$ is the centroid of $T_i$. Row $i$ must satisfy
+\begin{equation}
+\sum_j w_{ij}\,\overline{q}^{\,S_j} = \overline{q}^{\,T_i}\quad\text{for all } q\in\Pi_k^{(i)},
+\label{eq:reproduction}
+\end{equation}
+where $\overline{q}^{\,S}$ is the average of $q$ over $S$: three constraints per row for $k=1$ and six for $k=2$. These averages follow from the centroid and second-moment tensor of each cell, so Eq.~\eqref{eq:reproduction} needs no intersection.
+
+The candidate radius of Design~2 is enlarged to $1.5(h_i+h_j)$, and for $k=2$ each target also takes its ten nearest sources. A rotation-invariant graph network, with three residual message-passing layers of width 48 over the Design~2 edge features and their directions in the tangent plane of $T_i$, outputs softmax weights. These are projected row by row onto Eq.~\eqref{eq:reproduction} and then by Lemma~\ref{lem:projection} with $C$ extended by these rows, whose solvability is observed rather than guaranteed. The resulting map is conservative and reproduces $\Pi_k^{(i)}$ in every row. CAAS may follow, with bounds over the candidates within $h_i+h_j$, whose feasibility, as for 2C, is checked rather than given by Lemma~\ref{lem:feasible}. The variants are G2 ($k=1$) and G3 ($k=2$), named by their expected order $k+1$, trained on the field loss of 2B with a column-sum penalty, and G0, the same exact layers applied to the inverse-distance weights $1/(d_{ij}/h_i+0.1)$, so that G and G0 differ only by learning.
+
+\begin{proposition}[Order of an exactly reproducing map]
+\label{prop:reproduction}
+Let $\psi\in C^{k+1}$ on the sphere and $x_j=\overline{\psi}^{\,S_j}$. Let row $i$ of $R$ satisfy Eq.~\eqref{eq:reproduction} with $\sum_j|R_{ij}|\le\Lambda$, and let $T_i$ and every $S_j$ with $R_{ij}\ne0$ lie within geodesic distance $\rho h$ of $\mathbf{n}_i$. Then, for $\rho h$ sufficiently small,
+\begin{equation*}
+\bigl|(Rx)_i-\overline{\psi}^{\,T_i}\bigr|\le(1+\Lambda)\,C_\psi\,(\rho h)^{k+1},
+\end{equation*}
+where $C_\psi$ depends only on the derivatives of $\psi$ up to order $k+1$.
+\end{proposition}
+
+\begin{proof}
+The orthographic projection $\mathbf{p}\mapsto(u_1,u_2)$ onto the plane tangent at $\mathbf{n}_i$ is a smooth chart near $\mathbf{n}_i$, with $|u(\mathbf{p})|$ at most the geodesic distance from $\mathbf{n}_i$ to $\mathbf{p}$. For the degree-$k$ Taylor polynomial $q\in\Pi_k^{(i)}$ of $\psi$ in this chart, $|\psi-q|\le C_\psi(\rho h)^{k+1}$ on every cell in the hypothesis, and Eq.~\eqref{eq:reproduction} gives $(Rx)_i-\overline{\psi}^{\,T_i}=\sum_jR_{ij}\,\overline{(\psi-q)}^{\,S_j}-\overline{(\psi-q)}^{\,T_i}$, whose magnitude is at most $(1+\Lambda)C_\psi(\rho h)^{k+1}$.
+\end{proof}
+
+Hence, under quasi-uniform refinement with $\rho$ and $\Lambda$ bounded, G2 and G3 are second and third order on smooth fields for any network output, as for polynomial reproduction in generalized moving least squares~\cite{Mirzaei2012}. Since neither bound holds by construction, both are measured in Section~\ref{sec:design2gres}. If every candidate source has a larger second central moment than $T_i$ along $\mathbf{e}_{m,i}$, nonnegative weights cannot reproduce $u_m^2$, so G3 needs CAAS for bounds.
+
+%% >>> FROM OVERLEAF (learned correction of his Sections 3.7 and 4.4, recast as Design 3)
+\subsection{Design 3: learned correction in the null space of aggregation}
+
+Design~3 adds a field-dependent correction $\delta$ to the limited second-order prediction FV2. The network takes FV2 and static target data as inputs and is trained through $\PP$ or $\PPt$ on the area-weighted squared error against high-resolution cell averages. The projection enforces source integrals under full row rank (Theorem~\ref{thm:scp}) but imposes no bounds, and it permits nonconstant null-space corrections even for constant input. The spherical Fourier neural operator (SFNO) in torch-harmonics~\cite{Bonev2023,Kurth2026} uses four spectral layers on a Gauss--Legendre grid and no channel perceptron. The graph model uses an encoder, six residual GINEConv layers with layer normalization, and a decoder. At width 64 it has about 61,000 parameters with either velocity representation. Edge features are the neighbor offset in the local tangent plane and its length. The tests use coarse-to-fine transfers.
+%% <<< FROM OVERLEAF
+
+Design~2 computes weights once per mesh pair, whereas Designs~1 and~3 evaluate the network at each transfer (Table~\ref{tab:methods}).
+
+\begin{table}[t]
+\caption{Principal remapping pipelines. Tests (Section~\ref{sec:setup}): A, Testbed~A; B, Testbed~B analytic fields; F, fluxes; N, native pairs; M, masked ocean.}
+\label{tab:methods}
+\small
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.25cm}>{\raggedright\arraybackslash}p{4.6cm}ll@{}}
+\toprule
+Map & Construction & Learned & Tests \\
+\midrule
+$\Rone$, FV1 & first order; quadrature overlaps or exact supermesh & -- & all \\
+$\Rtwo$ & unlimited linear reconstruction (unlimited FV2) & -- & A, B, N, M \\
+FV2 & second order, Barth--Jespersen-type limiter & -- & B, F, N, M \\
+CAAS & clip to strict, extended or global bounds; restore the integral & -- & A, B, N, M \\
+$\PP$, $\PPt$ & source-consistent projection, constant or linear aggregation & -- & B, F, N, M \\
+merged, thresh.\ $\PPt$ & sum constraints of small cells, or impose only where $f_j\ge\tau$ & -- & N, M \\
+Design 1 & $\Rtwo$, bound option per cell, CAAS & bounds & A, B, N, M \\
+2A, 2B & scores imitate $\Rone$ (2B: tuned on a field loss); Sinkhorn; projection & weights & A, B, N \\
+2C & 2A plus signed correction; projection; CAAS & weights & A, B, N \\
+2G: G2, G3 & graph network; exact reproduction of degree $k=1$, 2; projection & weights & A \\
+2G: G0 & the same layers on inverse-distance weights & -- & A \\
+Design 3 & FV2 plus $\delta$, then $\PP$ or $\PPt$ (SFNO or graph) & $\delta$ & F \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Implementation and use of AI tools}
+
+Designs~1 and~2 use NumPy, SciPy and Adam~\cite{Kingma2015}, with five seeds that vary the initial weights and the training sample order. SciPy's LSQR solves Eq.~\eqref{eq:projection} with stopping tolerances of $10^{-15}$ and at most 20,000 iterations. The achieved constraint residual determines conservation and consistency, although negative weights can remain. Design~3 evaluates the network in float32 using PyTorch, torch-harmonics~\cite{Kurth2026} and PyTorch Geometric, then adds the correction and projects in float64. On the GPU, $G$ or $G_2=B_2\Dt^{-1}B_2^\top$ is factored once by dense Cholesky up to $4\times10^4$ rows, while larger systems use Jacobi-preconditioned conjugate gradients to a relative residual of $10^{-13}$. Symmetry permits the same solve in the backward pass. Design~2G uses PyTorch on the CPU (three seeds, 120 epochs). Its final projection eliminates the block-diagonal reproduction rows and solves for conservation by sparse LU of an $n_s\times n_s$ Schur complement, so that its constraints hold to roundoff.
+
+AI assistants were used to refine and debug experiment and analysis scripts originally created by the author, to recheck derivations numerically, and to edit the manuscript. An assistant produced the prototype for Designs~1 and~2, including 2G, and an initial description under the author's direction. The author checked the proofs, and scripts generate the reported numbers from logged results.
+
+%% ===================================================================
+\section{Experimental Setup}
+\label{sec:setup}
+
+Within each mesh family, $\Omega_0,\ldots,\Omega_N$ denote successive source--target discretizations of the same physical domain. Testbed~A begins with 864 source and 1300 target cells and applies the same trained networks through $\Omega_2$. In Testbed~B, $\Omega_0$ maps $32\times64$ to $72\times144$ cells on structured grids, or 1536 cubed-sphere to 10,242 Voronoi cells (7272 retained on the ocean target). Each step approximately halves the spacing on both meshes. Testbed~B extends to $\Omega_3$, and its shallow-water corrections are trained separately at the resolutions specified below.
+
+\subsection{Testbed A: Voronoi mesh pairs}
+\label{sec:testbedA}
+
+\paragraph{Meshes} Twelve directed training pairs were constructed from spherical Voronoi tessellations of cubed-sphere centers (864, 1536 and 2904 cells), latitude--longitude centers (1152 and 2592), icosahedral vertices (2562) and Fibonacci points (1200 and 3000), including random rotations. Each test pair contains a family absent from training: Fibonacci generators jittered by 35\% of the mean spacing (jit2500, jit6000), or a 4000-cell mesh with fourfold local linear refinement (vr4000). The pairs are jit2500$\leftrightarrow$vr4000, cs2400$\to$jit6000 and jit6000$\to$ll1800. Here cs and ll are Voronoi tessellations of rotated grid centers.
+
+\paragraph{Overlaps and reference values} Each of $2^{22}$ Fibonacci quadrature points ($2^{23}$ for refinement) is assigned to the nearest generator on each mesh, which gives areas, overlaps, centroids, first moments and reference cell averages from one rule. Both meshes have the same discrete total area, $\Rone$ is exact for these discrete overlaps, and errors are relative to averages from the same rule rather than to independent polygon integrals.
+
+\paragraph{Fields} The test fields are $Y_2^2$ and the oscillatory test field $Y_{16}^{32} = 2 + \sin^{16}(2\phi)\cos(16\lambda)$ of Ullrich and Taylor~\cite{UllrichTaylor2015} (for latitude $\phi$ and longitude $\lambda$), a cosine bell of radius 0.5 and a discontinuous disk of radius 0.45, both on a background of 0.1, and twenty random fields drawn independently of the training fields. Training and random fields are sums of two to six Gaussian bumps, a linear component and up to two discontinuous spherical caps. Design~1 is trained on 40 such fields per training pair and Design~2 on 24.
+
+\paragraph{Metrics and baselines} Testbed~A normalizes each $L_1$, $L_2$ and $L_\infty$ error by the corresponding norm of the reference field~\cite{UllrichTaylor2015}. We also report relative global conservation error and the sum of the largest overshoot and undershoot divided by the source range, averaged over the four test pairs. Refinement starts at 864 cubed-sphere centers and 1300 jittered target cells, with order measured against $h_s = \sqrt{4\pi/n_s}$. The two-way test applies one hundred round trips between jit2500 and vr4000. Baselines include $\Rone$, $\Rtwo$ and $\Rtwo$ with CAAS.
+
+%% >>> FROM OVERLEAF (his Sections 4.1, 4.3 and 4.4, condensed)
+\subsection{Testbed B: shallow water with exact supermeshes}
+\label{sec:testbedB}
+
+\paragraph{Truth and grids} Refinement samples the same shallow-water trajectories more finely, whereas the analytic tests use prescribed fields. The torch-harmonics spectral solver~\cite{Bonev2023,Kurth2026} evolves random balanced initial conditions on a $128\times256$ equiangular grid (T85, 150\,s step). After 12 hours of spin-up, snapshots are taken every 3 hours: 36 training and 8 test runs (288 and 64 snapshots) with Mach parameter in $[0.8,1.6]$, and 6 out-of-distribution (OOD) runs (48 snapshots) in $[2.0,2.4]$. On the structured pair, Gauss--Legendre weights set cell widths in $\sin\phi$, with a one-third-cell longitude offset between grids. On the unstructured pair, gnomonic clipping closes the cell areas to $2\times10^{-16}$. At $\Omega_k$, reference averages are computed from snapshots spectrally upsampled to $512\cdot2^k\times1024\cdot2^k$ points.
+
+\paragraph{Baselines and unseen fields} FV2 uses slopes in longitude and $\sin\phi$ on the structured mesh and least-squares tangent-plane gradients on the unstructured mesh. Other baselines are bilinear or barycentric interpolation and, on the structured pair, a spectral map. Fields absent from training are $Y_2^2$, two Gaussian hills~\cite{Lauritzen2012}, a discontinuous cap, and two analytic flows rescaled to the training amplitudes: Williamson test case 2 tilted by $\pi/4$ (TC2), and the wavenumber-4 Rossby--Haurwitz wave (RH4)~\cite{Williamson1992}.
+
+\paragraph{Metrics} The primary metric, specified before the runs, is the area-weighted RMS sensible heat-flux error per snapshot divided by the area-weighted standard deviation of the true target flux, which is formed by averaging the reference-grid flux onto the target cells. The bulk formula $H=c_h|\mathbf{U}|(T_a-T_o)$ uses a wind speed $|\mathbf{U}|=(u^2+v^2+1)^{1/2}$ with 1\,m\,s$^{-1}$ gustiness, the air temperature proxy $T_a=288+0.05(h-10^4)$\,K from fluid depth $h$, and sea surface temperature $T_o=300-30\sin^2\phi$\,K. Additional diagnostics are evaporation with the Bolton saturation humidity~\cite{Bolton1980} and cubic wind $|\mathbf{U}|^3$. Evaluating the nonlinear flux on exact target state averages gives a reference error rather than a lower bound, since biased states can reproduce the averaged flux more closely.
+
+\paragraph{Training} Design~3 was trained on NVIDIA A100 GPUs on ALCF Polaris with $\PP$ or $\PPt$ in the forward pass (five seeds, 100 epochs, effective batch size four). On both pairs we trained the SFNO at widths 32 and 64 on $\Omega_0$, the graph model at widths 64 and 128 on $\Omega_0$ and $\Omega_1$, and the width-64 graph model with $\PPt$ on $\Omega_2$ (130 runs). On the unstructured pair the SFNO uses barycentric interpolation to an intermediate $72\times144$ Gauss grid and bilinear interpolation back, with residual and projection on the Voronoi mesh. The test sets were excluded from hyperparameter selection, and bootstrap intervals over (seed, run) blocks include the variation across seeds.
+
+%% >>> v3 (Dec 11): zero-shot evaluation of Designs 1 and 2 on exact supermesh pairs
+\subsection{Zero-shot evaluation on native meshes and a masked target}
+\label{sec:zeroshot}
+
+The five seeds of Designs~1 and~2 trained on Testbed~A are applied without retraining to full-sphere pairs with exact supermeshes. On the masked target we test Design~1 and the classical maps. These analytic tests normalize the area-weighted $L_2$ error by the norm of the reference about its area-weighted mean, using Testbed~B quadrature. Fields are $Y_2^2$, $Y_{16}^{32}$, the hills, the cap and the depth fields of TC2 and RH4. The native and masked tests add a static vortex tracer snapshot from Eqs.~(18) and~(22) of Nair and Jablonowski~\cite{NairJablonowski2008}, with normalized tangential velocity, unit radius and speed, a fixed rotated pole at $(0^\circ\mathrm{E},45^\circ\mathrm{N})$, $\rho_0=3$, $\gamma=5$ and nondimensional $t=6$. On the unstructured Testbed~B pair, classical reference errors were reproduced within $2.1\times10^{-9}$ relative across all levels, and the two-way test was repeated on $\Omega_0$.
+
+\paragraph{Native cell types} The four pairs are CS$\to$LL, CS$\to$Vor, LL$\to$CS and LL$\to$Vor, with a $6\times64^2$ cubed sphere (CS), the 40,962-cell level-6 icosahedral Voronoi mesh (Vor), and a latitude--longitude grid (LL) of $90\times180$ cells as a source and $180\times360$ cells as a target, offset by one third of a cell in longitude. Polar cells are triangles, and great-circle edges differ from circles of latitude by $O(\Delta\lambda^2)$. Gnomonic clipping reproduces cell areas to $4\times10^{-11}$. The tests are repeated with twice the linear resolution on every grid (163,842 Voronoi cells). On LL$\to$CS and LL$\to$Vor, 29\% and 17\% of source cells are smaller than the target cell they overlap most, and the smallest source-to-target area ratios fall from 3.5\% to 1.8\% and from 6.2\% to 3.1\% under refinement.
+
+\paragraph{Ocean target with land holes} At each Testbed~B level we remove target cells with centroids on land (global-land-mask 1.0.0~\cite{Karin2020}, derived from GLOBE~\cite{GLOBE1999}) and ocean cells sharing no vertex with another ocean cell. The retained domain $D_o$ covers 71.1\% of the sphere. FV1 and FV2 use the remaining overlaps unchanged. For source area $a_j$ and ocean fraction $f_j$, $\PP$ prescribes $(By)_j=f_jx_j$ and $\PPt$ prescribes $(B_2y)_j=q_j$, where $q_j=a_j^{-1}\int_{S_j\cap D_o}p_j$ and $p_j$ is the unlimited FV2 reconstruction. The prescribed integral $\sum_j a_jq_j$ need not equal the ocean integral of the reference target averages used to score accuracy. Coastal $L_2$ error uses only target cells overlapping a partly covered source cell, with both the reference mean and norm recomputed on this subset.
+
+\paragraph{Constraints finer than the target} Several small source cells or coastal fragments may overlap one target cell even when the target is finer on average, leaving $G$ or $G_2$ singular or poorly conditioned. \emph{Thresholding} imposes individual constraints where $f_j\ge\tau$, plus one on the prescribed ocean integral ($\tau=1/2$, with 0.1 and 0.9 also tested). \emph{Merging} groups sources with covered area $e_j<\tau a_{t(j)}$ that share the target $t(j)$ of greatest overlap. Each group $g$ contributes one constraint, $\sum_{j\in g}a_j(B_2y)_j=\sum_{j\in g}a_jq_j$, with $q_j=x_j$ on full-sphere pairs. All other sources form singleton groups. The sum of these constraints preserves the prescribed global integral.
+
+\paragraph{Monotonicity on rough fields} On the four native-cell pairs and the unstructured Testbed~B pair at $\Omega_1$ and $\Omega_2$, we measure local bound violations on the discontinuous cap (values 1 and 0.1), $Y_{16}^{32}$ and a binary land indicator whose quadrature averages give land fractions. Extended bounds span overlapping source cells and their vertex neighbors (the FV2 stencil). We report the fraction of target cells outside these bounds and the largest excess relative to the global source range. After CAAS limits FV2+$\PPt$, source consistency is measured by the largest absolute group-mean residual divided by that range.
+
+\paragraph{Design 2 on new cell types} On LL$\to$Vor the search radius was enlarged for target cells whose candidate source areas summed to less than the target area. For 2C, all candidates were retained for bounds only where none exceeded the one-percent weight cutoff.
+%% <<< v3
+
+\subsection{Matched cost and fair comparison}
+\label{sec:cost}
+
+Following McGreivy and Hakim~\cite{McGreivy2024}, we fixed a usefulness threshold before any run: 20\% less heat-flux error than the best classical map at matched cost. Before the first GPU result we also required, at every level, lower error than FV2+$\PPt$ on the held-out analytic flows and a paired primary-metric gain with lower 95\% confidence bound above 20\%. The deployment comparison asks whether to spend the budget on inference at $\Omega_k$ or on classical refinement to $\Omega_{k+1}$. The budget includes one atmosphere model hour ($T_{\mathrm{atm}}$) and $n_c=2$ transfers, each timed for FV2, network inference (if used) and projection on the same resources. Inference fits within the cost of refinement when
+\begin{equation}
+T^{(k)}_{\mathrm{N}} \le \frac{T^{(k+1)}_{\mathrm{atm}} - T^{(k)}_{\mathrm{atm}}}{n_c} + T^{(k+1)}_{\mathrm{FV2}} + T^{(k+1)}_{\PPt} - T^{(k)}_{\mathrm{FV2}} - T^{(k)}_{\PPt} ,
+\label{eq:cost}
+\end{equation}
+where the right-hand side is the additional cost of refinement per transfer. Accuracy is paired by physical snapshot and scored on each configuration's own receiving grid. The learned configuration uses Cartesian velocity, whereas the archived finer classical configuration uses latitude--longitude components.
+%% <<< FROM OVERLEAF
+
+%% ===================================================================
+\section{Results}
+\label{sec:results}
+
+\paragraph{Verification on Testbed A}\label{sec:verif}
+
+Under the shared quadrature, $\Rone$ and $\Rtwo$ converged at first and second order on $Y_2^2$, respectively (Table~\ref{tab:convergence}). The CAAS-limited learned outputs stayed within the source range and conserved the global integral to below $2\times10^{-14}$ relative error across five seeds. Without limiting, the combined overshoot and undershoot of $\Rtwo$ reached 21\% of the source range on the disk.
+
+\subsection{Limiter selection on unseen meshes (Design 1)}
+
+
+
+Strict CAAS clipped smooth extrema on the four unseen pairs, increasing the maximum error on $Y_2^2$ by more than an order of magnitude over unlimited $\Rtwo$. Learning which bounds to apply recovered part of this loss, while fixed extended bounds nearly recovered the unlimited result. Across all five seeds, the learned limiter had higher mean $L_1$ error than fixed extended bounds on $Y_2^2$, the oscillatory field and the bell, and its advantage on the disk and random fields was below 2\%.
+
+The reference labels favored extended bounds in most flagged training cells. Applying those labels reduced $L_1$ error by 0.4--4.9\% relative to the best fixed rule for each field. Since labels are selected before CAAS redistributes mass, this measured gain is not an upper bound on classifier performance.
+
+\subsection{Sparse weights on unseen meshes (Design 2)}
+
+
+
+Optimizing field error improved on imitating overlap weights, but none of the learned weight maps matched strict CAAS-limited $\Rtwo$ on any of the five fields. With nearly all overlap area captured, 2A remained slightly less accurate than $\Rone$. Relative to $\Rone$, 2B reduced $L_2$ error on $Y_2^2$ and the bell with little change on the oscillatory field or disk, whereas signed weights with CAAS (2C) favored the latter two fields.
+
+Projecting the finite-iteration Sinkhorn weights of 2A and 2B introduced small negative entries, with bound violations below $3\times10^{-6}$ of the source range. In contrast, nearly half the 2C weights were negative for seed~0. The learned bounds were feasible for every seed, and CAAS removed the violations with little change in the $L_2$ norm of the output.
+
+\subsection{Convergence beyond the training resolution}
+
+\begin{table}[t]
+\caption{Testbed~A: normalized $L_2$ errors on $Y_2^2$ and successive orders; five-seed means for learned maps.}
+\label{tab:convergence}
+\small
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Method & $\Omega_0$ & $\Omega_1$ & $\Omega_2$ & Orders \\
+\midrule
+$\Rone$ & 5.49e-3 & 2.60e-3 & 1.30e-3 & 1.08, 1.00 \\
+$\Rtwo$ & 2.32e-4 & 5.19e-5 & 1.31e-5 & 2.16, 1.98 \\
+$\Rtwo$+CAAS strict & 1.23e-3 & 5.28e-4 & 2.78e-4 & 1.22, 0.93 \\
+$\Rtwo$+CAAS ext. & 4.71e-4 & 7.39e-5 & 1.46e-5 & 2.67, 2.34 \\
+$\Rtwo$+learned lim. & 5.30e-4 & 1.09e-4 & 3.00e-5 & 2.28, 1.87 \\
+2B & 4.23e-3 & 1.89e-3 & 9.04e-4 & 1.16, 1.06 \\
+2C+CAAS & 5.88e-3 & 2.83e-3 & 1.42e-3 & 1.06, 1.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+On $\Omega_2$, with more than four times as many source cells as any training mesh, 2B had about one-third less error than $\Rone$ on $Y_2^2$. However, both 2B and 2C+CAAS retained approximately first-order convergence on this field for every seed (Table~\ref{tab:convergence}). The observed orders depend on the field: 2B converged faster on the cosine bell. Note that only the source mesh of $\Omega_0$ was seen in training.
+
+For $\Rtwo$, strict bounds reduced the observed order on $Y_2^2$ to about one, while extended bounds retained at least second order on both smooth fields. On $\Omega_2$ the learned limiter incurred roughly twice the error of fixed extended bounds.
+
+\subsection{Drift under repeated two-way remapping}
+\label{sec:twoway}
+
+The single-transfer advantage of 2B reversed under repetition. After 100 round trips between jit2500 and vr4000, 2A tracked $\Rone$, 2C+CAAS (seed~0) reduced drift on both $Y_2^2$ and the bell, and strict CAAS-limited $\Rtwo$ had the least drift among the bounded maps. For every seed, 2B damped spherical harmonics more than $\Rone$ at every degree tested (1--40), after both one and 100 round trips. The same drift penalty appeared on the unstructured Testbed~B pair at $\Omega_0$: normalized $L_2$ drift on $Y_2^2$ after 100 trips was 0.263 for FV1 and 0.350--0.403 for 2B.
+
+\subsection{Exact polynomial reproduction (Design 2G)}
+\label{sec:design2gres}
+
+\begin{table}[t]
+\caption{Design~2G on Testbed~A: normalized $L_2$ error on the four unseen pairs and on $\Omega_2$ (order from $\Omega_1$); three-seed means for G2 and G3, unlimited $\Rtwo$.}
+\label{tab:design2g}
+\small
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Field & $\Rtwo$ & G2 & G0, $k=2$ & G3 \\
+\midrule
+$Y_2^2$ & 1.74e-4 & 6.60e-4 & 5.53e-5 & 7.77e-5 \\
+$Y_{16}^{32}$ & 1.79e-2 & 2.97e-2 & 6.47e-2 & 4.39e-2 \\
+bell & 3.53e-3 & 1.12e-2 & 1.02e-2 & 8.83e-3 \\
+disk & 5.61e-2 & 6.58e-2 & 1.12e-1 & 8.76e-2 \\
+random & 2.86e-2 & 3.45e-2 & 5.64e-2 & 4.47e-2 \\
+\midrule
+$Y_2^2$, $\Omega_2$ & 1.31e-5 (1.98) & 1.20e-4 (2.01) & 3.49e-6 (3.03) & 3.43e-6 (3.03) \\
+$Y_{16}^{32}$, $\Omega_2$ & 8.77e-4 (3.19) & 4.77e-3 (1.94) & 4.43e-3 (3.10) & 2.79e-3 (3.05) \\
+bell, $\Omega_2$ & 2.87e-4 (2.34) & 1.81e-3 (2.00) & 8.28e-4 (2.62) & 5.49e-4 (2.60) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Without retraining, on meshes up to 6.9 times larger than any training mesh, the final weights satisfied Eq.~\eqref{eq:reproduction} to $6.1\times10^{-15}$ and conserved to $1.5\times10^{-13}$ on every pair, level and seed. The constants of Proposition~\ref{prop:reproduction} stayed bounded: $\Lambda\le1.7$ for G2 and 4.8 for G3, growing at most 14\% per level, and candidates lay within $4.6\max(h_i,h_j)$. Up to 49\% of the G3 weights were negative, and its output exceeded the source range by up to 44\%. CAAS removed every violation, changed the errors on the unseen pairs by under 5\% and kept third order, but doubled the $Y_2^2$ error on $\Omega_2$ by clipping smooth extrema.
+
+On $Y_2^2$, G2 converged at second order and G3 at third order (Table~\ref{tab:design2g}), as Proposition~\ref{prop:reproduction} predicts, and G3 was 2.2 times more accurate than $\Rtwo$ on the unseen pairs and 3.8 times on $\Omega_2$. However, G0 was 1.4 times more accurate on the unseen pairs and within 2\% on $\Omega_2$ without a network, so the gain on the smooth field comes from the exact layer. On the other four fields, $\Rtwo$ remained 1.6--2.5 times more accurate than G3 on the unseen pairs.
+
+Learning mattered more at second order and away from smooth fields. G2 was 2.7--8.3 times more accurate than G0 with $k=1$ and more accurate than 2B on every field (4.2 times on $Y_2^2$), but 1.2--3.8 times less accurate than $\Rtwo$. Two G3 seeds were 1.5--2.2 times more accurate than G0 on the other four fields but 11--13\% less accurate on $Y_2^2$. The third stopped at a higher training loss and trailed G0 everywhere.
+
+%% >>> FROM OVERLEAF (his Section 6, spatial results only; numbers as in his version)
+\subsection{Consistency projections under refinement}
+\label{sec:p2res}
+
+\begin{table*}[t]
+\caption{Testbed~B: relative $L_2$ error on $\Omega_3$ and observed order from $\Omega_2$ to $\Omega_3$ (parentheses).}
+\label{tab:p2}
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{structured, $131{,}072 \to 663{,}552$ cells} & \multicolumn{3}{c}{unstructured, $98{,}304 \to 655{,}362$ cells} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Map & $Y_2^2$ & hills & cap & $Y_2^2$ & hills & cap \\
+\midrule
+FV1 & 4.4e-3 (1.0) & 6.0e-3 (1.0) & 4.7e-2 (0.5) & 5.1e-3 (1.0) & 6.5e-3 (1.0) & 5.1e-2 (0.5) \\
+FV2 & 1.9e-5 (2.0) & 6.3e-5 (2.2) & 3.6e-2 (0.5) & 2.1e-5 (2.0) & 5.3e-5 (2.1) & 4.0e-2 (0.5) \\
+FV2+$\PP$ & 3.2e-4 (1.0) & 4.2e-4 (1.1) & 3.5e-2 (0.5) & 1.4e-4 (1.1) & 1.3e-4 (1.4) & 3.9e-2 (0.5) \\
+FV2+$\PPt$ & 1.9e-5 (2.0) & 6.2e-5 (2.2) & 3.5e-2 (0.5) & 2.1e-5 (2.0) & 5.3e-5 (2.1) & 3.9e-2 (0.5) \\
+bilinear / linear & 1.0e-4 (2.0) & 2.6e-4 (2.0) & 4.4e-2 (0.5) & 9.5e-5 (2.0) & 2.3e-4 (2.0) & 4.9e-2 (0.5) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Piecewise constant aggregation reduced the observed order of FV2 on $Y_2^2$ to about one on both Testbed~B pairs, consistent with the cellwise defect in Proposition~\ref{prop:defect}. Linear aggregation restored measured orders of 2.05 and 2.03 on the structured and unstructured pairs, respectively (Table~\ref{tab:p2}). Neither projection improved the half-order convergence on the discontinuous cap. On the shallow-water data, $\PP$ reduced error on the coarser pairs but increased it on $\Omega_3$, whereas FV2+$\PPt$ matched or improved on FV2 throughout and conserved the global integral to roundoff. In a separate two-core benchmark with a cached factorization, applying $\PPt$ to three fields took 1--312\,ms per transfer across the two mesh families.
+
+\subsection{Learned corrections (Design 3)}
+\label{sec:d3res}
+
+\begin{table*}[t]
+\caption{Heat-flux error relative to FV2+$\PPt$ on the same meshes: paired reductions for shallow water (95\% bootstrap intervals on the test set), error ratios for analytic flows (wins among five seeds).}
+\label{tab:d3}
+\small
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Network & Mesh pair & $H$ test (\%) & $H$ OOD (\%) & TC2 ratio (wins) & RH4 ratio (wins) \\
+\midrule
+SFNO & structured, $\Omega_0$ & 14.2 [13.8, 14.7] & 15.4 & 0.32 (5) & 0.42 (5) \\
+SFNO & unstructured, $\Omega_0$ & 16.6 [16.1, 17.0] & 18.4 & 1.59 (0) & 1.22 (0) \\
+graph & structured, $\Omega_0$ & 22.0 [21.7, 22.4] & 20.7 & 2.10 (0) & 1.04 (1) \\
+graph & unstructured, $\Omega_0$ & 22.3 [21.9, 22.8] & 21.3 & 7.48 (0) & 2.07 (0) \\
+graph & structured, $\Omega_1$ & 65.4 [64.8, 65.9] & 56.4 & 6.09 (0) & 0.97 (4) \\
+graph & unstructured, $\Omega_1$ & 59.4 [58.8, 59.9] & 52.0 & 6.05 (0) & 2.38 (0) \\
+graph & structured, $\Omega_2$ & 83.6 [83.3, 83.9] & 77.4 & 13.73 (0) & 0.53 (5) \\
+graph & unstructured, $\Omega_2$ & 68.4 [67.0, 69.6] & 34.9 & 9.15 (0) & 4.24 (0) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+At fixed resolution the graph correction exceeded the 20\% shallow-water heat-flux threshold on both mesh families from $\Omega_0$ through $\Omega_2$ (Table~\ref{tab:d3}). Its advantage persisted outside the training Mach range, although the gain on the unstructured pair was smaller at the higher amplitudes. The largest reduction was on the structured $\Omega_2$ pair, where the corrected flux error approached that obtained from exact target state averages.
+
+Training with $\PPt$ rather than $\PP$ increased the structured-pair gains but had less effect on the unstructured pair. In separate $\Omega_0$ runs, adding projection in training and inference reduced mean heat-flux error by 5\% for the structured SFNO and 17\% for the unstructured graph model. With projection, global conservation residuals were at roundoff and the GPU source constraints held to $2\times10^{-13}$.
+
+Changing the flow structure gave a different result. Every graph correction incurred greater error than FV2+$\PPt$ on TC2, with the gap widening under refinement on the structured pair. The structured graph model improved on RH4 at the finer resolutions, whereas neither network improved on either analytic flow on the unstructured pair. Only the structured SFNO improved on both flows for every seed, and its shallow-water gain fell below 20\%. Hence, no tested configuration met both acceptance criteria.
+
+In additional structured-pair runs (42 of 49 planned), the $\Omega_0$ SFNO with Cartesian velocities improved on FV2+$\PPt$ for TC2, while its latitude--longitude counterpart did not, even with longer training. Neither rotating the graph model's training data nor adding analytic flow families removed its TC2 penalty. On $\Omega_2$, the half-data runs retained nearly all of the full-data heat-flux gain, while the quarter-data runs retained a smaller but substantial gain. These comparisons used two and three seeds, respectively. The additional flow-family datasets were regenerated under different library versions and did not reproduce the reference checksums.
+
+\subsection{Matched cost}
+\label{sec:matched}
+
+\begin{table}[t]
+\caption{Structured pair on Polaris: ms per atmosphere hour plus two transfers (32 CPU cores or one A100), and relative heat-flux error (five-seed mean for the graph network).}
+\label{tab:matched}
+\small
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lccc|lccc@{}}
+\toprule
+\multicolumn{4}{c|}{graph network + $\PPt$} & \multicolumn{4}{c}{FV2+$\PPt$ one level finer} \\
+Pair & CPU & GPU & Error & Pair & CPU & GPU & Error \\
+\midrule
+$\Omega_0$ & 125 & 37 & 0.1450 & $\Omega_1$ & 128 & 67 & 0.0635 \\
+$\Omega_1$ & 371 & 99 & 0.0220 & $\Omega_2$ & 668 & 210 & 0.0156 \\
+$\Omega_2$ & 1647 & 329 & 0.0025 & $\Omega_3$ & 5936 & 326 & 0.0035 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On the structured pair, refining FV2+$\PPt$ gave lower heat-flux error than adding a graph correction on $\Omega_0$ or $\Omega_1$ (Table~\ref{tab:matched}). The comparison reversed on $\Omega_2$: the corrected configuration had 29\% lower heat-flux error than the classical configuration on $\Omega_3$, used less CPU time and had comparable A100 cost. The gain held for every seed and snapshot (95\% interval 25--32\% over test runs), and evaporation and cubic-wind errors also decreased. The GPU comparison includes a reused dense factorization on $\Omega_2$ and a cheaper iterative solve on $\Omega_3$.
+
+The two classical baselines on $\Omega_2$ differed by about 1.8\% between pipelines (Section~\ref{sec:cost}).
+%% <<< FROM OVERLEAF
+
+%% >>> v3 (Dec 11): zero-shot results of Designs 1 and 2 on exact supermesh pairs (merged in v8; the Testbed B table moved to prose)
+\subsection{Designs 1 and 2 on new mesh pairs}
+\label{sec:crossmesh}
+
+Without retraining on the unstructured Testbed~B pair, Design~1 occasionally improved on FV2+$\PPt$ on $\Omega_0$ and $\Omega_1$, but its five-seed mean never improved on fixed extended bounds. Design~2 retained roughly first-order convergence: 2B improved on FV1 throughout, yet its error relative to FV2+$\PPt$ roughly doubled from $\Omega_2$ to $\Omega_3$ on $Y_2^2$, TC2 and RH4. All learned outputs conserved to roundoff on this mesh family, and only 2A and 2B showed small violations of the cap range.
+
+\begin{table}[t]
+\caption{Native pairs ($\Omega_0$ / $\Omega_1$): geometric mean error relative to FV2 on $Y_2^2$, hills, TC2, RH4 and vortex; five-seed means for learned maps.}
+\label{tab:crossfine}
+\small
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Map & CS$\to$LL & CS$\to$Vor & LL$\to$CS & LL$\to$Vor \\
+\midrule
+FV1 & 40.5 / 91.0 & 42.2 / 94.9 & 30.8 / 67.9 & 33.5 / 70.9 \\
+CAAS ext. & 0.85 / 0.84 & 0.84 / 0.81 & 0.85 / 0.82 & 0.88 / 0.87 \\
+FV2+$\PPt$ & 0.72 / 0.70 & 0.74 / 0.73 & 2e8 / 4e7 & 2e6 / 1e7 \\
+FV2+$\PPt$ merged & 0.72 / 0.70 & 0.74 / 0.73 & 0.84 / 1.12 & 1.03 / 1.11 \\
+D1 & 1.69 / 3.54 & 1.13 / 2.22 & 1.67 / 2.86 & 2.02 / 3.59 \\
+2B & 26.6 / 57.7 & 27.5 / 57.1 & 22.3 / 48.0 & 19.9 / 41.9 \\
+2C+CAAS & 40.6 / 92.0 & 41.9 / 94.5 & 32.6 / 73.3 & 33.7 / 72.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On the four native cell-type pairs, 2B again improved on FV1, but the error gap to FV2 widened under refinement. Additionally, fixed extended bounds outperformed the learned limiter on the five-field mean (Table~\ref{tab:crossfine}). On $\Omega_1$ Design~1 recorded the only three learned wins in 560 comparisons against the best of Barth--Jespersen-limited FV2, unlimited FV2 with extended CAAS, and FV2+$\PPt$ with merged constraints. All three occurred on $Y_{16}^{32}$ with an LL source, and none remained when unlimited FV2 was also eligible. Conservation held to roundoff on $\Omega_0$, but the relative integral error of 2A and 2B reached $10^{-7}$ on the finer LL$\to$Vor pair.
+
+Polar source cells on LL$\to$CS and LL$\to$Vor could occupy only a small fraction of their dominant target cell. Imposing every source constraint made the projection ill-conditioned, with global conservation errors as large as 35\% after refinement. Merging at $\tau=1$ stabilized the solve on both pairs and left the cubed-sphere sources unchanged. However, the merged projection was less accurate than FV2 on the finer LL-source pairs, despite the improvement in conditioning.
+
+\subsection{Ocean target with land holes}
+\label{sec:masked}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.97\columnwidth]{figures/fig_masked.pdf}
+\Description{Two panels compare errors over all ocean cells and the coastal subset. FV2 and the thresholded projection nearly coincide; projecting on every source cell is singular on the coarsest mesh and gives larger errors on the others.}
+\caption{Masked Testbed~B: relative $L_2$ error on $Y_2^2$ over the whole ocean and the coastal subset.}
+\label{fig:masked}
+\end{figure}
+
+Along the GLOBE coastline, assigning the full source mass to the ocean produced large errors, and even the masked right-hand side gave singular or inaccurate projections when every coastal fragment was constrained (Fig.~\ref{fig:masked}). The unthresholded second-order solve was singular on $\Omega_0$. In contrast, the constraints worked without thresholding on the idealized five-cap mask.
+
+Constraining only source cells at least half covered by ocean, together with the prescribed reconstructed ocean integral, recovered FV2 accuracy over the whole ocean. On $Y_2^2$, hills, TC2 and RH4 the thresholded FV2+$\PPt$ error stayed within about 1\% of FV2. However, coastal errors exceeded those of FV2 by 3--14\% on four of five smooth fields on $\Omega_3$. Merging also stabilized the projection but was less accurate there. Design~1 improved on the best of Barth--Jespersen-limited FV2, unlimited FV2 with extended CAAS, and thresholded FV2+$\PPt$ in only three of 140 cases, none of which remained when unlimited FV2 was included.
+
+%% v11: commented out with the vortex figure
+%Figure~\ref{fig:masked-vortex} shows what the learned limiter retained on an unseen smooth field: the vortex structure is visible after transfer from cubed-sphere source cells to the masked Voronoi ocean target. The signed difference is evaluated against independent target cell averages; fixed extended bounds were slightly more accurate in this case.
+
+\subsection{Monotonicity on rough fields}
+\label{sec:monotone}
+
+
+On the native-cell pairs and the unstructured Testbed~B pairs $\Omega_1$ and $\Omega_2$, FV1 and limited FV2 respected the extended local bounds on the discontinuous cap and land indicator. FV2+$\PPt$ could violate them over much of the target, particularly on land. Applying extended CAAS after projection restored the bounds and often gave the lowest error, but increased the maximum source-consistency residual from below $5\times10^{-13}$ of the source range to 5--25\% on the cap and 10--59\% on land. On the oscillatory $Y_{16}^{32}$ field the unlimited maps were the most accurate.
+
+
+
+Design~1 respected its selected bounds, though choosing global bounds allowed local violations. On the cap and land indicator its five-seed mean error was within 4\% of fixed extended CAAS, while all Design~2 means exceeded the FV2 error. The land reference averages share a quadrature error from sampling across coastlines.
+
+%% v11: held-out vortex figure commented out to make room for Design 2G (restore by uncommenting)
+%\begin{figure*}[t]
+%\centering
+%\includegraphics[width=\textwidth]{figures/masked_vortex.pdf}
+%\Description{Three aligned maps compare the source vortex, its Design 1 remap on ocean target cells, and the signed error against the target reference. The field panels share a color scale and the error scale is centered on zero.}
+%\caption{Held-out vortex on $\Omega_0$: cubed-sphere source averages, Design~1 ocean remap (seed~0), and signed target error.}
+%\label{fig:masked-vortex}
+%\end{figure*}
+
+%% <<< v3
+
+%% ===================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{What learning contributed} For Design~1, even bounds selected from the reference field before mass redistribution offered little over a fixed rule. Design~2G shows that skipping the intersection does not cap the order. Design~3 had a different opportunity: the same source integrals admit many target fields, and Eq.~\eqref{eq:split} identifies which part of their difference can be learned without changing those integrals.
+
+\paragraph{Generalization and safeguards} The heat-flux advantage survived a change of amplitude but not of flow structure, and neither rotation nor added flow families removed the TC2 penalty. The better TC2 result of the SFNO with Cartesian velocity suggests that input representation matters. Since conservation cannot detect an inaccurate correction, a coupler might monitor $P\delta$ relative to the classical field and revert to the uncorrected map, although this safeguard remains untested.
+
+
+\paragraph{Cost and scope} After the candidate search and feature construction, assembling all three weight maps together took 3.8--5.5\,s per Testbed~A pair in Python, whereas parallel intersection and weight generation~\cite{CrociFarrell2020,Mahadevan2020} were not timed on the same meshes. Design~2G was tested on Testbed~A only, with three seeds (one trained poorly), quadrature second moments and no setup timing. Testbed~A shares one quadrature between overlaps and reference values, the shallow-water tests omit coupled feedback, the native-mesh tests use great-circle edges and a centroid-based land mask, thresholds were chosen empirically, and the finest polar and coastal comparisons rest on one refinement step.
+
+%% ===================================================================
+\section{Conclusions}
+\label{sec:conclusions}
+
+A coupler cannot accept a remap that loses mass or creates extrema, however accurate it is on average, and a neural operator offers neither guarantee by itself. We have presented three hybrid designs in which an exact constraint layer follows the network, and the results answer the question of the title affirmatively wherever the constraints are feasible. The layers enforced conservation and, where imposed, bounds, source-cell integrals or polynomial reproduction on mesh pairs, resolutions and flows absent from training, independently of what the network learned. Feasibility is the binding condition: coastal constraints finer than the target had to be thresholded, and limiting after the source-consistent projection restored bounds only at the expense of source consistency.
+
+Within these guarantees, learning acts only on what the constraints leave free, and its value differed by design. Learned limiter bounds gave no consistent gain over fixed bounds, and learned weights without intersections damped smooth fields under repeated transfer. Once these weights reproduced quadratics exactly, they converged at third order on unseen meshes, with the order set by the constraint and the clearest gain from learning at second order. A learned correction in the null space of aggregation reduced the structured-pair heat-flux error at a coarse level below that of the classical configuration one level finer, at comparable or lower cost, but increased the error on the tilted Williamson flow, so no configuration met both acceptance criteria.
+
+Common fluxes and MIRA tests~\cite{Mahadevan2022} on production meshes with fractional coastal cells~\cite{E3SMv4plan,Taylor2024} would compare the designs directly. Open questions are whether training can beat the untrained prior of Design~2G on rough fields, what generating its weights costs against a parallel intersection, and whether cell-scaled edge features~\cite{Pfaff2021} and multiscale message passing~\cite{Fortunato2022} carry Design~3 across mesh families. Exactness and learning need not be traded against each other. Exact layers make a learned remap safe for conservation and consistency, which leaves one question for each field and flow: whether its accuracy is worth its cost against classical refinement.
+
+
+\begin{acks}
+This research was supported as part of the Energy Exascale Earth System Model (E3SM) project, funded by the U.S. Department of Energy (DOE), Office of Science, Office of Biological and Environmental Research, Earth System Model Development program area of Earth and Environmental System Modeling. This research used resources of the Argonne Leadership Computing Facility, including the Polaris system, a U.S. DOE Office of Science user facility at Argonne National Laboratory, which is supported by the Office of Science of the U.S. DOE under Contract No.~DE-AC02-06CH11357.
+\end{acks}
+
+\section*{Code and Data Availability}
+Code, results, logs and the scripts that generate every figure and table are available under the BSD 3-Clause license at \url{https://github.com/vijaysm/pasc27-exact-constraint-remap}.
+
+\vfill
+\pagebreak
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+
+\end{document}

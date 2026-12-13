@@ -1,0 +1,27 @@
+{
+ "FV2": {
+  "rms_shf_Wm2": 32.37237132767509,
+  "rms_tau_mPa": 47.04601781898818,
+  "speed_bias": -0.6512876352033501
+ },
+ "FV2+P": {
+  "rms_shf_Wm2": 30.27177344436464,
+  "rms_tau_mPa": 42.57579965177378,
+  "speed_bias": -0.2759788077184817
+ },
+ "SFNO+P": {
+  "rms_shf_Wm2": 26.435336052667424,
+  "rms_tau_mPa": 37.8198033796521,
+  "speed_bias": -0.1953836462528999
+ },
+ "oracle": {
+  "rms_shf_Wm2": 5.614971995221689,
+  "rms_tau_mPa": 7.413957315004195,
+  "speed_bias": -0.18335608210333357
+ },
+ "flux_anomaly_std_Wm2": 166.55749424544751,
+ "atm_hour_seconds": 0.31692039899999713,
+ "sfnop_event_seconds": 0.03135665950003386,
+ "fv1_event_seconds": 4.505300012169755e-05,
+ "overhead_fraction_1h_coupling": 0.09894175193195481
+}

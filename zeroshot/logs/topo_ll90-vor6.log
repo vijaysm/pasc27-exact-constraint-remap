@@ -1,0 +1,17 @@
+  overlaps ll90-vor6: 119656 in 28s
+ll90-vor6: lat lon 90x180 16200 -> icosahedral Voronoi level 6 40962, overlaps 119656, coverage error 4.3e-13, ready 43s
+    d2 seed 0: {'edges_per_cell': 8.154875250231923, 'minA': -0.0005749084314434879, 'minB': -0.00035984466951567636, 'sinkA': 0.0001377460058976564, 'sinkB': 7.520883293343254e-05, 'build_s': 49.8398642539978}
+    d2 seed 1: {'edges_per_cell': 8.154875250231923, 'minA': -0.0004834079467450321, 'minB': -0.0002635078259579916, 'sinkA': 8.410547006682044e-05, 'sinkB': 7.318386082896678e-05, 'build_s': 47.87671256065369}
+    d2 seed 2: {'edges_per_cell': 8.154875250231923, 'minA': -0.000553974023218562, 'minB': -0.0003140476653581491, 'sinkA': 0.00013212511204397498, 'sinkB': 6.911877350039789e-05, 'build_s': 48.97728157043457}
+    d2 seed 3: {'edges_per_cell': 8.154875250231923, 'minA': -0.0004643678905230245, 'minB': -0.00022955386410254255, 'sinkA': 7.823041816622836e-05, 'sinkB': 0.00010108630645350161, 'build_s': 48.37297773361206}
+    d2 seed 4: {'edges_per_cell': 8.154875250231923, 'minA': -0.0005376637365272882, 'minB': -0.000300482331921315, 'sinkA': 0.00011825470360571649, 'sinkB': 6.814449671741879e-05, 'build_s': 49.11697435379028}
+/mnt/project-files/neural-remap-prototype/remap_core.py:217: RuntimeWarning: invalid value encountered in subtract
+  cap = w * (hi - yc)
+  Y22     FV1 1.11e-02 FV2 1.23e-04 FV2+P2 1.14e+03 ext 1.18e-04 D1 3.44e-04 2B 2.76e-02 (289s)
+  Y16_32  FV1 6.71e-02 FV2 1.02e-02 FV2+P2 9.09e-02 ext 7.77e-03 D1 1.02e-02 2B 7.06e-02 (291s)
+  hills   FV1 1.60e-02 FV2 4.21e-04 FV2+P2 1.52e+01 ext 3.85e-04 D1 5.59e-04 2B 7.35e-03 (293s)
+  cap     FV1 7.32e-02 FV2 5.51e-02 FV2+P2 6.91e+02 ext 5.97e-02 D1 6.06e-02 2B 7.31e-02 (295s)
+  TC2_h   FV1 1.06e-02 FV2 1.50e-04 FV2+P2 1.34e+03 ext 1.25e-04 D1 5.69e-04 2B 2.61e-02 (297s)
+  RH4_h   FV1 1.49e-02 FV2 2.84e-04 FV2+P2 4.10e+03 ext 2.82e-04 D1 9.06e-04 2B 7.22e-02 (299s)
+  vortex  FV1 1.88e-02 FV2 5.72e-03 FV2+P2 4.37e+03 ext 4.24e-03 D1 4.36e-03 2B 2.77e-02 (301s)
+done 302s

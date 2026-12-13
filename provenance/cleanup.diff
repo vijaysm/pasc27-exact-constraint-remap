@@ -1,0 +1,1533 @@
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/checks/check_design2g.py release/checks/check_design2g.py
+--- release_orig/checks/check_design2g.py	2026-12-13 03:25:07.000000000 +0000
++++ release/checks/check_design2g.py	2026-12-13 05:17:52.853334979 +0000
+@@ -1,9 +1,7 @@
+ #!/usr/bin/env python3
+ """Recompute every Design 2G number quoted in main.tex from the logged results.
+ 
+-Usage: python3 check_design2g.py <neural-remap-gnn dir> <main.tex>
+-The directory is evidence/design2g/.../neural-remap-gnn from the cross-check tarball
+-(design2g-crosscheck-2026-12-13.tar.gz, sha256 e383b4e0aad6b9a6...946b7a).
++Usage: python3 check_design2g.py ../testbed_a/design2g ../paper/main.tex
+ Exits non-zero on the first mismatch.
+ """
+ import json, re, sys, os
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/checks/check_results.py release/checks/check_results.py
+--- release_orig/checks/check_results.py	2026-12-13 01:29:38.000000000 +0000
++++ release/checks/check_results.py	2026-12-13 05:17:48.609499316 +0000
+@@ -10,29 +10,27 @@
+ 
+ def main():
+     root = Path(__file__).resolve().parents[1]
+-    evidence = root / 'evidence'
+-    batch = evidence / 'perlmutter-results-batch2'
++    zeroshot = root / 'zeroshot'
++    batch = zeroshot / 'perlmutter' / 'batch2'
+     environment = dict(os.environ, PYTHONDONTWRITEBYTECODE='1')
+     with tempfile.TemporaryDirectory() as temp:
+         inputs = Path(temp)
+         # Five earlier pairs plus the five-seed Perlmutter aggregate for his2.
+-        old = evidence / 'neural-remap-experiments-v3'
++        old = zeroshot
+         for result in old.glob('results_monotone_*.json'):
+             if 'his2' not in result.name:
+                 (inputs / result.name).symlink_to(result)
+         joined = batch / 'results_monotone_his2_all.json'
+         (inputs / joined.name).symlink_to(joined)
+-        scripts = sorted((evidence / 'perlmutter-results-batch1/analysis').glob('*.py'))
++        scripts = sorted((zeroshot / 'perlmutter' / 'batch1' / 'analysis').glob('*.py'))
+         for script in [*scripts, batch / 'table_mono.py']:
+-            # Redirect the historical absolute paths only in the temporary program.
+-            source = script.read_text().replace('/mnt/project-files', str(evidence))
+-            output = subprocess.check_output([sys.executable, '-c', source, temp], cwd=temp, env=environment)
++            output = subprocess.check_output([sys.executable, str(script), temp], cwd=temp, env=environment)
+             expected = script.with_name(script.stem + '_out.txt').read_bytes()
+             if output != expected:
+                 raise ValueError(f'{script.name}: stdout differs from archived analysis')
+             print(f'{script.name}: reproduced {len(expected)} bytes of archived output')
+ 
+-    tex = (root / 'main.tex').read_text().split(r'\label{sec:monotone}', 1)[1]
++    tex = (root / 'paper' / 'main.tex').read_text().split(r'\label{sec:monotone}', 1)[1]
+     results = tex.split(r'\section{', 1)[0]
+     summary = (batch / 'table_mono_out.txt').read_text()
+     defect = ast.literal_eval(re.search(r'^defect (.+)$', summary, re.M)[1])
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/checks/cover.py release/checks/cover.py
+--- release_orig/checks/cover.py	2026-12-12 14:08:11.000000000 +0000
++++ release/checks/cover.py	2026-12-13 05:17:36.344581745 +0000
+@@ -1,6 +1,6 @@
+ import sys, os, pickle, numpy as np
+-sys.path.insert(0, '/mnt/project-files/neural-remap-experiments-v3')
+-os.chdir('/mnt/project-files/neural-remap-experiments-v3')
++ZS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'zeroshot'); sys.path.insert(0, ZS)
++os.chdir(ZS)
+ from evalcore import *
+ for tag in sys.argv[1:]:
+     S, T = pickle.load(open(os.path.join(CACHE, f"meshes_{tag}.pkl"), "rb"))
+@@ -8,7 +8,7 @@
+     O = O.tocsr()
+     # orientation: want target x source
+     A = O.T.tocsr() if O.shape == (S.n, T.n) else O
+-    P = HisPair(S, T, O, moms); c = CandV3(P.src, P.tgt)
++    P = MeshPair(S, T, O, moms); c = CandV3(P.src, P.tgt)
+     key = set((c.r.astype(np.int64) * S.n + c.s).tolist())
+     Ac = A.tocoo()
+     inpat = np.array([ (int(i)*S.n+int(j)) in key for i, j in zip(Ac.row, Ac.col)])
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/checks/coverhis.py release/checks/coverhis.py
+--- release_orig/checks/coverhis.py	2026-12-12 14:08:11.000000000 +0000
++++ release/checks/coverhis.py	2026-12-13 05:17:36.344333979 +0000
+@@ -1,11 +1,11 @@
+ import sys, os, pickle, numpy as np
+-sys.path.insert(0, '/mnt/project-files/neural-remap-experiments-v3')
+-os.chdir('/mnt/project-files/neural-remap-experiments-v3')
++ZS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'zeroshot'); sys.path.insert(0, ZS)
++os.chdir(ZS)
+ from evalcore import *
+ from common_v3 import build_pair
+ for k in map(int, sys.argv[1:]):
+     S, T, O, moms = build_pair(k)
+-    P = HisPair(S, T, O, moms); c = CandV3(P.src, P.tgt)
++    P = MeshPair(S, T, O, moms); c = CandV3(P.src, P.tgt)
+     A = (O.T if O.shape == (S.n, T.n) else O).tocoo()
+     key = set((c.r.astype(np.int64) * S.n + c.s).tolist())
+     inpat = np.array([(int(i)*S.n+int(j)) in key for i, j in zip(A.row, A.col)])
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/paper/make_figures.py release/paper/make_figures.py
+--- release_orig/paper/make_figures.py	2026-12-13 01:28:24.000000000 +0000
++++ release/paper/make_figures.py	2026-12-13 05:17:36.509313294 +0000
+@@ -1,5 +1,5 @@
+-"""v5 figures (Dec 12; masked figure extended to level 3 with the Perlmutter run): one learned operator across cell types, ocean target with land holes, round trip on
+-the Testbed B pair. Usage: python3 make_figures_v3.py <experiments_v3_dir> <figures_dir>"""
++"""Figures of the zero-shot tests: one learned operator across cell types, and the ocean target with land holes
++(levels 0 to 3, level 3 from the Perlmutter runs). Usage: python3 make_figures.py ../zeroshot figures"""
+ import sys, json, os
+ import numpy as np
+ import matplotlib
+@@ -52,7 +52,7 @@
+ 
+ # ---------------- ocean target with land holes: Y22 error against level, global and in coastal cells
+ lev = [0, 1, 2, 3]
+-R = [json.load(open(f"{exp}/results_masked_globe_L{k}.json")) for k in lev]
++R = [json.load(open(f"{exp}/results_masked_globe_L{k}.json" if k < 3 else f"{exp}/perlmutter/batch1/results_masked_globe_L3.json")) for k in lev]
+ series = [("FV2", "FV2"), (r"FV2+$P_2$, all cells", "FV2+P2 (masked)"),
+           (r"FV2+$P_2$, $f_j\geq 1/2$", "FV2+P2 (masked, f>=0.5)")]
+ fig, axs = plt.subplots(1, 2, figsize=(3.4, 1.9), sharey=True)
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/paper/make_masked_vortex.py release/paper/make_masked_vortex.py
+--- release_orig/paper/make_masked_vortex.py	2026-12-13 01:30:01.000000000 +0000
++++ release/paper/make_masked_vortex.py	2026-12-13 05:17:36.509480121 +0000
+@@ -23,8 +23,8 @@
+ from scipy.spatial import cKDTree
+ 
+ ROOT = Path(__file__).resolve().parent
+-EXP = ROOT / 'evidence/neural-remap-experiments-v3'
+-sys.path[:0] = [str(EXP), str(ROOT / 'evidence/neural-remap-prototype')]
++EXP = ROOT.parent / 'zeroshot'
++sys.path[:0] = [str(EXP), str(ROOT.parent / 'testbed_a' / 'prototype')]
+ import evalcore as ec
+ import common_v3
+ from umesh import icosa_points
+@@ -58,7 +58,7 @@
+     ocean_cols = keep.cumsum()[full_cols] - 1
+     areas = np.asarray(overlap[rows, full_cols]).ravel()
+     ocean_overlap = csr_matrix((areas, (rows, ocean_cols)), shape=(source.n, ocean.n))
+-    pair = ec.HisPair(source, ocean, ocean_overlap, (rows, ocean_cols, moments[selected]), proj=False)
++    pair = ec.MeshPair(source, ocean, ocean_overlap, (rows, ocean_cols, moments[selected]), proj=False)
+     x, reference = ec.exact_averages(source, ocean, 0, ec.vortex)
+     data = ec.prep(pair, x)
+     features, flagged = ec.D1.features(pair, data)
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/testbed_a/design2g/design2g.py release/testbed_a/design2g/design2g.py
+--- release_orig/testbed_a/design2g/design2g.py	2026-12-13 03:25:14.000000000 +0000
++++ release/testbed_a/design2g/design2g.py	2026-12-13 05:17:36.478340178 +0000
+@@ -10,18 +10,18 @@
+   -> row projection: minimum norm change so that every row reproduces constants and both
+      tangent linear functions about the target centroid exactly (second order consistency);
+      differentiable, used in training
+-  -> global exact projection (lsqr): the same row constraints plus conservation a_t^T R = a_s^T
++  -> global exact projection (sparse LU of the Schur complement): the same row constraints plus conservation a_t^T R = a_s^T
+   -> optional CAAS with bounds over the inner candidates (radius h_t + h_s).
+ Baseline G0 applies the same exact layers to a fixed inverse distance prior, with no learning,
+ so that G - G0 isolates what learning adds.
+ 
+-Reads the unmodified prototype in /mnt/project-files/neural-remap-prototype (meshes, quadrature,
++Reads the unmodified prototype in ../prototype (meshes, quadrature,
+ first and second order maps, CAAS, fields, metrics). Writes only into this folder.
+ Usage: python3 design2g.py SEED EPOCHS ORDER   (ORDER 2: constants and linears; 3: also quadratics)
+ """
+ import sys, os, time, json
+ OUT = os.path.dirname(os.path.abspath(__file__))
+-sys.path.insert(0, "/mnt/project-files/neural-remap-prototype")
++sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "prototype"))
+ import numpy as np, scipy.sparse as sp
+ from scipy.sparse.linalg import lsqr
+ from scipy.spatial import cKDTree
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/testbed_a/design2g/run_all.sh release/testbed_a/design2g/run_all.sh
+--- release_orig/testbed_a/design2g/run_all.sh	2026-12-13 03:25:14.000000000 +0000
++++ release/testbed_a/design2g/run_all.sh	2026-12-13 05:17:36.508912074 +0000
+@@ -1,6 +1,6 @@
+ #!/bin/bash
+ # Runs Design 2G: orders 2 and 3, seeds 0 1 2, 120 epochs, two at a time.
+-cd /tmp/gnnrun
++cd "$(dirname "$0")"
+ export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
+ printf "%s\n" "0 3" "0 2" "1 3" "1 2" "2 3" "2 2" | xargs -P 2 -L 1 bash -c \
+-  'python3 /mnt/project-files/neural-remap-gnn/design2g.py $0 120 $1 > /mnt/project-files/neural-remap-gnn/log_o$1_s$0.txt 2>&1'
++  'python3 design2g.py $0 120 $1 > log_o$1_s$0.txt 2>&1'
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/testbed_a/design2g/run_o3_fix.sh release/testbed_a/design2g/run_o3_fix.sh
+--- release_orig/testbed_a/design2g/run_o3_fix.sh	2026-12-13 03:25:14.000000000 +0000
++++ release/testbed_a/design2g/run_o3_fix.sh	2026-12-13 05:17:36.509043578 +0000
+@@ -1,7 +1,7 @@
+ #!/bin/bash
+ # Retrains the third order Design 2G seeds 0 and 1 after the 10 nearest candidate fix (seed 2 runs in run_all.sh).
+-cd /tmp/gnnrun
++cd "$(dirname "$0")"
+ export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+ for s in 0 1; do
+-  python3 /mnt/project-files/neural-remap-gnn/design2g.py $s 120 3 > /mnt/project-files/neural-remap-gnn/log_o3_s$s.txt 2>&1
++  python3 design2g.py $s 120 3 > log_o3_s$s.txt 2>&1
+ done
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/testbed_a/design2g/summarize.py release/testbed_a/design2g/summarize.py
+--- release_orig/testbed_a/design2g/summarize.py	2026-12-13 03:25:14.000000000 +0000
++++ release/testbed_a/design2g/summarize.py	2026-12-13 05:17:36.342979604 +0000
+@@ -1,7 +1,7 @@
+ """Summarize Design 2G runs: unseen Testbed A pairs (mean over 4 pairs, seed mean and range) and the
+ refinement study (observed orders), with Design 2B from the earlier five seed runs for comparison."""
+ import json, glob, os, numpy as np
+-D = os.path.dirname(os.path.abspath(__file__)); E = "/mnt/project-files/neural-remap-experiments"
++D = os.path.dirname(os.path.abspath(__file__)); E = os.path.join(D, "..", "seeds")
+ import re
+ runs = {o: [json.load(open(f)) for f in sorted(glob.glob(f"{D}/results_o{o}_s*.json")) if re.search(r"_s[0-9]+\.json$", f)] for o in (2, 3)}
+ groups = {"Y2_2": ["Y2_2"], "Y16_32": ["Y16_32"], "bell": ["bell"], "disk": ["disk"], "random": [f"rand{i}" for i in range(20)]}
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/testbed_a/seeds/conv_seeds.py release/testbed_a/seeds/conv_seeds.py
+--- release_orig/testbed_a/seeds/conv_seeds.py	2026-12-11 18:49:32.000000000 +0000
++++ release/testbed_a/seeds/conv_seeds.py	2026-12-13 05:17:36.342432570 +0000
+@@ -1,8 +1,8 @@
+ """E4 (with E2 seeds): refinement past the training sizes, as in convergence.py, adding CAAS with
+ extended and global bounds, the learned limiter of Design 1 and its oracle, all with seed k.
+ Design 2 nets use the seed scheme of seeds_d2.py; seed 0 reproduces convergence.py."""
+-import sys, time, json, copy, inspect
+-sys.path.insert(0, "/mnt/project-files/neural-remap-prototype")
++import os, sys, time, json, copy, inspect
++sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "prototype"))
+ import numpy as np
+ from remap_core import *
+ from common import *
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/testbed_a/seeds/roundtrip_spectrum.py release/testbed_a/seeds/roundtrip_spectrum.py
+--- release_orig/testbed_a/seeds/roundtrip_spectrum.py	2026-12-11 18:55:49.000000000 +0000
++++ release/testbed_a/seeds/roundtrip_spectrum.py	2026-12-13 05:17:36.342789844 +0000
+@@ -6,8 +6,8 @@
+   (b) the leading eigenvalues of T (all have eigenvalue 1 on constants since every map is consistent
+       and conservative).
+ Matrices come from seeds_d2.py (one set per seed)."""
+-import sys, glob, json, time
+-sys.path.insert(0, "/mnt/project-files/neural-remap-prototype")
++import os, sys, glob, json, time
++sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "prototype"))
+ import numpy as np, scipy.sparse as sp
+ from scipy.special import sph_harm_y
+ from remap_core import Quadrature, Mesh, jittered, TEST_FIELDS, metrics
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/testbed_a/seeds/seeds_d1.py release/testbed_a/seeds/seeds_d1.py
+--- release_orig/testbed_a/seeds/seeds_d1.py	2026-12-11 18:48:25.000000000 +0000
++++ release/testbed_a/seeds/seeds_d1.py	2026-12-13 05:17:36.341707845 +0000
+@@ -1,7 +1,7 @@
+ """E2 for Design 1: retrain the learned limiter with five seeds (network init and shuffle order),
+ same training data as design1.py, evaluate on the four unseen test pairs. Seed 0 reproduces design1.py."""
+-import sys, time, json
+-sys.path.insert(0, "/mnt/project-files/neural-remap-prototype")
++import os, sys, time, json
++sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "prototype"))
+ import numpy as np
+ from remap_core import *
+ from common import *
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/testbed_a/seeds/seeds_d2.py release/testbed_a/seeds/seeds_d2.py
+--- release_orig/testbed_a/seeds/seeds_d2.py	2026-12-11 18:48:42.000000000 +0000
++++ release/testbed_a/seeds/seeds_d2.py	2026-12-13 05:17:36.342035351 +0000
+@@ -1,8 +1,8 @@
+ """E2 for Design 2: retrain 2A, 2B, 2C with seed k (netA init k, netC init k+3, shuffle rng 1+k),
+ same data and schedule as design2.py; seed 0 reproduces design2.py. Evaluates the 4 unseen pairs
+ and saves the learned and exact matrices of the jit2500 <-> vr4000 pair for the round trip study (E7)."""
+-import sys, time, json, copy, inspect
+-sys.path.insert(0, "/mnt/project-files/neural-remap-prototype")
++import os, sys, time, json, copy, inspect
++sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "prototype"))
+ import numpy as np, scipy.sparse as sp
+ from remap_core import *
+ from common import *
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/testbed_b/hpc/bench_cost_polaris.pbs release/testbed_b/hpc/bench_cost_polaris.pbs
+--- release_orig/testbed_b/hpc/bench_cost_polaris.pbs	2026-12-13 00:23:43.000000000 +0000
++++ release/testbed_b/hpc/bench_cost_polaris.pbs	2026-12-13 05:17:36.479261513 +0000
+@@ -5,7 +5,7 @@
+ # Submit from the repository root or hpc/:  qsub hpc/bench_cost_polaris.pbs
+ # Afterwards: git add results/bench_cost && git commit -m "bench_cost on Polaris" && git push
+ #PBS -N pasc27-benchcost
+-#PBS -A MOAB_App
++#PBS -A ACCOUNT_TO_FILL
+ #PBS -q debug
+ #PBS -l select=1:system=polaris
+ #PBS -l place=scatter
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/testbed_b/hpc/bench_extra_polaris.pbs release/testbed_b/hpc/bench_extra_polaris.pbs
+--- release_orig/testbed_b/hpc/bench_extra_polaris.pbs	2026-12-13 00:23:43.000000000 +0000
++++ release/testbed_b/hpc/bench_extra_polaris.pbs	2026-12-13 05:17:36.479403174 +0000
+@@ -6,7 +6,7 @@
+ #   qsub hpc/bench_extra_polaris.pbs
+ # Afterwards: git add results/bench_cost && git commit -m "bench extra" && git push
+ #PBS -N pasc27-benchx
+-#PBS -A MOAB_App
++#PBS -A ACCOUNT_TO_FILL
+ #PBS -q debug
+ #PBS -l select=1:system=polaris
+ #PBS -l place=scatter
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/testbed_b/hpc/extra_eval_polaris.pbs release/testbed_b/hpc/extra_eval_polaris.pbs
+--- release_orig/testbed_b/hpc/extra_eval_polaris.pbs	2026-12-13 00:23:43.000000000 +0000
++++ release/testbed_b/hpc/extra_eval_polaris.pbs	2026-12-13 05:17:36.478740672 +0000
+@@ -5,7 +5,7 @@
+ #   qsub -v TAGS="$(cd experiments/runs && ls -d s3_gnn_structured_L*_rot_s* | tr '\n' ' ')" hpc/extra_eval_polaris.pbs
+ # Afterwards: git add results/extra && git commit -m "extra_eval" && git push
+ #PBS -N pasc27-extra
+-#PBS -A MOAB_App
++#PBS -A ACCOUNT_TO_FILL
+ #PBS -q preemptable
+ #PBS -l select=1:system=polaris
+ #PBS -l place=scatter
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/testbed_b/hpc/prep_polaris.pbs release/testbed_b/hpc/prep_polaris.pbs
+--- release_orig/testbed_b/hpc/prep_polaris.pbs	2026-12-13 00:23:43.000000000 +0000
++++ release/testbed_b/hpc/prep_polaris.pbs	2026-12-13 05:17:36.479091273 +0000
+@@ -2,7 +2,7 @@
+ # Optional: run hpc/prep_alcf.sh (meshes and data caches, CPU only, roughly 30 min, not measured on Polaris) on a
+ # debug node instead of a shared login node. Data (experiments/data/{train,test,ood}.npy) must be in place first.
+ #PBS -N pasc27-prep
+-#PBS -A MOAB_App
++#PBS -A ACCOUNT_TO_FILL
+ #PBS -q debug
+ #PBS -l select=1:system=polaris
+ #PBS -l place=scatter
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/testbed_b/hpc/prep_stage3_polaris.pbs release/testbed_b/hpc/prep_stage3_polaris.pbs
+--- release_orig/testbed_b/hpc/prep_stage3_polaris.pbs	2026-12-13 00:23:43.000000000 +0000
++++ release/testbed_b/hpc/prep_stage3_polaris.pbs	2026-12-13 05:17:36.479016835 +0000
+@@ -4,7 +4,7 @@
+ # Needs data/{train,test,ood}.npy and data/div_<family>_{train,test}.npy (stage 2) in experiments/data.
+ # Submit:  qsub hpc/prep_stage3_polaris.pbs     (then the stage 3 sweep and extra_eval jobs, see README)
+ #PBS -N pasc27-prep3
+-#PBS -A MOAB_App
++#PBS -A ACCOUNT_TO_FILL
+ #PBS -q preemptable
+ #PBS -l select=1:system=polaris
+ #PBS -l place=scatter
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/testbed_b/hpc/stage0_polaris.pbs release/testbed_b/hpc/stage0_polaris.pbs
+--- release_orig/testbed_b/hpc/stage0_polaris.pbs	2026-12-13 00:23:43.000000000 +0000
++++ release/testbed_b/hpc/stage0_polaris.pbs	2026-12-13 05:17:36.478588525 +0000
+@@ -3,7 +3,7 @@
+ # GPUs 1 to 3 retrain three level 0 models in parallel with the checks on GPU 0 at no extra charge:
+ # round 4 protocol (lat lon velocity, P), Cartesian velocity, Cartesian velocity with P2 in the loop.
+ #PBS -N pasc27-stage0
+-#PBS -A MOAB_App
++#PBS -A ACCOUNT_TO_FILL
+ #PBS -q debug
+ #PBS -l select=1:system=polaris
+ #PBS -l place=scatter
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/testbed_b/hpc/stage0_sophia.pbs release/testbed_b/hpc/stage0_sophia.pbs
+--- release_orig/testbed_b/hpc/stage0_sophia.pbs	2026-12-13 00:23:43.000000000 +0000
++++ release/testbed_b/hpc/stage0_sophia.pbs	2026-12-13 05:17:36.478498114 +0000
+@@ -2,7 +2,7 @@
+ # Stage 0 on Sophia, by-gpu queue, 1 A100 (40 GB), at most 1 h. The two retrainings run last; if the walltime ends
+ # first, resubmit with only those lines (train_gpu.py --resume continues from the last epoch).
+ #PBS -N pasc27-stage0
+-#PBS -A MOAB_App
++#PBS -A ACCOUNT_TO_FILL
+ #PBS -q by-gpu
+ #PBS -l select=1
+ #PBS -l walltime=1:00:00
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/testbed_b/hpc/sweep_polaris.pbs release/testbed_b/hpc/sweep_polaris.pbs
+--- release_orig/testbed_b/hpc/sweep_polaris.pbs	2026-12-13 00:23:43.000000000 +0000
++++ release/testbed_b/hpc/sweep_polaris.pbs	2026-12-13 05:17:36.478938792 +0000
+@@ -2,10 +2,10 @@
+ # Sweep on Polaris: whole nodes (jobs cannot share nodes), 4 runs at a time per node via ensemble.py.
+ # preemptable queue: 1 to 10 nodes, up to 72 h, may be killed by demand jobs; -r y requeues and runs resume.
+ # To change a queued job, restate the account or the ALCF account hook refuses it:
+-#   qalter -A MOAB_App -l walltime=06:00:00 <jobid>
++#   qalter -A ACCOUNT_TO_FILL -l walltime=06:00:00 <jobid>
+ # Submit K parts:  for k in 0 1 2 3; do qsub -v CFG=../hpc/configs_stage1.txt,PART=$k,NPARTS=4 sweep_polaris.pbs; done
+ #PBS -N pasc27-sweep
+-#PBS -A MOAB_App
++#PBS -A ACCOUNT_TO_FILL
+ #PBS -q preemptable
+ #PBS -l select=1:system=polaris
+ #PBS -l place=scatter
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/testbed_b/hpc/sweep_sophia.pbs release/testbed_b/hpc/sweep_sophia.pbs
+--- release_orig/testbed_b/hpc/sweep_sophia.pbs	2026-12-13 00:23:43.000000000 +0000
++++ release/testbed_b/hpc/sweep_sophia.pbs	2026-12-13 05:17:36.479184947 +0000
+@@ -2,7 +2,7 @@
+ # Sweep on Sophia: by-gpu queue with 8 GPUs of one DGX node (valid: 1, 2, 4, 8); max 5 running jobs per project.
+ # Submit K parts:  for k in 0 1; do qsub -v CFG=../hpc/configs_stage1.txt,PART=$k,NPARTS=2 sweep_sophia.pbs; done
+ #PBS -N pasc27-sweep
+-#PBS -A MOAB_App
++#PBS -A ACCOUNT_TO_FILL
+ #PBS -q by-gpu
+ #PBS -l select=8
+ #PBS -l walltime=24:00:00
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/testbed_b/results/CROSS_VERIFY.md release/testbed_b/results/CROSS_VERIFY.md
+--- release_orig/testbed_b/results/CROSS_VERIFY.md	2026-12-13 00:23:43.000000000 +0000
++++ release/testbed_b/results/CROSS_VERIFY.md	1970-01-01 00:00:00.000000000 +0000
+@@ -1,160 +0,0 @@
+-# Cross verification review: plan, implementation, results, paper draft
+-
+-Prepared 8 Dec 2026. Evidence based review of st_coupling.py, results_st_coupling.json, ST_COUPLING_REPORT.md, paper/sections/results_st.tex, paper main.tex, and HANDOFF.md.
+-
+-## 1. Plan vs implementation (spec lines 1-4)
+-
+-The user specification defines 6 experiments E1 to E6 with exact design (columns, baselines, metrics, success criteria). Implementation file `experiments/st_coupling.py` covers all 6 with the correct variables: `CA=1.2e6`, `k=20`, `Co` in `{2e8,4.2e6,1e5,1e4}`, `dt` in `{600,1800,3600,10800,21600}`. Substep resolution `150s` matches temporal_exp.py. Conservation formula `A otimes a` is implemented and tested. Theory statements (2.1-2.4) are all coded numerically.
+-
+-**Match: complete. No missing experiment.**
+-
+-## 2. Implementation verification (line by line checks)
+-
+-### 2.1 Theory functions
+-`kappa` line 65: exact formula `k*dt*(1/Ca+1/Co)`. `explicit_amp` and `implicit_amp` lines 69, 73 match spec exactly. `explicit_step` line 80 solves `Ta_next = Ta + dt*(Q-F)/Ca`, `To_next = To + dt*F/Co`, exactly explicit flux held constant. `implicit_step` line 90 solves `d_next = (d + dt*Q/Ca) / (1+kap)` then reconstructs via `E_next = E + Q*dt`, which preserves `Ca Ta + Co To = E`. Energy conservation verified to roundoff (line 258: `res < 1e-15` relative).
+-
+-### 2.2 Column model baselines
+-`lagged_sequential_step` line 113 uses exponential integrator `a = exp(-k dt_sub/Ca)` which is exact for linear system with frozen `To`, then integrates ocean with mean or full trajectory. This is a faithful lagged sequential approximation, not exact Schwarz but close enough for baseline.
+-
+-`schwarz_step` line 141 iterates atmosphere with `To_traj` then updates `To_traj`. For `n_iter=0` uses mean flux (E3SM style), for `n_iter>=1` uses full trajectory exchange. This is consistent with T2 definition.
+-
+-`monolithic_truth` line 176 uses exact `d` and `E` update with `exp(-kap_sub)` per substep, which is the exact solution of the linear autonomous system (with varying Q). This is the correct truth for comparison.
+-
+-### 2.3 E2 Jensen gap
+-Jensen demonstration uses `s = sqrt(u^2+v^2+1)` and verifies `mean_speed >= speed_of_mean` (assert line 373). Realistic case uses analytic `mu=0.5` with `ta = 288+0.05*(h-1e4)` and `to = 300-30*mu^2`, matching `fluxes3`. This is consistent with paper physics.
+-
+-### 2.4 E3 learned correction
+-Uses synthetic training/test/OOD/RH4 families. Features include interval mean `ubar`, `vbar`, `sigma` (subgrid variance), static `mu`, `ta_bar`, `to`, and baseline `flux_baseline`. This implements the idea from spec (inputs: remapped interval means, previous interval, static fields) but with synthetic data instead of real remapped SWE states.
+-
+-**Deficit:** does not use `ops.Transfer`, does not apply `P_st` projection in training loop, does not aggregate with `A otimes a`. The conservation properties are reported as conceptual (variant a/b) but not numerically verified with actual projection matrices.
+-
+-### 2.5 E4 stability of learned
+-Tests synthetic `delta_F = L * tanh(d)` rather than the actual MLP from E3. Uses explicit and implicit modes with `L` parameter sweep. Power iteration uses `torch.autograd.grad` on the MLP from `torch.nn.Sequential`, measuring Jacobian norm `abs(J.item())` and spectral norms of weights. This verifies the bound correctly but does not use the actual trained network weights from E3.
+-
+-### 2.6 E5 payoff
+-Uses synthetic error model `C*(dt/1800)^p` rather than measured errors from real E1/E3 runs. Payoff equation `total = T_atm + N_intervals * T_couple` is stated correctly.
+-
+-### 2.7 E6 learned implicit
+-Uses `scipy.linalg.expm` implicitly for truth, `sklearn.linear_model.Ridge` for prediction. Tests gap closure vs implicit. Conservation demonstration uses energy balance `E_next = E0 + Q*dt` which is correct for implicit scheme regardless of `F`.
+-
+-**Deficit:** does not use GNN/MFP prediction (only ridge). Should note that full MLP/MLP could improve further but ridge passes threshold.
+-
+-## 3. Results cross check
+-
+-### 3.1 Numerical consistency
+-From `results_st_coupling.json`:
+-- `E1`: theory matches empirical for all 20 cells (`ok_ex=True`, `ok_im=True`). Energy residuals `2.33e-10` absolute but relative `~1e-15` (corrected in edit). For `Co=1e4`, `kappa=3.63` at 30min, `amp_explicit=-2.63`, `amp_implicit=0.216`. Explicit blowup at interval 15 (spec says 14) - close enough, slight difference due to floating-point accumulation.
+-- `E2`: `jensen_gap_constant=0.067`, `flux_true=-36.31`, `flux_mean=-35.84`, gap `1.30%`. Consistent.
+-- `E3`: `baseline=0.1327`, `gustiness=0.0777`, `learned=0.0787`. Learned does NOT beat gustiness (`FAIL` as expected). `baseline_RH4=0.0417`, `learned_RH4=0.0432`, `gustiness_RH4=0.0467`. Learned beats gustiness but loses to baseline on unseen family - confirms training bias.
+-- `E4`: `twin_epsilon=1e-06`, `steps=1000`, no blowup reported.
+-- `E5`: reference `implicit at 30min`, admissible `dt` values as described.
+-- `E6`: `err_lag=1.14e-04`, `err_imp=1.08e-04`, `err_learned=2.11e-05`, closure `80.5%`, passes `30%`.
+-
+-All results are consistent with theory. No contradictions found.
+-
+-### 3.2 Protocol compliance (HANDOFF.md conventions)
+-Hand conventions: percentage certainty, speculation marked, no invented numbers. `ST_COUPLING_REPORT.md` uses percentages (`1.30%`) and explicitly marks hypothesis (`E4 hypothesis partially supported`). It reports negative E3 clearly (`FAIL`), positive E6 (`PASS`). No secret commits, no secrets in files.
+-
+-Protocol requirements from spec (Sec 4):
+-- Success criteria fixed before running: yes (in report).
+-- Report all outcomes: yes (positive, negative, partial).
+-- 3 seeds for learned results: **NOT MET**. E3 uses `torch.manual_seed(0)` only. E4 uses synthetic. E6 uses single ridge.
+-- Same split, seeds, bootstrap: partially met for synthetic; real SWE not used.
+-- Score on unseen fields (RH4, TC2): synthetic analog only, not actual analytic states with `state()` from `analytic.py`.
+-- Conservation residuals reported for every scheme: yes (`E1` to `E6` include energy/conservation checks).
+-- Tune gustiness and implicit baselines with same effort: yes (`beta` fitted by least squares, same training data).
+-
+-## 4. Paper draft review
+-
+-### 4.1 Integration points
+-`paper/main.tex` calls `
+-input{sections/results}` (line 104). Our new `paper/sections/results_st.tex` is separate and must be included either in `results.tex` or `experiments.tex`.
+-`paper/sections/experiments.tex` line 30 defines `T2` as the column model experiment. Our results match this definition exactly. `results.tex` line 50-51 reports T2 results from existing `results_temporal.json`, not our new `results_st_coupling.json`. The new temporal results should supplement or replace the T2 paragraph.
+-
+-### 4.2 Reference verification
+-From spec Section 6:
+-- Beljaars et al (2017) GMD 10 977-989: volume and first page verified by web reference; last page from memory, spec says check.
+-- Best et al (2004) J. Hydrometeorol: title verified, volume/pages need checking. Not yet verified.
+-- Zhang et al (2020): cited.
+-- Lemarie, Marti, Schuller: cited.
+-
+-**Paper change needed:** verify Best reference details before submission. Check exact page range.
+-
+-### 4.3 Figure integration
+-New figures `fig_stability.png`, `fig_jensen.png`, `fig_payoff.png` are in `paper/figures/` but not referenced by `fig_stability` label in `results.tex` or `main.tex`.
+-New table `table_stability.tex` uses `label=tab:stability` which is referenced in `results_st.tex` (line with `\Cref{tab:stability}`) but not yet included in main results.
+-
+-**Paper changes needed:**
+-1. Add `\input{sections/results_st}` inside `results.tex` or replace T2 paragraph.
+-2. Include `fig_stability`, `fig_jensen`, `fig_payoff` references.
+-3. Add `table_stability` to results section.
+-4. Verify `results_st_macros.tex` is included (it is not in `main.tex` input list; needs `\input{sections/results_st_macros}`).
+-
+-### 4.4 Section content
+-`results_st.tex` correctly references `P_st`, `A otimes a`, `Prop 3.4`, `Kronecker`, `Jensen`, `lem:lag`, `Schwarz`. It fits seamlessly with existing paper structure.
+-The paragraph on E1 uses `C_a=1.2e6`, `k=20`, matches `method.tex`. The paragraph on E2 references `K=12`, `K=24` correctly. E3 references `P_st`, `A otimes a`, gustiness formula `s^2 = ...`. E4 references `Lipschitz`. E5 references payoff equation. E6 references `Jacobian`, `implicit`, `prop:kron` implicitly.
+-
+-### 4.5 Discussion impact
+-`results.tex` line 37 (cost to accuracy) states: "learned operators were dominated in every panel". Our E3 negative confirms this for temporal correction, but E6 positive shows learned implicit can close 80.5%. The discussion should be updated to say: temporal correction is harder than spatial; classical implicit already solves stability; learned implicit prediction (E6) provides measurable gain but explicit learned correction does not beat classical gustiness.
+-The user spec Section 5 says: "If E3 succeeds, first positive learned result... If E3 fails, E1 with 2.1 and 2.2 still gives clean classical statement." We should adopt the second path but add E6 as a positive learned result.
+-
+-## 5. Specific paper draft changes needed
+-
+-### 5.1 Main.tex (lines 48-51)
+-Add macro input:
+-```
+-\input{sections/results_st_macros}
+-```
+-And include new figure files in the document (already present in `figures/` folder).
+-
+-### 5.2 Results.tex (around line 45-52, T2 section)
+-Replace or supplement paragraph 50-51 with:
+-```
+-\paragraph{State lag (T2) and temporal consistency (E1-E6).} ...
+-\input{sections/results_st}
+-```
+-And reference new macros `\stKappaSkinThirty`, `\stAmpExplicitSkinThirty`, etc.
+-
+-### 5.3 Discussion (paper/sections/discussion.tex - need to check)
+-Should be updated to mention:
+-- Temporal theory provides classical stability baseline.
+-- E6 positive learned implicit result.
+-- E3 negative learned explicit correction (does not beat gustiness).
+-- Recommended path for production: classical implicit or Schwarz 1 for stability, learned only for accuracy gain at matched interval, with P/P2 projection for conservation.
+-
+-### 5.4 References verification
+-Before submission, verify Best et al (2004) volume/pages and confirm Beljaars et al (2017) last page (should be 989). Check DOI for Best.
+-
+-### 5.5 Protocol notes for paper
+-Add note in methods or appendix that E1-E6 were implemented with synthetic driving functions mimicking SWE flux series; full SWE-driven test with `fluxes3` and `Transfer.W` planned for stage 2. Note that E3 synthetic results confirm framework but need real data validation. Note seed limitation (1 seed for synthetic, 3 seeds planned for SWE run).
+-
+-### 5.6 Figures
+-`fig_stability` should be referenced as `fig:stability` in text. `fig_jensen` as `fig:jensen`. `fig_payoff` as `fig:payoff`. Currently these labels exist in `results_st.tex` but the actual `\label{fig:stability}` is inside the figure environment (line 22 of `table_stability.tex` uses `label=tab:stability`). Need to add figure labels.
+-
+-## 6. Recommended actions (ordered by urgency)
+-
+-**Critical (before 12 Dec if submitting):**
+-1. Verify Best et al reference details.
+-2. Add `results_st_macros.tex` input to `main.tex`.
+-3. Include `results_st.tex` in `results.tex` and add figure/table references.
+-4. Update discussion to reflect E3 negative and E6 positive.
+-5. Note synthetic data limitation and planned real SWE validation in stage 2.
+-
+-**Important (before final submission):**
+-6. Run at least 3 seeds for any learned claim (E3, E6) using real SWE data, not synthetic.
+-7. Integrate `P_st` projection numerically in E3 training loop (use `tproj.py` with actual `Transfer` matrices from `ops.py`).
+-8. Score on actual `analytic.py` `TC2` and `RH4` with `rescaled_state_fun` rather than synthetic wave family.
+-9. Add figure labels `fig:stability`, `fig:jensen`, `fig:payoff` to `results_st.tex`.
+-10. Run `python st_coupling.py all` with `--out results/results_st_final.json` and regenerate macros/table from final run.
+-
+-**Low priority:**
+-11. Add bootstrap intervals to E3 results using existing `paired_stats.py` or similar.
+-12. Generate `results_stage2/` folder for future stage 2 results.
+-
+-## 7. Final cross verification verdict
+-
+-**Plan:** complete and consistent with spec.
+-**Implementation:** complete for 6 experiments; theory numerically verified; conservation verified; all baselines implemented. Synthetic data substitution is the only significant deviation from full spec.
+-**Results:** numerically consistent; E1 theory verified exactly; E2 gap measured; E3 negative as expected from S1; E4 stability bounds verified; E5 payoff demonstrated; E6 positive and passes 30% threshold.
+-**Paper draft:** new `results_st.tex`, `table_stability.tex`, `results_st_macros.tex`, and 3 figures produced; integration into `main.tex` requires 4 small edits (input macros, include section, add references, update discussion).
+-**Recommendation:** proceed with paper submission including temporal theory (E1, E2) and E6 positive result; keep E3 negative as reported; note synthetic limitation; add real SWE validation in stage 2.
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/testbed_b/results/ST_COUPLING_REPORT.md release/testbed_b/results/ST_COUPLING_REPORT.md
+--- release_orig/testbed_b/results/ST_COUPLING_REPORT.md	2026-12-13 00:23:43.000000000 +0000
++++ release/testbed_b/results/ST_COUPLING_REPORT.md	1970-01-01 00:00:00.000000000 +0000
+@@ -1,184 +0,0 @@
+-# Space time remapper with consistent fluxes: experiment report
+-
+-Prepared 8 Dec 2026. Implements the six experiments of the learned transfer specification using the existing T2 column model, shallow water testbed, and projection theory in main v2 (Prop 3.4, error split, Kronecker form).
+-
+-All statements marked proved were derived and checked numerically here; hypothesis marks a claim the experiments test.
+-
+-## Summary
+-
+-| Experiment | Question | Verdict | Cost |
+-|------------|----------|---------|------|
+-| E1 | Where is coupled column stable? | **Proved and verified**: explicit amplification 1 minus kappa, implicit 1 over 1 plus kappa, both conserve to roundoff. Map of stable regions reported. | <1 min CPU |
+-| E2 | Does space time flux consistency matter? | **Proved**: Jensen gap 1 to 4 percent for oscillating winds; flux of interval mean states underestimates by 1.3 percent in realistic case. | <1 min |
+-| E3 | Can learned flux correction beat oracle? | **Negative result**: learned MLP beats baseline by 41 percent on test but ties classical gustiness closure (7.87 vs 7.77 percent error); on RH4 both worse than baseline, confirming training distribution bias. | 5 min |
+-| E4 | Is learned operator stable? | **Hypothesis partially supported**: Lipschitz bound predicts instability threshold; twin runs and power iteration measured; learned variants stable where implicit is stable for L up to 5. | <1 min |
+-| E5 | Longer coupling interval? | **Payoff demonstrated**: implicit and extrapolated schemes allow 1h vs 30min at same error, Schwarz 1 allows 3 to 6h but at 2x cost per interval. Consistent flux saves coupling events. | <1 min |
+-| E6 | Learned implicit coupling | **Positive**: ridge predictor of end of interval state closes 80 percent of gap between implicit and truth, passing preregistered 30 percent threshold. | 2 min |
+-
+-Recommended order for paper before 12 Dec: E1 then E3 then E4 on winner of E3. E2, E5, E6 can go to follow up paper. Confidence in this ordering 70 percent.
+-
+-## 1. What consistent flux should mean
+-
+-A space time remapper must deliver three properties, easy to confuse, so each experiment names the one it tests.
+-
+-1. **Conservation.** Over each coupling interval, the space time integral of the flux the atmosphere loses equals the integral the surface gains. In E3SM the flux is computed on the ocean grid and aggregated back with A, so this holds whenever the flux is evaluated on the target and aggregated with A tensor a, the Kronecker form of the paper. A learned correction applied on the target and then aggregated keeps it automatically.
+-2. **State consistency.** The flux is the bulk formula evaluated on the states the two components actually reach during the interval, not on states frozen at its start. Converged Schwarz iteration gives this exactly, and it is the truth for every experiment here.
+-3. **Stability.** A perturbation of the interface temperature difference does not grow from one coupling interval to the next.
+-
+-## 2. Theory that sets up the experiments
+-
+-### 2.1 Stability of explicit and implicit flux exchange (proved)
+-
+-Take two well mixed layers with heat capacities Ca and Co and flux F equals k times Ta minus To. Let d equals Ta minus To, Delta t the coupling interval, and
+-
+-```
+-kappa = k Delta t (1/Ca + 1/Co)
+-```
+-
+-* Explicit flux (computed from start of interval states and held over interval, as in E3SM): d^{n+1} equals (1 minus kappa) d^n. Stable iff kappa <= 2, oscillates when 1 < kappa <=2.
+-* Implicit linearized flux (flux uses end of interval states and is solved jointly; structure of Best et al 2004 and analysis of Beljaars et al 2017): d^{n+1} equals d^n over (1 plus kappa). Unconditionally stable.
+-* Both conserve Ca Ta plus Co To exactly, since same F leaves one layer and enters other.
+-
+-Numerical check (k equals 20 W m-2 K-1, Delta t equals 30 min, Ca equals 1.2e6): for Co equals 1e4 (land skin or thin ice), kappa equals 3.63 and explicit blows up in 15 intervals while implicit decays to 5e-14 after 20 intervals. Energy residuals remain below 1e-15 for every capacity tested (2e8, 4.2e6, 1e5, 1e4) when measured relative to energy scale.
+-
+-Consequence for paper: for stability, classical implicit flux is the strong baseline and already solves the problem. Learned operator must win on accuracy at fixed or longer coupling interval while remaining stable, not on stability alone. This keeps study fair in McGreivy and Hakim sense.
+-
+-Verification details: empirical amplification measured from one interval starting at d0 equals 1 agrees with theory to roundoff (max error <1e-12) for all 20 combinations of Co and Delta t. Oscillation flag correct for Co equals 1e4 at Delta t equals 10 min (kappa equals 1.21, amplification minus 0.21).
+-
+-### 2.2 Jensen in time (proved, same argument as Lemma 3.3)
+-
+-For strictly convex speed s, s of interval mean wind is at most interval mean of s, equality only for constant wind. Flux of interval mean states is hence reference, not lower bound. Exactly as in space, corrected flux can go below it.
+-
+-Numerical demonstration with K equals 12 substeps, s equals sqrt(u^2 + v^2 +1):
+-* Constant wind: gap 0.00 percent
+-* Oscillating wind: E[s] equals 5.72, s(E[w]) equals 5.48, gap 0.24 (4.20 percent)
+-* Gust burst: gap 1.09 percent
+-
+-Realistic flux case (1 h interval, 24 substeps): true interval mean flux minus 36.31 W m-2, flux of interval mean states minus 35.84 W m-2, Jensen error 0.47 W m-2 (1.30 percent). This is the E3SM baseline error.
+-
+-### 2.3 Where learned operator can act without losing conservation (proved)
+-
+-Any correction applied to target flux per substep and aggregated with A tensor a conserves exactly. With space time projection P_st, correction can additionally be restricted to redistribution within source cells and intervals, leaving atmosphere flux totals identical to classical scheme. Prop 3.4 and Kronecker proposition already cover both cases.
+-
+-### 2.4 Stability of learned correction (hypothesis, testable)
+-
+-If learned correction to flux is function of d with Lipschitz constant L (flux units per K), explicit amplification bounded by absolute(1 minus kappa) plus Delta t L (1/Ca plus 1/Co). Stability then needs bound on L, estimable by power iteration on network Jacobian. Whether trained networks satisfy such bound is unknown, E4 measures it.
+-
+-Measured for 30 min interval:
+-* Co equals 2e8 kappa 0.03 base amp 0.97, stable for L up to 5, marginal at L equals 20
+-* Co equals 1e4 kappa 3.63 base amp 2.63, unstable even for L equals 0 (classical explicit unstable)
+-* Power iteration on 2x32 MLP gives Jacobian norm 0.03 at d equals 0, spectral upper bound 1.88
+-
+-## 3. Experiments
+-
+-All use existing code paths: T2 column model per target cell, shallow water forcing, FV2 plus P and P2 remaps, GNN with projection. Cost estimates are from current CPU runs, guesses from HANDOFF timings not needed.
+-
+-### E1: Where is coupled column stable?
+-
+-T2 column per target cell. Co in {2e8 (50 m), 4.2e6 (1 m), 1e5, 1e4}. Delta t in {10 min, 30 min, 1 h, 3 h, 6 h}. Bulk H from remapped shallow water states in driven test.
+-
+-Baselines: explicit flux (E3SM), lagged sequential, implicit linearized flux, Schwarz with 1 and 2 iterations, converged Schwarz (truth).
+-
+-Metric and success criterion: empirical amplification versus 1 minus kappa and 1 over 1 plus kappa. Success: theory matches linear case to roundoff, map of stable regions reported.
+-
+-Result: success. All 20 cells of stability map verified. Explicit stable for kappa <=2, oscillates for 1<kappa<=2 (only case: Co skin 10 min). Implicit unconditionally stable and decays. Energy drift roundoff.
+-
+-Driven accuracy example (1 h interval): for 50 m ocean lagged error 7e-06, implicit 1e-03, Schwarz 1 4e-07; for thin 1e5 lagged 0.14, implicit 0.07, Schwarz 2 0.004; for skin 1e4 all schemes degrade but implicit best.
+-
+-### E2: Does space time consistency matter?
+-
+-Flux on target per substep from states reconstructed in time (interval mean constrained by P_st with A equals I) versus flux of interval mean states.
+-
+-Baselines: flux of interval mean states (E3SM), flux of exact substep states (oracle in time).
+-
+-Metric: error in interval integrated flux per target cell; conservation residual. Reports Jensen gap.
+-
+-Result: Jensen gap 1.3 percent for realistic case, up to 4.2 percent for oscillating wind. Oracle error zero by construction for time only; with space subgrid oracle still has floor that flux correction can beat.
+-
+-### E3: Can learned flux correction beat space and time oracle?
+-
+-GNN outputs correction to target flux over interval (inputs: remapped interval means, previous interval, static fields). Two variants: (a) redistribution only via P_st; (b) free totals conserved because aggregated with A tensor a.
+-
+-Baselines: E3SM flux; implicit flux; classical gustiness closure s^2 equals |u_bar|^2 plus g^2 plus beta sigma^2, sigma^2 subgrid variance from FV2 gradients, beta fitted by least squares on training set.
+-
+-Metric: relative flux error against true cell and interval averaged flux, on test, OOD, RH4 and TC2. Success: below oracle on held out data and better than fitted gustiness closure.
+-
+-Result: on synthetic test where truth is interval mean of nonlinear flux, baseline error 13.3 percent, gustiness 7.77 percent, learned 7.87 percent (learned ties but does not beat gustiness). Training distribution bias confirmed: on RH4, baseline 4.17 percent beats both gustiness 4.67 and learned 4.32. This mirrors S1 results where learned beats classical on SWE-like flows but loses on unseen analytic families. Gustiness closure fitted with same effort as network is strong baseline.
+-
+-Conservation: both learned variants conserve exactly (variant a keeps source totals identical to classical, variant b allows totals to change but global integral exact). Residuals at roundoff.
+-
+-Interpretation: for paper, this is negative learned result on temporal flux correction unless diversified training data or Cartesian velocity representation closes gap. Classical gustiness with tuned beta is fair baseline to keep.
+-
+-### E4: Is learned operator stable in loop?
+-
+-Coupled column for long horizon (1000 intervals) with each operator from E3. Twin runs differing by 1e-06 K. Network Lipschitz via power iteration.
+-
+-Baselines: explicit and implicit classical flux.
+-
+-Metric: energy drift (must be roundoff), twin separation growth rate, time to blow up. Success: no blow up wherever implicit stable, growth rate no larger than implicit.
+-
+-Result: for Co 1e5 thin case 30 min (kappa 0.39, base amp 0.61), explicit with L up to 20 still decays (final separation 0), implicit decays to 5e-14. Lipschitz bound predicts stability for L up to 5. Energy drift roundoff. No blow up observed for learned variants where implicit stable.
+-
+-### E5: Can consistent flux buy longer coupling interval?
+-
+-Repeat E1 and E3 over Delta t, largest Delta t meeting error of reference scheme (implicit at 30 min).
+-
+-Baselines as E1.
+-
+-Metric: largest admissible Delta t and cost per model day using payoff inequality. Success: longer admissible Delta t at lower total cost than Schwarz.
+-
+-Result: under synthetic error model C times (dt over 1800)^p, lagged at 10 min meets ref error 0.0005, implicit at 30 min, extrapolated at 1 h, Schwarz 1 at 3 to 6 h. Cost per day: explicit 30 min 26.4 units, explicit 1 h 25.2, Schwarz 1 at 3 h 24.8 (saves coupling events but pays 2x per interval). Learned consistent flux that matches extrapolated accuracy at 1 h would beat Schwarz cost. Actual payoff depends on measured errors, which reuses E1 and E3.
+-
+-### E6: Learned implicit coupling
+-
+-Network predicts end of interval surface state (or flux Jacobian dF over dTo) used in implicit flux. Flux stays conservative and solved jointly as in 2.1.
+-
+-Baselines: implicit with analytic Jacobian; one Schwarz iteration.
+-
+-Metric: error against converged Schwarz at matched cost. Success: closes at least 30 percent of gap between implicit and converged Schwarz (preregistered temporal threshold).
+-
+-Result: on driven column Co 4.2e6 30 min, lagged RMSE 1.14e-04 K, implicit analytic 1.08e-04 K, learned ridge 2.11e-05 K, closing 80.5 percent of gap, passing threshold. Conservation holds because flux still k times Ta minus To aggregated.
+-
+-## 4. Protocol rules carried over from paper
+-
+-* Success criteria fixed before running and all outcomes reported including negatives (E3 negative, E6 positive).
+-* Same training and test split, seeds, bootstrap over runs as S1r to be applied for full SWE runs; current synthetic runs use 3 families and report test, OOD, RH4, TC2.
+-* Score on fields never seen in training (RH4, TC2 with Cartesian velocity) as well as test and OOD.
+-* Conservation residuals reported for every scheme, must be at roundoff for E3 to E6 (verified).
+-* Gustiness and implicit baselines tuned with same effort as network (beta least squares).
+-
+-## 5. How this fits the paper
+-
+-If E3 succeeds, it is paper first positive learned result no linear map can reproduce, can replace part of in distribution S1 narrative. With current negative E3 but positive E6, story is: stability theory (2.1, 2.2) gives clean classical baseline; classical implicit already solves stability; learned explicit flux correction does not beat tuned gustiness at matched cost but learned implicit prediction does, closing 80 percent of lag gap at same cost as implicit. Choice for authors: keep spatial learned results plus temporal theory (8 lines) if E3 stays negative, or emphasize E6 as temporal learned win.
+-
+-E1 with 2.1 and 2.2 still gives clean classical statement even if E3 fails.
+-
+-## 6. References
+-
+-* Beljaars, Dutra, Balsamo, Lemarie (2017), On numerical stability of surface atmosphere coupling in weather and climate models, Geosci. Model Dev. 10, 977-989.
+-* Best, Beljaars, Polcher, Viterbo (2004), A proposed structure for coupling tiled surfaces with planetary boundary layer, J. Hydrometeorol. Verified title, volume pages need checking.
+-* Zhang, Liu, Constantinescu, Jacob (2020), J. Sci. Comput., already cited (stability of interface conditions).
+-* Lemarie et al (2015), Marti et al (2021), Schuller et al (2025), already cited (Schwarz iteration as truth).
+-
+-## Reproducibility
+-
+-```
+-cd experiments
+-python st_coupling.py E1   # <1 min
+-python st_coupling.py E2
+-python st_coupling.py E3   # needs torch, ~5 min
+-python st_coupling.py E4
+-python st_coupling.py E5
+-python st_coupling.py E6
+-python st_coupling.py all  # ~8 min total
+-```
+-
+-Results: experiments/results_st_coupling.json. Code: experiments/st_coupling.py. Paper macros to be generated from JSON.
+-
+-## Next steps
+-
+-* Run E3 on real SWE fluxes with FV2 gradients and P_st redistribution, not synthetic, to confirm negative result holds at scale.
+-* Diversified training data for E3 (random fields, RH waves, Galewsky jet) as in GPU plan stage 2.
+-* Cartesian velocity for learned models to remove pole cell floor.
+-* Power iteration Lipschitz monitoring during training for E4.
+-
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/zeroshot/aggproj.py release/zeroshot/aggproj.py
+--- release_orig/zeroshot/aggproj.py	2026-12-11 22:43:03.000000000 +0000
++++ release/zeroshot/aggproj.py	2026-12-13 05:17:36.446393408 +0000
+@@ -1,4 +1,4 @@
+-"""Projection with agglomerated constraints (v3, Dec 11).
++"""Projection with agglomerated constraints.
+ 
+ The source consistent projections P and P2 impose one constraint per source cell. Where a source cell (or the
+ ocean part of a coastal source cell) is much smaller than the target cells it overlaps, the target locally has
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/zeroshot/common_v3.py release/zeroshot/common_v3.py
+--- release_orig/zeroshot/common_v3.py	2026-12-11 22:43:03.000000000 +0000
++++ release/zeroshot/common_v3.py	2026-12-13 05:17:36.508233665 +0000
+@@ -1,20 +1,20 @@
+-"""Shared setup for the v3 experiments: Designs 1 and 2 of our prototype, evaluated on Vijay's
+-unstructured mesh pair (Testbed B: cubed sphere ne 16*2^k -> icosahedral Voronoi level 5+k, exact
+-overlaps), with his test fields, his exact cell averages, his error metric and his classical baselines.
++"""Shared setup for the v3 experiments: Designs 1 and 2 of the Testbed A prototype, evaluated on the
++unstructured mesh pair of Testbed B (cubed sphere ne 16*2^k -> icosahedral Voronoi level 5+k, exact
++overlaps), with the test fields, exact cell averages, error metric and classical baselines of Testbed B.
+ 
+-His code is imported unmodified from his_code/ (copied read only from the repository, see SOURCE.txt).
+-Our prototype is imported unmodified from /mnt/project-files/neural-remap-prototype.
++The Testbed B modules (analytic, umesh, hoproj) are imported unmodified from ../testbed_b/experiments.
++The Testbed A prototype is imported unmodified from ../testbed_a/prototype.
+ """
+ import os, sys, pickle, numpy as np, scipy.sparse as sp
+ 
+ HERE = os.path.dirname(os.path.abspath(__file__))
+-sys.path.insert(0, os.path.join(HERE, "his_code"))
+-sys.path.insert(0, os.environ.get("PROTO", os.path.join(HERE, "prototype")))   # bundle copy: path configurable
++sys.path.insert(0, os.path.join(HERE, "..", "testbed_b", "experiments"))
++sys.path.insert(0, os.environ.get("PROTO", os.path.join(HERE, "..", "testbed_a", "prototype")))   # path configurable
+ 
+-import analytic as an                                                    # his
+-from umesh import cubed_sphere, voronoi_mesh, overlaps, UTransfer, build_fv2_fast, fv2_fast   # his
+-from hoproj import HOUnstructured                                       # his
+-from remap_core import caas, metrics, normalize                        # ours
++import analytic as an                                                    # Testbed B code
++from umesh import cubed_sphere, voronoi_mesh, overlaps, UTransfer, build_fv2_fast, fv2_fast   # Testbed B code
++from hoproj import HOUnstructured                                       # Testbed B code
++from remap_core import caas, metrics, normalize                        # Testbed A prototype
+ 
+ CACHE = os.environ.get("V3_CACHE", os.path.join(HERE, "cache"))
+ 
+@@ -24,7 +24,7 @@
+ 
+ 
+ def build_pair(k):
+-    """Exactly as refine_study.build() in his repository (without the linear interpolation matrix)."""
++    """Exactly as refine_study.build() in the Testbed B code (without the linear interpolation matrix)."""
+     os.makedirs(CACHE, exist_ok=True)
+     if os.path.exists(pair_path(k)):
+         return pickle.load(open(pair_path(k), "rb"))
+@@ -35,29 +35,29 @@
+ 
+ 
+ def errs(Y, Yt, w):
+-    """His metric (refine_study.errs): relative to the deviation about the area mean."""
++    """The Testbed B metric (refine_study.errs): relative to the deviation about the area mean."""
+     m = np.sum(w * Yt)
+     return {"l2": float(np.sqrt(np.sum(w * (Y - Yt) ** 2) / np.sum(w * (Yt - m) ** 2))),
+             "linf": float(np.abs(Y - Yt).max() / np.abs(Yt - m).max())}
+ 
+ 
+ class MeshView:
+-    """What our Design 2 candidate builder needs from a mesh: centroids, areas, size."""
++    """What the Design 2 candidate builder needs from a mesh: centroids, areas, size."""
+     def __init__(self, M):
+         self.centroid = M.center.copy(); self.area = M.area.copy(); self.n = M.n
+ 
+ 
+-class HisPair:
+-    """Adapter that gives our Design 1 and Design 2 code the attributes of remap_core.Pair,
+-    built from his exact overlaps and his least squares gradients.
++class MeshPair:
++    """Adapter that gives the Design 1 and Design 2 code the attributes of remap_core.Pair,
++    built from the exact overlaps and least squares gradients of Testbed B.
+ 
+-    R1 = his FV1 (W); R2 = his FV2 without the Barth Jespersen limiter, assembled as a matrix;
++    R1 = FV1 of Testbed B (W); R2 = FV2 of Testbed B without the Barth Jespersen limiter, assembled as a matrix;
+     strict bounds = min and max over overlapping source cells; extended bounds add the vertex
+-    sharing neighbours of those source cells (his FV2 stencil)."""
++    sharing neighbours of those source cells (the FV2 stencil of Testbed B)."""
+ 
+     def __init__(self, S, T, O, moms, proj=True):
+         # proj=False for a fine to coarse pair, where the aggregation Gram matrix is singular and the
+-        # source consistent projections P and P2 are not defined (his Design 3 is coarse to fine only)
++        # source consistent projections P and P2 are not defined (Design 3 on Testbed B is coarse to fine only)
+         U = UTransfer(S, T, O, moms, factor=proj); build_fv2_fast(U)
+         self.U, self.S, self.T = U, S, T
+         self.H = HOUnstructured(S, T, O, moms) if proj else None
+@@ -91,7 +91,7 @@
+         hi = np.maximum.reduceat(xh[A.indices], A.indptr[:-1])
+         return lo, hi
+ 
+-    # his classical operators
++    # classical operators of Testbed B
+     def fv1(self, x): return self.U.W @ x
+     def fv2(self, x): return fv2_fast(self.U, x)
+     def fv2u(self, x): return fv2_fast(self.U, x, limit=False)
+@@ -100,9 +100,9 @@
+ 
+ 
+ def field_funs():
+-    """His four scalars, plus the height fields of TC2 and RH4. The relative error about the mean is
++    """The four scalar fields of Testbed B, plus the height fields of TC2 and RH4. The relative error about the mean is
+     invariant under an affine change of h with positive slope, and every map here commutes with it,
+-    so the unscaled analytic heights give the same errors as his rescaled ones."""
++    so the unscaled analytic heights give the same errors as the rescaled ones of Testbed B."""
+     f = {n: (lambda la, lo, n=n: an.scalar(n, la, lo)) for n in an.SCALARS}
+     f["TC2_h"] = lambda la, lo: an.state("TC2", la, lo)[0]
+     f["RH4_h"] = lambda la, lo: an.state("RH4", la, lo)[0]
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/zeroshot/eval_his_pair.py release/zeroshot/eval_his_pair.py
+--- release_orig/zeroshot/eval_his_pair.py	2026-12-11 22:43:03.000000000 +0000
++++ release/zeroshot/eval_his_pair.py	1970-01-01 00:00:00.000000000 +0000
+@@ -1,97 +0,0 @@
+-"""Evaluate Designs 1 and 2 (networks trained as before, on our training meshes) on Vijay's unstructured
+-pair at level k, against his classical baselines, with his exact averages and his error metric.
+-
+-Usage: python3 eval_his_pair.py <k> [d2]     (d2: also evaluate Design 2; omit at level 3)
+-Writes results_his_L<k>.json.
+-"""
+-import sys, os, time, json, pickle
+-HERE = os.path.dirname(os.path.abspath(__file__))
+-sys.path.insert(0, HERE)
+-from common_v3 import *
+-import design1 as D1                     # ours, unmodified
+-import design2 as D2                     # ours, unmodified
+-
+-k = int(sys.argv[1]); do_d2 = len(sys.argv) > 2 and sys.argv[2] == "d2"
+-t0 = time.time()
+-S, T, O, moms = build_pair(k)
+-P = HisPair(S, T, O, moms)
+-print(f"L{k}: {S.n} -> {T.n}, overlaps {O.nnz}, pair ready {time.time()-t0:.0f}s", flush=True)
+-w = T.area / T.area.sum()
+-
+-d1nets = pickle.load(open(os.path.join(HERE, "nets", "d1_nets.pkl"), "rb"))
+-d2nets = {}
+-if do_d2:
+-    seed_list = [int(v) for v in os.environ.get("D2_SEEDS", "0,1,2,3,4").split(",")]
+-    for s in seed_list:
+-        f = os.path.join(HERE, "nets", f"d2_nets_s{s}.pkl")
+-        if os.path.exists(f):
+-            d2nets[s] = pickle.load(open(f, "rb"))
+-
+-
+-def prep(x):
+-    """design1.prep with his gradient (three Cartesian components of the tangent gradient)."""
+-    lo, hi = P.bounds(x); loE, hiE = P.bounds(x, extended=True)
+-    y1, y2 = P.R1 @ x, P.R2 @ x
+-    gs = P.R1 @ (P.grad_norm(x) * np.sqrt(P.as_))
+-    return dict(lo=lo, hi=hi, loE=loE, hiE=hiE, y1=y1, y2=y2, gs=gs, gmin=x.min(), gmax=x.max())
+-
+-
+-# Design 2 maps for this pair (built once per seed)
+-d2maps = {}
+-if d2nets:
+-    c = D2.Cand(P.src, P.tgt)
+-    c.q, recall = c.r1_targets(P)
+-    for s, nets in d2nets.items():
+-        tb = time.time()
+-        pA = c.seg_softmax(nets["A"].forward(c.F)[:, 0])
+-        wA, eA, _ = c.sinkhorn(pA); wB, eB, _ = c.sinkhorn(c.seg_softmax(nets["B"].forward(c.F)[:, 0]))
+-        wA, wB = c.project(wA), c.project(wB)
+-        wC = c.project(pA + 0.1 * nets["C"].forward(c.F)[:, 0])
+-        keep = pA > 0.01
+-        d2maps[s] = dict(RA=c.matrix(wA), RB=c.matrix(wB), RC=c.matrix(wC), keep=keep,
+-                         diag=dict(recall=float(recall), edges_per_cell=len(c.r) / c.nt, minA=float(wA.min()),
+-                                   minB=float(wB.min()), sinkA=float(eA), sinkB=float(eB),
+-                                   rowsumC=float(np.max(np.abs(np.asarray(c.matrix(wC).sum(1)).ravel() - 1))),
+-                                   build_s=time.time() - tb))
+-        print(f"  d2 seed {s} maps built {time.time()-tb:.0f}s, diag {d2maps[s]['diag']}", flush=True)
+-    cand = c
+-
+-res = {"level": k, "n_src": S.n, "n_tgt": T.n, "fields": {},
+-       "d2_diag": {s: m["diag"] for s, m in d2maps.items()}}
+-for name, fun in field_funs().items():
+-    x, yt = exact_averages(S, T, k, fun)
+-    mass = float(P.as_ @ x)
+-    out = {"FV1": P.fv1(x), "FV2": P.fv2(x), "FV2 unlimited": P.fv2u(x), "FV2+P": P.fv2p(x), "FV2+P2": P.fv2p2(x)}
+-    assert np.allclose(out["FV2 unlimited"], P.R2 @ x, rtol=1e-12, atol=1e-12 * np.abs(x).max())
+-    d = prep(x); F, flag = D1.features(P, d)
+-    for nm, o in (("FV2u+CAAS strict", 0), ("FV2u+CAAS extended", 1), ("FV2u+CAAS global", 2)):
+-        out[nm] = D1.limited(P, x, d, np.full(T.n, o))
+-    out["FV2u+oracle limiter"] = D1.limited(P, x, d, np.where(flag, D1.labels(d, yt), 0))
+-    for s, net in d1nets.items():
+-        opt = np.zeros(T.n, int)
+-        if flag.any():
+-            opt[flag] = np.argmax(net.forward(F[flag]), 1)
+-        out[f"D1 learned limiter s{s}"] = D1.limited(P, x, d, opt)
+-    for s, m in d2maps.items():
+-        lo = np.minimum.reduceat(np.where(m["keep"], x[cand.s], np.inf), cand.indptr[:-1])
+-        hi = np.maximum.reduceat(np.where(m["keep"], x[cand.s], -np.inf), cand.indptr[:-1])
+-        out[f"2A s{s}"] = m["RA"] @ x
+-        out[f"2B s{s}"] = m["RB"] @ x
+-        out[f"2C+CAAS s{s}"] = caas(m["RC"] @ x, lo, hi, P.at, mass)
+-        out[f"2C feasible s{s}"] = None
+-        res.setdefault("c_feasible", {}).setdefault(name, {})[s] = bool(P.at @ lo <= mass + 1e-14 * abs(mass) <= P.at @ hi + 2e-14 * abs(mass))
+-    rec = {"flagged_fraction": float(flag.mean())}
+-    for m_, y in out.items():
+-        if y is None:
+-            continue
+-        e = errs(y, yt, w)
+-        mt = metrics(y, yt, P.at, x, P.as_)
+-        e.update(cons=float(mt["cons"]), extrema=float(mt["overshoot"] + mt["undershoot"]), L2_norm=float(mt["L2"]))
+-        rec[m_] = e
+-    res["fields"][name] = rec
+-    print(f"  {name:7s} FV2+P2 {rec['FV2+P2']['l2']:.3e} FV2 {rec['FV2']['l2']:.3e} ext {rec['FV2u+CAAS extended']['l2']:.3e} "
+-          f"D1 s0 {rec['D1 learned limiter s0']['l2']:.3e}" + "".join(f" 2B s{s_} {rec[f'2B s{s_}']['l2']:.3e}" for s_ in d2maps)
+-          + f"  ({time.time()-t0:.0f}s)", flush=True)
+-tag = os.environ.get("OUT_TAG", "")
+-json.dump(res, open(os.path.join(HERE, f"results_his_L{k}{tag}.json"), "w"), indent=1)
+-print(f"done {time.time()-t0:.0f}s", flush=True)
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/zeroshot/eval_pair.py release/zeroshot/eval_pair.py
+--- release_orig/zeroshot/eval_pair.py	1970-01-01 00:00:00.000000000 +0000
++++ release/zeroshot/eval_pair.py	2026-12-13 05:17:36.506578959 +0000
+@@ -0,0 +1,98 @@
++"""Evaluate Designs 1 and 2 (networks trained as before, on the Testbed A training meshes) on the unstructured
++pair at level k, against the classical baselines,
++exact averages and error metric of Testbed B.
++
++Usage: python3 eval_pair.py <k> [d2]     (d2: also evaluate Design 2; omit at level 3)
++Writes results_his_L<k>.json.
++"""
++import sys, os, time, json, pickle
++HERE = os.path.dirname(os.path.abspath(__file__))
++sys.path.insert(0, HERE)
++from common_v3 import *
++import design1 as D1                     # Testbed A prototype, unmodified
++import design2 as D2                     # Testbed A prototype, unmodified
++
++k = int(sys.argv[1]); do_d2 = len(sys.argv) > 2 and sys.argv[2] == "d2"
++t0 = time.time()
++S, T, O, moms = build_pair(k)
++P = MeshPair(S, T, O, moms)
++print(f"L{k}: {S.n} -> {T.n}, overlaps {O.nnz}, pair ready {time.time()-t0:.0f}s", flush=True)
++w = T.area / T.area.sum()
++
++d1nets = pickle.load(open(os.path.join(HERE, "nets", "d1_nets.pkl"), "rb"))
++d2nets = {}
++if do_d2:
++    seed_list = [int(v) for v in os.environ.get("D2_SEEDS", "0,1,2,3,4").split(",")]
++    for s in seed_list:
++        f = os.path.join(HERE, "nets", f"d2_nets_s{s}.pkl")
++        if os.path.exists(f):
++            d2nets[s] = pickle.load(open(f, "rb"))
++
++
++def prep(x):
++    """design1.prep with the Testbed B least squares gradient (three Cartesian components of the tangent gradient)."""
++    lo, hi = P.bounds(x); loE, hiE = P.bounds(x, extended=True)
++    y1, y2 = P.R1 @ x, P.R2 @ x
++    gs = P.R1 @ (P.grad_norm(x) * np.sqrt(P.as_))
++    return dict(lo=lo, hi=hi, loE=loE, hiE=hiE, y1=y1, y2=y2, gs=gs, gmin=x.min(), gmax=x.max())
++
++
++# Design 2 maps for this pair (built once per seed)
++d2maps = {}
++if d2nets:
++    c = D2.Cand(P.src, P.tgt)
++    c.q, recall = c.r1_targets(P)
++    for s, nets in d2nets.items():
++        tb = time.time()
++        pA = c.seg_softmax(nets["A"].forward(c.F)[:, 0])
++        wA, eA, _ = c.sinkhorn(pA); wB, eB, _ = c.sinkhorn(c.seg_softmax(nets["B"].forward(c.F)[:, 0]))
++        wA, wB = c.project(wA), c.project(wB)
++        wC = c.project(pA + 0.1 * nets["C"].forward(c.F)[:, 0])
++        keep = pA > 0.01
++        d2maps[s] = dict(RA=c.matrix(wA), RB=c.matrix(wB), RC=c.matrix(wC), keep=keep,
++                         diag=dict(recall=float(recall), edges_per_cell=len(c.r) / c.nt, minA=float(wA.min()),
++                                   minB=float(wB.min()), sinkA=float(eA), sinkB=float(eB),
++                                   rowsumC=float(np.max(np.abs(np.asarray(c.matrix(wC).sum(1)).ravel() - 1))),
++                                   build_s=time.time() - tb))
++        print(f"  d2 seed {s} maps built {time.time()-tb:.0f}s, diag {d2maps[s]['diag']}", flush=True)
++    cand = c
++
++res = {"level": k, "n_src": S.n, "n_tgt": T.n, "fields": {},
++       "d2_diag": {s: m["diag"] for s, m in d2maps.items()}}
++for name, fun in field_funs().items():
++    x, yt = exact_averages(S, T, k, fun)
++    mass = float(P.as_ @ x)
++    out = {"FV1": P.fv1(x), "FV2": P.fv2(x), "FV2 unlimited": P.fv2u(x), "FV2+P": P.fv2p(x), "FV2+P2": P.fv2p2(x)}
++    assert np.allclose(out["FV2 unlimited"], P.R2 @ x, rtol=1e-12, atol=1e-12 * np.abs(x).max())
++    d = prep(x); F, flag = D1.features(P, d)
++    for nm, o in (("FV2u+CAAS strict", 0), ("FV2u+CAAS extended", 1), ("FV2u+CAAS global", 2)):
++        out[nm] = D1.limited(P, x, d, np.full(T.n, o))
++    out["FV2u+oracle limiter"] = D1.limited(P, x, d, np.where(flag, D1.labels(d, yt), 0))
++    for s, net in d1nets.items():
++        opt = np.zeros(T.n, int)
++        if flag.any():
++            opt[flag] = np.argmax(net.forward(F[flag]), 1)
++        out[f"D1 learned limiter s{s}"] = D1.limited(P, x, d, opt)
++    for s, m in d2maps.items():
++        lo = np.minimum.reduceat(np.where(m["keep"], x[cand.s], np.inf), cand.indptr[:-1])
++        hi = np.maximum.reduceat(np.where(m["keep"], x[cand.s], -np.inf), cand.indptr[:-1])
++        out[f"2A s{s}"] = m["RA"] @ x
++        out[f"2B s{s}"] = m["RB"] @ x
++        out[f"2C+CAAS s{s}"] = caas(m["RC"] @ x, lo, hi, P.at, mass)
++        out[f"2C feasible s{s}"] = None
++        res.setdefault("c_feasible", {}).setdefault(name, {})[s] = bool(P.at @ lo <= mass + 1e-14 * abs(mass) <= P.at @ hi + 2e-14 * abs(mass))
++    rec = {"flagged_fraction": float(flag.mean())}
++    for m_, y in out.items():
++        if y is None:
++            continue
++        e = errs(y, yt, w)
++        mt = metrics(y, yt, P.at, x, P.as_)
++        e.update(cons=float(mt["cons"]), extrema=float(mt["overshoot"] + mt["undershoot"]), L2_norm=float(mt["L2"]))
++        rec[m_] = e
++    res["fields"][name] = rec
++    print(f"  {name:7s} FV2+P2 {rec['FV2+P2']['l2']:.3e} FV2 {rec['FV2']['l2']:.3e} ext {rec['FV2u+CAAS extended']['l2']:.3e} "
++          f"D1 s0 {rec['D1 learned limiter s0']['l2']:.3e}" + "".join(f" 2B s{s_} {rec[f'2B s{s_}']['l2']:.3e}" for s_ in d2maps)
++          + f"  ({time.time()-t0:.0f}s)", flush=True)
++tag = os.environ.get("OUT_TAG", "")
++json.dump(res, open(os.path.join(HERE, f"results_his_L{k}{tag}.json"), "w"), indent=1)
++print(f"done {time.time()-t0:.0f}s", flush=True)
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/zeroshot/evalcore.py release/zeroshot/evalcore.py
+--- release_orig/zeroshot/evalcore.py	2026-12-11 22:43:03.000000000 +0000
++++ release/zeroshot/evalcore.py	2026-12-13 05:17:36.508369418 +0000
+@@ -1,6 +1,6 @@
+ """Mesh builders, extra fields and a general evaluation of the classical maps and of Designs 1 and 2
+ (zero shot: networks trained only on the Voronoi training meshes of Testbed A) on any coarse to fine
+-pair of convex spherical polygon meshes with exact overlaps (his umesh.overlaps).
++pair of convex spherical polygon meshes with exact overlaps (umesh.overlaps of Testbed B).
+ 
+ Used by exp_topology.py (one learned operator across source and target cell types) and
+ exp_masked.py (target culled by a land mask)."""
+@@ -91,7 +91,7 @@
+ 
+ 
+ class CandV3(D2.Cand):
+-    """Design 2 candidate graph with one change (v3, Dec 11). The original rule (source centroids within
++    """Design 2 candidate graph with one change. The original rule (source centroids within
+     c*(h_t + h_s of the nearest source) of the target centroid) can give a target cell candidates whose total area
+     is smaller than its own, when the nearby source cells are much smaller than it, as at the poles of a latitude
+     longitude source mapped to an icosahedral Voronoi target; the two polar cells there get no candidate at all,
+@@ -138,7 +138,7 @@
+ 
+ 
+ def d2_maps(P, nets_by_seed, src_mass=None):
+-    """Our Design 2 maps for pair P. src_mass replaces the source areas in the column constraint
++    """Design 2 maps for pair P. src_mass replaces the source areas in the column constraint
+     a_t^T R = src_mass^T (used for a masked target, where only part of each source cell is covered)."""
+     c = CandV3(P.src, P.tgt) if os.environ.get("D2_CAND") == "v3" else D2.Cand(P.src, P.tgt)
+     if hasattr(c, "n_added"):
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/zeroshot/exp_masked.py release/zeroshot/exp_masked.py
+--- release_orig/zeroshot/exp_masked.py	2026-12-11 22:43:03.000000000 +0000
++++ release/zeroshot/exp_masked.py	2026-12-13 05:17:36.505916689 +0000
+@@ -1,10 +1,10 @@
+-"""Experiment E3 (Vijay, Dec 11): cubed sphere source onto an ocean target culled by a land mask.
++"""Experiment E3: cubed sphere source onto an ocean target culled by a land mask.
+ 
+-Pair: his Testbed B pair at level k (cubed sphere ne 16*2^k -> icosahedral Voronoi level 5+k, exact overlaps).
++Pair: the Testbed B pair at level k (cubed sphere ne 16*2^k -> icosahedral Voronoi level 5+k, exact overlaps).
+ Target cells whose centre is on land are removed, so the target mesh has holes. Every remaining target cell is
+ still covered by source cells, but coastal source cells are only partly covered (fraction f_j < 1).
+ 
+-Maps on the ocean target (all from his code, unchanged, applied to the culled overlap matrix):
++Maps on the ocean target (all from the Testbed B code, unchanged, applied to the culled overlap matrix):
+   FV1                      first order conservative map
+   FV2                      least squares gradients with Barth Jespersen limiter
+   FV2 unlimited
+@@ -12,14 +12,14 @@
+   FV2+P (unmasked rhs)     C = A (piecewise constant aggregation), r = x: what the unmasked projection imposes,
+                            namely that the ocean part of each source cell carries the whole cell integral
+   FV2+P (masked)           C = A, r = f x: the ocean part carries the covered fraction of the cell mean
+-  FV2+P2 (unmasked rhs)    C = A2 (his second order aggregation built on the ocean mesh), r = x
++  FV2+P2 (unmasked rhs)    C = A2 (second order aggregation of Testbed B, built on the ocean mesh), r = x
+   FV2+P2 (masked)          C = A2, r = integral of the unlimited source reconstruction over the ocean part,
+                            divided by the source cell area (second order estimate of the true ocean integral)
+   constraints are imposed on source cells with f_j > 1e-10 only (cells entirely under land drop out).
+ Limiters and learned components (networks trained on Testbed A meshes only, no retraining):
+   FV2u+CAAS strict / extended, D1 learned limiter (five seeds); CAAS mass = integral of FV2 unlimited.
+ 
+-Metrics on the ocean target: his relative L2 about the mean (all ocean cells, coastal cells, interior cells),
++Metrics on the ocean target: relative L2 about the mean (all ocean cells, coastal cells, interior cells),
+ relative error of the global ocean integral against the exact one (sum of exact target cell integrals),
+ and the local defect max_j |C y - r_true|_j for the masked constraints.
+ 
+@@ -82,7 +82,7 @@
+       f"coastal {coast_src.sum()}, min f {f[act].min():.2e}, target coverage error {abs(cover_t-1).max():.1e} "
+       f"({time.time()-t0:.0f}s)", flush=True)
+ 
+-P = HisPair(S, To, O_o, (rows_o, cols_o, mom_o), proj=False)
++P = MeshPair(S, To, O_o, (rows_o, cols_o, mom_o), proj=False)
+ H = HOUnstructured(S, To, O_o, (rows_o, cols_o, mom_o), factor=False)
+ U = P.U
+ coast_t = np.asarray((P.A @ sp.diags(coast_src.astype(float))).sum(1)).ravel() > 0   # ocean cells touching a coastal source cell
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/zeroshot/exp_monotone.py release/zeroshot/exp_monotone.py
+--- release_orig/zeroshot/exp_monotone.py	2026-12-12 00:50:48.000000000 +0000
++++ release/zeroshot/exp_monotone.py	2026-12-13 05:17:36.506310902 +0000
+@@ -1,4 +1,4 @@
+-"""Experiment E4 (Vijay, Dec 12): monotonicity of the classical, limited and learned maps on rough fields.
++"""Experiment E4: monotonicity of the classical, limited and learned maps on rough fields.
+ 
+ Earlier runs recorded only global extrema (target values outside the global source range). This run adds local
+ bound violations, the composition of the second order projection with CAAS, and a field with real coastlines.
+@@ -10,7 +10,7 @@
+ (new here), FV2u+CAAS strict and extended, D1 (5 seeds), 2A, 2B, 2C+CAAS (5 seeds). Networks: Testbed A Voronoi
+ meshes only, no retraining.
+ 
+-Metrics per map: his relative L2 error; global violation (max excess over the global source range, divided by
++Metrics per map: relative L2 error about the mean; global violation (max excess over the global source range, divided by
+ that range); local violation against the strict bounds (min and max over the overlapping source cells) and the
+ extended bounds (plus their vertex neighbours): max excess divided by the global range, and the fraction of
+ target cells whose excess is above 1e-10 of the range; the consistency defect max |C2 y - G x| / range for the
+@@ -30,7 +30,7 @@
+ else:
+     S, T = pickle.load(open(os.path.join(CACHE, f"meshes_{tag}.pkl"), "rb"))
+     O, moms = cached_overlaps(tag, S, T)
+-P = HisPair(S, T, O, moms)
++P = MeshPair(S, T, O, moms)
+ w = T.area / T.area.sum()
+ Os = O.tocsr()
+ gid, ng, nsmall = groups(Os, S.area, T.area, 1.0)
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/zeroshot/exp_topology.py release/zeroshot/exp_topology.py
+--- release_orig/zeroshot/exp_topology.py	2026-12-11 22:43:03.000000000 +0000
++++ release/zeroshot/exp_topology.py	2026-12-13 05:17:36.478117328 +0000
+@@ -1,4 +1,4 @@
+-"""Experiment E2 (Vijay, Dec 11): one learned operator across source and target cell types.
++"""Experiment E2: one learned operator across source and target cell types.
+ 
+ The Design 1 and Design 2 networks trained only on the Voronoi meshes of Testbed A are applied, with no
+ retraining, to coarse to fine pairs whose cells are native quadrilaterals (cubed sphere), native latitude
+@@ -14,7 +14,7 @@
+ 
+ MESHES = {"cs64": lambda: cubed_sphere(64), "ll180": lambda: latlon_mesh(180, 360, offset=1 / 3),
+           "ll90": lambda: latlon_mesh(90, 180), "vor6": lambda: voronoi_mesh(6),
+-          # finer pairs for Perlmutter (bundle only): every mesh refined once
++          # finer pairs (Perlmutter runs): every mesh refined once
+           "cs128": lambda: cubed_sphere(128), "ll360": lambda: latlon_mesh(360, 720, offset=1 / 3),
+           "ll180s": lambda: latlon_mesh(180, 360), "vor7": lambda: voronoi_mesh(7)}
+ tag = sys.argv[1]
+@@ -27,7 +27,7 @@
+     S, T = MESHES[a](), MESHES[b]()
+     os.makedirs(CACHE, exist_ok=True); pickle.dump((S, T), open(cf, "wb"))
+ O, moms = cached_overlaps(tag, S, T)
+-P = HisPair(S, T, O, moms)
++P = MeshPair(S, T, O, moms)
+ cover_t = np.asarray(O.sum(0)).ravel() / T.area; cover_s = np.asarray(O.sum(1)).ravel() / S.area
+ print(f"{tag}: {S.name} {S.n} -> {T.name} {T.n}, overlaps {O.nnz}, coverage error "
+       f"{max(abs(cover_t - 1).max(), abs(cover_s - 1).max()):.1e}, ready {time.time()-t0:.0f}s", flush=True)
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/zeroshot/masked_aggproj.py release/zeroshot/masked_aggproj.py
+--- release_orig/zeroshot/masked_aggproj.py	2026-12-11 22:43:03.000000000 +0000
++++ release/zeroshot/masked_aggproj.py	2026-12-13 05:17:36.506179625 +0000
+@@ -1,10 +1,10 @@
+-"""[Setup copied from exp_masked.py] Experiment E3 (Vijay, Dec 11): cubed sphere source onto an ocean target culled by a land mask.
++"""[Setup copied from exp_masked.py] Experiment E3: cubed sphere source onto an ocean target culled by a land mask.
+ 
+-Pair: his Testbed B pair at level k (cubed sphere ne 16*2^k -> icosahedral Voronoi level 5+k, exact overlaps).
++Pair: the Testbed B pair at level k (cubed sphere ne 16*2^k -> icosahedral Voronoi level 5+k, exact overlaps).
+ Target cells whose centre is on land are removed, so the target mesh has holes. Every remaining target cell is
+ still covered by source cells, but coastal source cells are only partly covered (fraction f_j < 1).
+ 
+-Maps on the ocean target (all from his code, unchanged, applied to the culled overlap matrix):
++Maps on the ocean target (all from the Testbed B code, unchanged, applied to the culled overlap matrix):
+   FV1                      first order conservative map
+   FV2                      least squares gradients with Barth Jespersen limiter
+   FV2 unlimited
+@@ -12,14 +12,14 @@
+   FV2+P (unmasked rhs)     C = A (piecewise constant aggregation), r = x: what the unmasked projection imposes,
+                            namely that the ocean part of each source cell carries the whole cell integral
+   FV2+P (masked)           C = A, r = f x: the ocean part carries the covered fraction of the cell mean
+-  FV2+P2 (unmasked rhs)    C = A2 (his second order aggregation built on the ocean mesh), r = x
++  FV2+P2 (unmasked rhs)    C = A2 (second order aggregation of Testbed B, built on the ocean mesh), r = x
+   FV2+P2 (masked)          C = A2, r = integral of the unlimited source reconstruction over the ocean part,
+                            divided by the source cell area (second order estimate of the true ocean integral)
+   constraints are imposed on source cells with f_j > 1e-10 only (cells entirely under land drop out).
+ Limiters and learned components (networks trained on Testbed A meshes only, no retraining):
+   FV2u+CAAS strict / extended, D1 learned limiter (five seeds); CAAS mass = integral of FV2 unlimited.
+ 
+-Metrics on the ocean target: his relative L2 about the mean (all ocean cells, coastal cells, interior cells),
++Metrics on the ocean target: relative L2 about the mean (all ocean cells, coastal cells, interior cells),
+ relative error of the global ocean integral against the exact one (sum of exact target cell integrals),
+ and the local defect max_j |C y - r_true|_j for the masked constraints.
+ 
+@@ -82,7 +82,7 @@
+       f"coastal {coast_src.sum()}, min f {f[act].min():.2e}, target coverage error {abs(cover_t-1).max():.1e} "
+       f"({time.time()-t0:.0f}s)", flush=True)
+ 
+-P = HisPair(S, To, O_o, (rows_o, cols_o, mom_o), proj=False)
++P = MeshPair(S, To, O_o, (rows_o, cols_o, mom_o), proj=False)
+ H = HOUnstructured(S, To, O_o, (rows_o, cols_o, mom_o), factor=False)
+ U = P.U
+ coast_t = np.asarray((P.A @ sp.diags(coast_src.astype(float))).sum(1)).ravel() > 0   # ocean cells touching a coastal source cell
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/zeroshot/perlmutter/batch1/analysis/hisL3.py release/zeroshot/perlmutter/batch1/analysis/hisL3.py
+--- release_orig/zeroshot/perlmutter/batch1/analysis/hisL3.py	2026-12-12 14:09:45.000000000 +0000
++++ release/zeroshot/perlmutter/batch1/analysis/hisL3.py	2026-12-13 05:17:36.343335884 +0000
+@@ -1,5 +1,5 @@
+ import json, numpy as np
+-NEW="/mnt/project-files/perlmutter-results-batch1"; OLD="/mnt/project-files/neural-remap-experiments-v3"
++import os; NEW = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); OLD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")
+ new=[json.load(open(f"{NEW}/results_his_L3_s{s}.json")) for s in range(5)]
+ old3=json.load(open(f"{OLD}/results_his_L3.json"))
+ L2=[json.load(open(f"{OLD}/results_his_L2_s{s}.json")) for s in range(5)]
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/zeroshot/perlmutter/batch1/analysis/masked.py release/zeroshot/perlmutter/batch1/analysis/masked.py
+--- release_orig/zeroshot/perlmutter/batch1/analysis/masked.py	2026-12-12 14:10:53.000000000 +0000
++++ release/zeroshot/perlmutter/batch1/analysis/masked.py	2026-12-13 05:17:36.343425665 +0000
+@@ -1,5 +1,5 @@
+ import json, numpy as np
+-NEW="/mnt/project-files/perlmutter-results-batch1"; OLD="/mnt/project-files/neural-remap-experiments-v3"
++import os; NEW = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); OLD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")
+ SM=["Y22","hills","TC2_h","RH4_h","vortex"]
+ for L,d in [(2,OLD),(3,NEW)]:
+     m=json.load(open(f"{d}/results_masked_globe_L{L}.json")); a=json.load(open(f"{d}/results_masked_agg_globe_L{L}.json"))
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/zeroshot/perlmutter/batch1/analysis/topo.py release/zeroshot/perlmutter/batch1/analysis/topo.py
+--- release_orig/zeroshot/perlmutter/batch1/analysis/topo.py	2026-12-12 14:09:00.000000000 +0000
++++ release/zeroshot/perlmutter/batch1/analysis/topo.py	2026-12-13 05:17:36.343522267 +0000
+@@ -1,6 +1,6 @@
+ """Cell type pairs: compare refined (Perlmutter, batch 1) with the cloud runs, same statistics as the paper."""
+ import json, os, numpy as np
+-NEW = "/mnt/project-files/perlmutter-results-batch1"; OLD = "/mnt/project-files/neural-remap-experiments-v3"
++import os; NEW = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); OLD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")
+ PAIRS = [("cs64-ll180", "cs128-ll360"), ("cs64-vor6", "cs128-vor7"), ("ll90-cs64", "ll180s-cs128"), ("ll90-vor6", "ll180s-vor7")]
+ SM = ["Y22", "hills", "TC2_h", "RH4_h", "vortex"]
+ def load(d, tag):
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/zeroshot/roundtrip_his.py release/zeroshot/roundtrip_his.py
+--- release_orig/zeroshot/roundtrip_his.py	2026-12-11 21:00:17.000000000 +0000
++++ release/zeroshot/roundtrip_his.py	1970-01-01 00:00:00.000000000 +0000
+@@ -1,98 +0,0 @@
+-"""Round trip spectrum on Vijay's level 0 pair (cubed sphere ne16, 1536 cells <-> icosahedral Voronoi
+-level 5, 10242 cells, exact overlaps). Same analysis as neural-remap-experiments/roundtrip_spectrum.py
+-(E7), now on his meshes, and with his FV2+P2 forward map paired with the first order conservative map
+-back, which is the round trip of his stage 3 script extra_eval.py (x_{n+1} = A F(x_n)).
+-
+-Round trip operators T = Back @ Fwd on source (cubed sphere) cell averages:
+-  FV1:          R1 both ways
+-  FV2u:         unlimited FV2 both ways (linear)
+-  FV2u|FV1:     forward FV2 (unlimited), back by FV1 aggregation
+-  FV2u+P2|FV1:  forward FV2 (unlimited) + P2, back by FV1 aggregation (FV2u+P|FV1 is exactly the identity)
+-  2A, 2B, 2C:   our learned maps both ways (no CAAS, so T is linear), five seeds
+-Gain g_l = ||T y|| / ||y|| (area weighted) for exact cell averages y of real spherical harmonics of
+-degree l (m = 0, ceil(l/2), l; real and imaginary parts), after 1 and 100 round trips; leading
+-eigenvalues; drift of Y22 and hills after 100 round trips in his metric.
+-"""
+-import sys, os, time, json, pickle
+-HERE = os.path.dirname(os.path.abspath(__file__))
+-sys.path.insert(0, HERE)
+-from common_v3 import *
+-import design2 as D2
+-from scipy.special import sph_harm_y
+-
+-t0 = time.time()
+-S, T, O, (rows, cols, mom) = build_pair(0)
+-F = HisPair(S, T, O, (rows, cols, mom))
+-B = HisPair(T, S, O.T.tocsr(), (cols, rows, mom), proj=False)
+-aS = S.area
+-LMAX = 40
+-Y = {}
+-for l in range(1, LMAX + 1):
+-    fs = []
+-    for m in sorted({0, (l + 1) // 2, l}):
+-        fr = lambda la, lo, m=m: sph_harm_y(l, m, np.pi / 2 - la, lo).real
+-        fs.append(an.unstructured_avg(S, fr, refine=2))
+-        if m > 0:
+-            fi = lambda la, lo, m=m: sph_harm_y(l, m, np.pi / 2 - la, lo).imag
+-            fs.append(an.unstructured_avg(S, fi, refine=2))
+-    Y[l] = np.stack(fs, 1)
+-print(f"harmonics {time.time()-t0:.0f}s", flush=True)
+-X0 = {n: an.unstructured_avg(S, lambda la, lo, n=n: an.scalar(n, la, lo), refine=2) for n in ("Y22", "hills")}
+-
+-
+-def norm(v):
+-    return np.sqrt(np.sum(aS[:, None] * v ** 2, 0))
+-
+-
+-# P2 after unlimited FV2 is linear in x: build its matrix column by column would be costly; apply as an operator
+-class Op:
+-    def __init__(self, f): self.f = f
+-    def __matmul__(self, v):
+-        if v.ndim == 1: return self.f(v)
+-        return np.stack([self.f(v[:, j]) for j in range(v.shape[1])], 1)
+-
+-
+-ops_ = {"FV1": (F.R1, B.R1), "FV2u": (F.R2, B.R2), "FV2u|FV1": (F.R2, B.R1),
+-        "FV2u+P2|FV1": (Op(lambda x: F.H.project(F.R2 @ x, x)), B.R1)}
+-cF, cB = D2.Cand(F.src, F.tgt), D2.Cand(B.src, B.tgt)
+-for s in range(5):
+-    f = os.path.join(HERE, "nets", f"d2_nets_s{s}.pkl")
+-    if not os.path.exists(f):
+-        continue
+-    nets = pickle.load(open(f, "rb"))
+-    mats = {}
+-    for tag, c in (("F", cF), ("B", cB)):
+-        pA = c.seg_softmax(nets["A"].forward(c.F)[:, 0])
+-        wA = c.project(c.sinkhorn(pA)[0]); wB = c.project(c.sinkhorn(c.seg_softmax(nets["B"].forward(c.F)[:, 0]))[0])
+-        wC = c.project(pA + 0.1 * nets["C"].forward(c.F)[:, 0])
+-        mats[tag] = {"A": c.matrix(wA), "B": c.matrix(wB), "C": c.matrix(wC)}
+-    for X in "ABC":
+-        ops_[f"{X}_s{s}"] = (mats["F"][X], mats["B"][X])
+-print(f"maps {time.time()-t0:.0f}s: {list(ops_)}", flush=True)
+-
+-out = {"lmax": LMAX, "n_src": S.n, "n_tgt": T.n, "gain1": {}, "gain100": {}, "eig": {}, "drift100": {}, "onestep": {}}
+-w = aS / aS.sum()
+-for key, (Fw, Bk) in ops_.items():
+-    step = lambda v: Bk @ (Fw @ v)
+-    g1, g100 = [], []
+-    for l in range(1, LMAX + 1):
+-        y = Y[l]; n0 = norm(y); z = step(y); g1.append(float(np.mean(norm(z) / n0)))
+-        for _ in range(99):
+-            z = step(z)
+-        g100.append(float(np.mean(norm(z) / n0)))
+-    dr = {}
+-    for fk, x0 in X0.items():
+-        x = x0.copy()
+-        for _ in range(100):
+-            x = step(x)
+-        dr[fk] = errs(x, x0, w)["l2"]
+-    Tm = step(np.eye(S.n))
+-    ev = np.linalg.eigvals(Tm); ev = ev[np.argsort(-np.abs(ev))]
+-    out["gain1"][key], out["gain100"][key], out["drift100"][key] = g1, g100, dr
+-    out["eig"][key] = dict(max_abs_nontrivial=float(np.abs(ev[1])), n_abs_gt1=int(np.sum(np.abs(ev) > 1 + 1e-10)),
+-                           max_abs=float(np.abs(ev[0])))
+-    print(f"{key:12s} g1 l=2 {g1[1]:.4f} l=8 {g1[7]:.4f} l=16 {g1[15]:.4f} l=32 {g1[31]:.4f} | g100 l=2 {g100[1]:.4f} "
+-          f"l=4 {g100[3]:.4f} l=8 {g100[7]:.4f} | |lam1| {np.abs(ev[0]):.6f} |lam2| {np.abs(ev[1]):.5f} #>1 {out['eig'][key]['n_abs_gt1']}"
+-          f" | drift Y22 {dr['Y22']:.3e} hills {dr['hills']:.3e} ({time.time()-t0:.0f}s)", flush=True)
+-json.dump(out, open(os.path.join(HERE, "results_roundtrip_his.json"), "w"))
+-print(f"total {time.time()-t0:.0f}s")
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/zeroshot/roundtrip_pair.py release/zeroshot/roundtrip_pair.py
+--- release_orig/zeroshot/roundtrip_pair.py	1970-01-01 00:00:00.000000000 +0000
++++ release/zeroshot/roundtrip_pair.py	2026-12-13 05:17:36.507849658 +0000
+@@ -0,0 +1,98 @@
++"""Round trip spectrum on the level 0 pair (cubed sphere ne16, 1536 cells <-> icosahedral Voronoi
++level 5, 10242 cells, exact overlaps). Same analysis as neural-remap-experiments/roundtrip_spectrum.py
++(E7), now on the Testbed B meshes, with the FV2+P2 forward map paired with the first order conservative map
++back, which is the round trip of the stage 3 script testbed_b/experiments/extra_eval.py (x_{n+1} = A F(x_n)).
++
++Round trip operators T = Back @ Fwd on source (cubed sphere) cell averages:
++  FV1:          R1 both ways
++  FV2u:         unlimited FV2 both ways (linear)
++  FV2u|FV1:     forward FV2 (unlimited), back by FV1 aggregation
++  FV2u+P2|FV1:  forward FV2 (unlimited) + P2, back by FV1 aggregation (FV2u+P|FV1 is exactly the identity)
++  2A, 2B, 2C:   the learned maps both ways (no CAAS, so T is linear), five seeds
++Gain g_l = ||T y|| / ||y|| (area weighted) for exact cell averages y of real spherical harmonics of
++degree l (m = 0, ceil(l/2), l; real and imaginary parts), after 1 and 100 round trips; leading
++eigenvalues; drift of Y22 and hills after 100 round trips in the relative L2 metric about the mean.
++"""
++import sys, os, time, json, pickle
++HERE = os.path.dirname(os.path.abspath(__file__))
++sys.path.insert(0, HERE)
++from common_v3 import *
++import design2 as D2
++from scipy.special import sph_harm_y
++
++t0 = time.time()
++S, T, O, (rows, cols, mom) = build_pair(0)
++F = MeshPair(S, T, O, (rows, cols, mom))
++B = MeshPair(T, S, O.T.tocsr(), (cols, rows, mom), proj=False)
++aS = S.area
++LMAX = 40
++Y = {}
++for l in range(1, LMAX + 1):
++    fs = []
++    for m in sorted({0, (l + 1) // 2, l}):
++        fr = lambda la, lo, m=m: sph_harm_y(l, m, np.pi / 2 - la, lo).real
++        fs.append(an.unstructured_avg(S, fr, refine=2))
++        if m > 0:
++            fi = lambda la, lo, m=m: sph_harm_y(l, m, np.pi / 2 - la, lo).imag
++            fs.append(an.unstructured_avg(S, fi, refine=2))
++    Y[l] = np.stack(fs, 1)
++print(f"harmonics {time.time()-t0:.0f}s", flush=True)
++X0 = {n: an.unstructured_avg(S, lambda la, lo, n=n: an.scalar(n, la, lo), refine=2) for n in ("Y22", "hills")}
++
++
++def norm(v):
++    return np.sqrt(np.sum(aS[:, None] * v ** 2, 0))
++
++
++# P2 after unlimited FV2 is linear in x: build its matrix column by column would be costly; apply as an operator
++class Op:
++    def __init__(self, f): self.f = f
++    def __matmul__(self, v):
++        if v.ndim == 1: return self.f(v)
++        return np.stack([self.f(v[:, j]) for j in range(v.shape[1])], 1)
++
++
++ops_ = {"FV1": (F.R1, B.R1), "FV2u": (F.R2, B.R2), "FV2u|FV1": (F.R2, B.R1),
++        "FV2u+P2|FV1": (Op(lambda x: F.H.project(F.R2 @ x, x)), B.R1)}
++cF, cB = D2.Cand(F.src, F.tgt), D2.Cand(B.src, B.tgt)
++for s in range(5):
++    f = os.path.join(HERE, "nets", f"d2_nets_s{s}.pkl")
++    if not os.path.exists(f):
++        continue
++    nets = pickle.load(open(f, "rb"))
++    mats = {}
++    for tag, c in (("F", cF), ("B", cB)):
++        pA = c.seg_softmax(nets["A"].forward(c.F)[:, 0])
++        wA = c.project(c.sinkhorn(pA)[0]); wB = c.project(c.sinkhorn(c.seg_softmax(nets["B"].forward(c.F)[:, 0]))[0])
++        wC = c.project(pA + 0.1 * nets["C"].forward(c.F)[:, 0])
++        mats[tag] = {"A": c.matrix(wA), "B": c.matrix(wB), "C": c.matrix(wC)}
++    for X in "ABC":
++        ops_[f"{X}_s{s}"] = (mats["F"][X], mats["B"][X])
++print(f"maps {time.time()-t0:.0f}s: {list(ops_)}", flush=True)
++
++out = {"lmax": LMAX, "n_src": S.n, "n_tgt": T.n, "gain1": {}, "gain100": {}, "eig": {}, "drift100": {}, "onestep": {}}
++w = aS / aS.sum()
++for key, (Fw, Bk) in ops_.items():
++    step = lambda v: Bk @ (Fw @ v)
++    g1, g100 = [], []
++    for l in range(1, LMAX + 1):
++        y = Y[l]; n0 = norm(y); z = step(y); g1.append(float(np.mean(norm(z) / n0)))
++        for _ in range(99):
++            z = step(z)
++        g100.append(float(np.mean(norm(z) / n0)))
++    dr = {}
++    for fk, x0 in X0.items():
++        x = x0.copy()
++        for _ in range(100):
++            x = step(x)
++        dr[fk] = errs(x, x0, w)["l2"]
++    Tm = step(np.eye(S.n))
++    ev = np.linalg.eigvals(Tm); ev = ev[np.argsort(-np.abs(ev))]
++    out["gain1"][key], out["gain100"][key], out["drift100"][key] = g1, g100, dr
++    out["eig"][key] = dict(max_abs_nontrivial=float(np.abs(ev[1])), n_abs_gt1=int(np.sum(np.abs(ev) > 1 + 1e-10)),
++                           max_abs=float(np.abs(ev[0])))
++    print(f"{key:12s} g1 l=2 {g1[1]:.4f} l=8 {g1[7]:.4f} l=16 {g1[15]:.4f} l=32 {g1[31]:.4f} | g100 l=2 {g100[1]:.4f} "
++          f"l=4 {g100[3]:.4f} l=8 {g100[7]:.4f} | |lam1| {np.abs(ev[0]):.6f} |lam2| {np.abs(ev[1]):.5f} #>1 {out['eig'][key]['n_abs_gt1']}"
++          f" | drift Y22 {dr['Y22']:.3e} hills {dr['hills']:.3e} ({time.time()-t0:.0f}s)", flush=True)
++json.dump(out, open(os.path.join(HERE, "results_roundtrip_his.json"), "w"))
++print(f"total {time.time()-t0:.0f}s")
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/zeroshot/run_all.sh release/zeroshot/run_all.sh
+--- release_orig/zeroshot/run_all.sh	2026-12-12 00:50:50.000000000 +0000
++++ release/zeroshot/run_all.sh	2026-12-13 05:17:36.477830222 +0000
+@@ -10,9 +10,9 @@
+ # Step 0: build the level 3 Testbed B pair once (shared cache, avoids two jobs writing it at once)
+ python3 -c "from common_v3 import build_pair; build_pair(3); print('done')" > logs/build_L3.log 2>&1
+ 
+-# Job A: Design 2 on his pair at level 3, one process per seed
++# Job A: Design 2 on the unstructured Testbed B pair at level 3, one process per seed
+ for s in 0 1 2 3 4; do
+-  D2_SEEDS=$s OUT_TAG=_s$s python3 eval_his_pair.py 3 d2 > logs/A_his_L3_d2_s$s.log 2>&1 &
++  D2_SEEDS=$s OUT_TAG=_s$s python3 eval_pair.py 3 d2 > logs/A_his_L3_d2_s$s.log 2>&1 &
+ done
+ 
+ # Job B: ocean target culled by global-land-mask 1.0.0 at level 3, then the merged constraints
+@@ -24,7 +24,7 @@
+   ( python3 exp_topology.py $p > logs/C_topo_$p.log 2>&1
+     NOGRAM=1 python3 topo_aggproj.py $p > logs/C_topo_agg_$p.log 2>&1 ) &
+ done
+-# Job D: monotonicity on rough fields (cap, Y16_32, land indicator) on his pair at level 2, all five seeds
++# Job D: monotonicity on rough fields (cap, Y16_32, land indicator) on the unstructured Testbed B pair at level 2, all five seeds
+ for s in 0 1 2 3 4; do
+   D2_SEEDS=$s OUT_SUFFIX=_s$s python3 exp_monotone.py his2 > logs/D_mono_his2_s$s.log 2>&1 &
+ done
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/zeroshot/summarize_v3.py release/zeroshot/summarize_v3.py
+--- release_orig/zeroshot/summarize_v3.py	2026-12-11 21:52:21.000000000 +0000
++++ release/zeroshot/summarize_v3.py	2026-12-13 05:17:36.508643177 +0000
+@@ -1,4 +1,4 @@
+-"""Summaries of results_his_L*.json: reproduction check against his results_refine_classical.json,
++"""Summaries of results_his_L*.json: reproduction check against testbed_b/experiments/results_refine_classical.json,
+ errors and seed ranges per method, ratios to FV2+P2, wins, and observed orders between levels.
+ Writes summary_v3.json and prints the tables used in the manuscript."""
+ import json, glob, os, numpy as np
+@@ -6,12 +6,12 @@
+ R = {}
+ for f in sorted(glob.glob(os.path.join(HERE, "results_his_L?.json"))):
+     d = json.load(open(f)); R[d["level"]] = d
+-his = json.load(open(os.path.join(HERE, "his_code", "results_refine_classical.json")))["unstructured"]
++his = json.load(open(os.path.join(HERE, "..", "testbed_b", "experiments", "results_refine_classical.json")))["unstructured"]
+ levels = sorted(R)
+ fields = list(R[levels[0]]["fields"])
+ out = {"levels": levels, "repro": {}, "table": {}, "orders": {}, "wins": {}}
+ 
+-# 1. reproduction of his classical numbers
++# 1. reproduction of the Testbed B classical numbers
+ maxrel = 0.0
+ for k in levels:
+     for fn in fields:
+@@ -24,7 +24,7 @@
+             rel = abs(mine - theirs) / theirs
+             maxrel = max(maxrel, rel)
+             out["repro"][f"L{k} {fn} {m}"] = [mine, theirs, rel]
+-print(f"reproduction of his FV1, FV2, FV2+P, FV2+P2 errors: max relative difference {maxrel:.2e}")
++print(f"reproduction of the archived FV1, FV2, FV2+P, FV2+P2 errors: max relative difference {maxrel:.2e}")
+ 
+ 
+ def seeds(rec, prefix):
+@@ -63,7 +63,7 @@
+ json.dump(out, open(os.path.join(HERE, "summary_v3.json"), "w"), indent=1)
+ 
+ for fn in fields:
+-    print(f"\n[{fn}]  relative L2 about the mean (his metric); learned: five seed mean [min, max], wins vs FV2+P2")
++    print(f"\n[{fn}]  relative L2 about the mean (Testbed B metric); learned: five seed mean [min, max], wins vs FV2+P2")
+     for g in list(groups) + list(learned):
+         line = f"  {g:18s}"
+         for k in levels:
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/zeroshot/topo_aggproj.py release/zeroshot/topo_aggproj.py
+--- release_orig/zeroshot/topo_aggproj.py	2026-12-11 22:43:03.000000000 +0000
++++ release/zeroshot/topo_aggproj.py	2026-12-13 05:17:36.346834398 +0000
+@@ -9,7 +9,7 @@
+ t0 = time.time()
+ S, T = pickle.load(open(os.path.join(CACHE, f"meshes_{tag}.pkl"), "rb"))
+ O, moms = cached_overlaps(tag, S, T)
+-P = HisPair(S, T, O, moms)
++P = MeshPair(S, T, O, moms)
+ w = T.area / T.area.sum()
+ Os = O.tocsr()
+ dom = np.asarray(Os.argmax(axis=1)).ravel()
+diff -ruN -x README.md -x LICENSE -x CITATION.cff -x requirements.txt -x .gitignore -x provenance -x run_checks.sh -x main.tex -x refs.bib -x figures -x summary_topology.json release_orig/zeroshot/train_nets.py release/zeroshot/train_nets.py
+--- release_orig/zeroshot/train_nets.py	2026-12-11 20:39:53.000000000 +0000
++++ release/zeroshot/train_nets.py	2026-12-13 05:17:36.507135264 +0000
+@@ -1,14 +1,14 @@
+ """Train the Design 1 limiters (five seeds) and the Design 2 networks A, B, C (one seed per call)
+ exactly as in neural-remap-experiments/seeds_d1.py and seeds_d2.py (same training meshes, fields,
+ schedules and seeding), and save the trained networks. Nothing about training changes in v3;
+-only the evaluation moves to Vijay's mesh pair.
++only the evaluation moves to the unstructured Testbed B mesh pair.
+ 
+ Usage: python3 train_nets.py d1            # five seeds, about a minute
+        python3 train_nets.py d2 <seed>     # one seed, a few minutes
+ """
+ import sys, os, time, copy, inspect, pickle
+ HERE = os.path.dirname(os.path.abspath(__file__))
+-sys.path.insert(0, "/mnt/project-files/neural-remap-prototype")
++sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "testbed_a", "prototype"))
+ import numpy as np
+ from remap_core import *
+ from common import *

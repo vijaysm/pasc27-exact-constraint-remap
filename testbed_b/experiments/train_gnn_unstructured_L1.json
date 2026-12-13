@@ -1,0 +1,10 @@
+{
+ "kind": "unstructured",
+ "arch": "gnn",
+ "level": 1,
+ "epochs": 20,
+ "batch": 4,
+ "steps": 1440,
+ "train_seconds": 4147.4,
+ "params": 61251
+}

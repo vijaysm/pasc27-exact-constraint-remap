@@ -1,0 +1,36 @@
+#!/bin/bash -l
+# Stage 3 data on one Polaris node (CPU work): rotated training runs, training subsets, fixed slope test flows, and
+# the truth caches of every new split at structured levels 0 to 2 (Cartesian velocity), so GPU jobs do not build them.
+# Needs data/{train,test,ood}.npy and data/div_<family>_{train,test}.npy (stage 2) in experiments/data.
+# Submit:  qsub hpc/prep_stage3_polaris.pbs     (then the stage 3 sweep and extra_eval jobs, see README)
+#PBS -N pasc27-prep3
+#PBS -A ACCOUNT_TO_FILL
+#PBS -q preemptable
+#PBS -l select=1:system=polaris
+#PBS -l place=scatter
+#PBS -l walltime=03:00:00
+#PBS -l filesystems=home:grand:eagle
+#PBS -r y
+#PBS -j oe
+set -eo pipefail
+ROOT=$(git -C "${PBS_O_WORKDIR}" rev-parse --show-toplevel 2>/dev/null || echo "${PBS_O_WORKDIR}/..")
+cd "$ROOT/experiments"
+source ../hpc/env_alcf.sh
+echo "job $PBS_JOBID on $(hostname), commit $(git rev-parse --short HEAD)"
+for f in train test ood div_slope_train div_rh_train div_geo_train div_galewsky_train div_slope_test div_rh_test div_geo_test div_galewsky_test; do
+  [ -f data/$f.npy ] || { echo "missing data/$f.npy" >&2; exit 1; }
+done
+[ -f data/rot_train.npy ] || python -W ignore gen_extra.py rotate train 7
+for f in 0.25 0.5; do python gen_extra.py subset train $f; done
+P_LIST="1 1.5 2 3 4 5 6 8"
+mkdir -p logs; i=0
+for p in $P_LIST; do                              # independent CPU jobs, 4 runs (32 snapshots) per slope
+  [ -f data/sweep_p${p}_test.npy ] || python -W ignore gen_extra.py slope $p 4 $((200 + i)) > logs/sweep_p$p.log 2>&1 &
+  i=$((i + 1))
+done
+wait
+ls -l data/rot_train.npy data/train_f*.npy data/sweep_p*_test.npy
+SPLITS="train test ood rot_train train_f25 train_f50 div_slope_train div_rh_train div_geo_train div_galewsky_train div_slope_test div_rh_test div_geo_test div_galewsky_test $(for p in $P_LIST; do echo -n "sweep_p${p}_test "; done)"
+python -W ignore ../hpc/build_caches.py --kinds structured --vel cart --levels 0 1 2 --splits $SPLITS
+python -W ignore ../hpc/build_caches.py --kinds structured --vel latlon --levels 0 --splits train test ood     # SFNO latlon runs
+ls data/swe_structured_L*_cart.npz | wc -l

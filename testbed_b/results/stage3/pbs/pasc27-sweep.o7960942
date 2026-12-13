@@ -1,0 +1,48 @@
+
+Lmod is automatically replacing "nvidia/25.9" with "gcc-native/14".
+
+
+Lmod is automatically replacing "PrgEnv-nvidia/8.7.0" with "PrgEnv-gnu/8.7.0".
+
+
+Due to MODULEPATH changes, the following have been reloaded:
+  1) cray-libsci/26.03.0     2) cray-mpich/9.1.0
+
+torch 2.8.0 cuda 12.9 gpus 4 th 0.8.0 pyg 2.8.1 numpy 2.2.6 scipy 1.16.2
+job 7960942.polaris-pbs-01.hsn.cm.polaris.alcf.anl.gov on x3005c0s25b0n0 in /lus/grand/projects/MOAB_App/vijaysm/e3sm-gnn-sfno/pasc27-learned-coupling/experiments
+part 1/4: 33 runs, 33 to do, 4 GPUs
+/lus/grand/projects/MOAB_App/vijaysm/e3sm-gnn-sfno/pasc27-learned-coupling/experiments/../hpc/ensemble.py:40: DeprecationWarning: This process (pid=2504637) is multi-threaded, use of fork() may lead to deadlocks in the child.
+  pid = os.fork()
+gpu 0 s1_gnn_structured_L0_w64_P_cart_s1 exit 0 04:20:05
+gpu 1 s1_gnn_structured_L0_w64_P2_cart_s0 exit 0 04:20:41
+gpu 2 s1_gnn_structured_L0_w64_P2_cart_s4 exit 0 04:20:42
+gpu 3 s1_gnn_structured_L0_w128_P_cart_s3 exit 0 04:21:19
+gpu 1 s1_gnn_unstructured_L0_w64_P_cart_s1 exit 0 04:23:59
+gpu 2 s1_gnn_unstructured_L0_w64_P2_cart_s0 exit 0 04:24:02
+gpu 3 s1_gnn_unstructured_L0_w64_P2_cart_s4 exit 0 04:24:40
+gpu 0 s1_gnn_structured_L0_w128_P2_cart_s2 exit 0 04:25:13
+gpu 2 s1_sfno_structured_L0_w32_P_cart_s1 exit 0 04:25:18
+gpu 3 s1_sfno_structured_L0_w32_P2_cart_s0 exit 0 04:26:21
+gpu 2 s1_sfno_structured_L0_w64_P2_cart_s2 exit 0 04:27:04
+gpu 3 s1_sfno_unstructured_L0_w32_P_cart_s1 exit 0 04:28:08
+gpu 1 s1_gnn_unstructured_L0_w128_P2_cart_s2 exit 0 04:28:23
+gpu 2 s1_sfno_unstructured_L0_w64_P_cart_s3 exit 0 04:28:52
+gpu 0 s1_gnn_unstructured_L0_w128_P_cart_s3 exit 0 04:29:36
+gpu 1 s1_sfno_structured_L0_w64_P_cart_s3 exit 0 04:29:41
+gpu 3 s1_sfno_unstructured_L0_w64_P2_cart_s2 exit 0 04:29:59
+gpu 0 s1_sfno_structured_L0_w32_P2_cart_s4 exit 0 04:31:20
+gpu 1 s1_sfno_unstructured_L0_w32_P2_cart_s4 exit 0 04:31:27
+gpu 0 s1_sfno_unstructured_L0_w32_P2_cart_s0 exit 0 04:33:06
+gpu 0 s1_gnn_structured_L1_w64_P_cart_s1 exit 0 04:45:34
+gpu 3 s1_gnn_structured_L1_w128_P_cart_s3 exit 0 04:47:23
+gpu 2 s1_gnn_structured_L1_w64_P2_cart_s4 exit 0 04:48:00
+gpu 1 s1_gnn_structured_L1_w64_P2_cart_s0 exit 0 04:50:32
+gpu 3 s1_gnn_unstructured_L1_w64_P2_cart_s4 exit 0 05:03:05
+gpu 2 s1_gnn_unstructured_L1_w64_P2_cart_s0 exit 0 05:03:39
+gpu 1 s1_gnn_unstructured_L1_w64_P_cart_s1 exit 0 05:06:04
+gpu 0 s1_gnn_structured_L1_w128_P2_cart_s2 exit 0 05:09:40
+gpu 1 s1_gnn_unstructured_L1_w128_P2_cart_s2 exit 0 05:26:05
+gpu 0 s1_gnn_unstructured_L1_w128_P_cart_s3 exit 0 05:29:30
+gpu 3 s1_gnn_unstructured_L2_w64_P2_cart_s0 exit 0 06:09:02
+gpu 0 s1_gnn_unstructured_L2_w64_P2_cart_s4 exit 0 06:35:29
+gpu 2 s1_gnn_structured_L2_w64_P2_cart_s1 exit 0 06:35:57

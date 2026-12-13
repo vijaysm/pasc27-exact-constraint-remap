@@ -1,0 +1,42 @@
+
+Lmod is automatically replacing "nvidia/25.9" with "gcc-native/14".
+
+
+Lmod is automatically replacing "PrgEnv-nvidia/8.7.0" with "PrgEnv-gnu/8.7.0".
+
+
+Due to MODULEPATH changes, the following have been reloaded:
+  1) cray-libsci/26.03.0     2) cray-mpich/9.1.0
+
+torch 2.8.0 cuda 12.9 gpus 4 th 0.8.0 pyg 2.8.1 numpy 2.2.6 scipy 1.16.2
+job 8049085.polaris-pbs-01.hsn.cm.polaris.alcf.anl.gov on x3212c0s37b1n0 in /lus/grand/projects/MOAB_App/vijaysm/e3sm-gnn-sfno/pasc27-learned-coupling/experiments
+part 1/4: 12 runs, 12 to do, 4 GPUs
+/lus/grand/projects/MOAB_App/vijaysm/e3sm-gnn-sfno/pasc27-learned-coupling/experiments/../hpc/ensemble.py:40: DeprecationWarning: This process (pid=2424704) is multi-threaded, use of fork() may lead to deadlocks in the child.
+  pid = os.fork()
+gpu 3 s3_gnn_structured_L1_holdrh_s1 exit 0 02:13:24
+gpu 3 s3_gnn_structured_L0_rot_s0 exit 0 02:17:19
+gpu 3 s3_sfno_structured_L0_w32_P_cart_e40_s1 exit 0 02:17:59
+gpu 2 s3_gnn_structured_L1_holdnone_s0 exit 0 02:25:54
+gpu 2 s3_gnn_structured_L1_rot_s4 exit 0 02:45:03
+gpu 2 s3_sfno_structured_L0_w32_P_latlon_e100_s2 exit 0 02:46:19
+
+Lmod is automatically replacing "nvidia/25.9" with "gcc-native/14".
+
+
+Lmod is automatically replacing "PrgEnv-nvidia/8.7.0" with "PrgEnv-gnu/8.7.0".
+
+
+Due to MODULEPATH changes, the following have been reloaded:
+  1) cray-libsci/26.03.0     2) cray-mpich/9.1.0
+
+torch 2.8.0 cuda 12.9 gpus 4 th 0.8.0 pyg 2.8.1 numpy 2.2.6 scipy 1.16.2
+job 8049085.polaris-pbs-01.hsn.cm.polaris.alcf.anl.gov on x3211c0s7b0n0 in /lus/grand/projects/MOAB_App/vijaysm/e3sm-gnn-sfno/pasc27-learned-coupling/experiments
+part 1/4: 12 runs, 6 to do, 4 GPUs
+/lus/grand/projects/MOAB_App/vijaysm/e3sm-gnn-sfno/pasc27-learned-coupling/experiments/../hpc/ensemble.py:40: DeprecationWarning: This process (pid=2930588) is multi-threaded, use of fork() may lead to deadlocks in the child.
+  pid = os.fork()
+gpu 1 s3_gnn_structured_L2_holdrh_s2 exit 1 08:12:28
+gpu 0 s3_gnn_structured_L2_holdnone_s1 exit 1 08:12:34
+gpu 1 s3_sfno_structured_L0_w32_P_latlon_e40_s3 exit 0 08:13:05
+gpu 0 s3_gnn_structured_L0_rot_s4 exit 0 08:16:26
+gpu 3 s3_gnn_structured_L1_rot_s0 exit 0 08:29:59
+gpu 2 s3_gnn_structured_L1_holdgeo_s2 exit 0 09:07:13

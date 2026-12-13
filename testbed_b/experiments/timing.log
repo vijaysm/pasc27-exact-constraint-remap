@@ -1,0 +1,18 @@
+structured 0 {'n_src': 2048, 'n_tgt': 10368, 'FV1': 0.171, 'FV2': 0.954, 'P': 0.228, 'P2': 30.601, 'bilinear': 0.113, 'spectral': 0.414}
+unstructured 0 {'n_src': 1536, 'n_tgt': 10242, 'FV1': 0.045, 'FV2': 6.162, 'P': 0.737, 'P2': 1.259, 'linear': 0.1}
+atmosphere {'nlat': 32, 'dt': 600.0, 'steps_per_hour': 6, 'seconds_per_hour': 0.012206004001200199}
+structured 1 {'n_src': 8192, 'n_tgt': 41472, 'FV1': 0.899, 'FV2': 4.923, 'P': 2.139, 'P2': 304.797, 'bilinear': 1.026, 'spectral': 1.379}
+unstructured 1 {'n_src': 6144, 'n_tgt': 40962, 'FV1': 0.224, 'FV2': 16.388, 'P': 3.028, 'P2': 3.997, 'linear': 0.301}
+atmosphere {'nlat': 64, 'dt': 300.0, 'steps_per_hour': 12, 'seconds_per_hour': 0.046154212999681477}
+structured 2 {'n_src': 32768, 'n_tgt': 165888, 'FV1': 9.389, 'FV2': 29.144, 'P': 12.745, 'P2': 3067.99, 'bilinear': 6.667, 'spectral': 6.533}
+unstructured 2 {'n_src': 24576, 'n_tgt': 163842, 'FV1': 1.262, 'FV2': 68.257, 'P': 11.286, 'P2': 27.925, 'linear': 1.069}
+atmosphere {'nlat': 128, 'dt': 150.0, 'steps_per_hour': 24, 'seconds_per_hour': 0.4554620469971269}
+structured 3 {'n_src': 131072, 'n_tgt': 663552, 'FV1': 50.089, 'FV2': 200.243, 'P': 97.278, 'P2': 33659.875, 'bilinear': 53.294, 'spectral': 70.827}
+unstructured 3 {'n_src': 98304, 'n_tgt': 655362, 'FV1': 6.653, 'FV2': 305.717, 'P': 88.667, 'P2': 200.25, 'linear': 7.059}
+atmosphere {'nlat': 256, 'dt': 75.0, 'steps_per_hour': 48, 'seconds_per_hour': 5.131747505998646}
+sfno structured 0 37.1 ms
+gnn unstructured 0 52.5 ms
+gnn structured 0 64.7 ms
+sfno unstructured 0 44.5 ms
+gnn structured 1 414.5 ms
+gnn unstructured 1 384.8 ms

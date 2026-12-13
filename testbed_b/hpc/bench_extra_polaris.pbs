@@ -1,0 +1,30 @@
+#!/bin/bash -l
+# Extra cost measurements on one Polaris node (experiments/bench_cost.py), structured pair, levels 0 to 3:
+#   1) batches of 8 and 32 states per transfer, graph network, GPU (levels 0-3) and CPU (0-2)                                                 *_b8.json, *_b32.json
+#   2) a repeat of the default GPU and CPU passes (named *_rep, so the table scripts keep reading the first run)
+# Submit 2 or 3 times; each job lands on some node and names its files by host, which gives the spread across nodes.
+#   qsub hpc/bench_extra_polaris.pbs
+# Afterwards: git add results/bench_cost && git commit -m "bench extra" && git push
+#PBS -N pasc27-benchx
+#PBS -A ACCOUNT_TO_FILL
+#PBS -q debug
+#PBS -l select=1:system=polaris
+#PBS -l place=scatter
+#PBS -l walltime=1:00:00
+#PBS -l filesystems=home:grand:eagle
+#PBS -j oe
+set -eo pipefail
+ROOT=$(git -C "${PBS_O_WORKDIR}" rev-parse --show-toplevel 2>/dev/null || echo "${PBS_O_WORKDIR}/..")
+cd "$ROOT/experiments"
+source ../hpc/env_alcf.sh
+echo "job $PBS_JOBID on $(hostname), commit $(git rev-parse --short HEAD)"
+NCORES=$(lscpu -p=CORE | grep -v '^#' | sort -u | wc -l)
+G="env CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=8 python -W ignore bench_cost.py --device cuda --threads 8 --kinds structured --levels 0 1 2 3"
+C="env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=$NCORES python -W ignore bench_cost.py --device cpu --threads $NCORES --kinds structured --levels 0 1 2 3"
+$G --suffix _rep
+$C --suffix _rep
+for b in 8 32; do                     # graph network only, 5 repetitions; CPU batches up to level 2 (level 3 x 32 states takes minutes per transfer)
+  $G --batch $b --skip-atm --archs gnn --reps 5
+  $C --batch $b --skip-atm --archs gnn --reps 5 --levels 0 1 2
+done
+ls -l ../results/bench_cost/

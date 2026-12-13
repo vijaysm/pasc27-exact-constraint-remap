@@ -1,0 +1,8 @@
+# Versions used for the runs (Python 3.13). Nearby versions should work but were not tested.
+numpy==2.5.3
+scipy==1.18.1
+torch==2.15.0
+torch-harmonics==0.8.0
+torch-geometric==2.8.1
+matplotlib==3.11.2
+global-land-mask==1.0.0

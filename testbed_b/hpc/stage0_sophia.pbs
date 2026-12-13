@@ -1,0 +1,21 @@
+#!/bin/bash -l
+# Stage 0 on Sophia, by-gpu queue, 1 A100 (40 GB), at most 1 h. The two retrainings run last; if the walltime ends
+# first, resubmit with only those lines (train_gpu.py --resume continues from the last epoch).
+#PBS -N pasc27-stage0
+#PBS -A ACCOUNT_TO_FILL
+#PBS -q by-gpu
+#PBS -l select=1
+#PBS -l walltime=1:00:00
+#PBS -l filesystems=home:grand:eagle
+#PBS -j oe
+set -eo pipefail
+ROOT=$(git -C "${PBS_O_WORKDIR}" rev-parse --show-toplevel 2>/dev/null || echo "${PBS_O_WORKDIR}/..")
+cd "$ROOT/experiments"     # works when submitted from the repository root or any subdirectory
+source ../hpc/env_alcf.sh
+echo "job $PBS_JOBID on $(hostname) in $(pwd)"
+nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
+python -W ignore test_tproj.py cuda
+python -W ignore repro_check.py cuda 0 1
+python -W ignore bench_gpu.py --levels 0 1 2 --widths 0 128 --projs P P2 --steps 10
+python -W ignore train_gpu.py --kind structured --arch gnn --level 0 --epochs 20 --batch 4 --seed 0 --tag stage0_gnn_structured_L0_s0 --resume
+python -W ignore train_gpu.py --kind structured --arch gnn --level 0 --epochs 20 --batch 4 --seed 0 --vel cart --tag stage0_gnn_structured_L0_cart_s0 --resume

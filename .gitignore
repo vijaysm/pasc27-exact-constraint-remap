@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+testbed_b/experiments/data/
+testbed_b/experiments/runs/
+zeroshot/cache/
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out

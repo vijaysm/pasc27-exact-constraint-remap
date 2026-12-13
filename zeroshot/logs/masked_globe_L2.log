@@ -1,0 +1,10 @@
+L2 mask globe: 28 isolated ocean cells dropped, target 163842 -> 116138 ocean cells (29.1% land), source active 18732, coastal 2806, min f 1.18e-08, target coverage error 1.7e-12 (13s)
+  projections factored (32s): {'P': {'n_constraints': 18732, 'singular': False}, 'P2': {'n_constraints': 18732, 'singular': False}, 'P tau': {'n_constraints': 17516, 'singular': False}, 'P2 tau': {'n_constraints': 17516, 'singular': False}}
+  Y22     l2 FV1 1.01e-02 FV2 8.37e-05 P 5.83e-01 P2 9.37e-02 Pt 1.25e-03 P2t 8.37e-05 ext 8.25e-05 D1 2.57e-04 | coast FV1 1.15e-02 FV2 9.43e-05 P2t 9.59e-05 | glob FV1 5.2e-06 FV2 6.3e-10 P2t 7.1e-10 (34s)
+  Y16_32  l2 FV1 9.00e-02 FV2 1.28e-02 P 3.19e+00 P2 3.69e-01 Pt 1.68e-02 P2t 1.25e-02 ext 1.03e-02 D1 2.70e-02 | coast FV1 9.28e-02 FV2 1.36e-02 P2t 1.34e-02 | glob FV1 2.8e-05 FV2 5.1e-07 P2t 1.1e-06 (35s)
+  hills   l2 FV1 1.33e-02 FV2 2.30e-04 P 3.14e-03 P2 2.41e-04 Pt 1.22e-03 P2t 2.30e-04 ext 2.24e-04 D1 4.34e-04 | coast FV1 1.40e-02 FV2 2.15e-04 P2t 2.19e-04 | glob FV1 2.1e-05 FV2 4.0e-08 P2t 4.0e-08 (37s)
+  cap     l2 FV1 6.78e-02 FV2 5.16e-02 P 5.18e-02 P2 5.09e-02 Pt 5.13e-02 P2t 5.07e-02 ext 5.52e-02 D1 5.70e-02 | coast FV1 1.01e-01 FV2 7.87e-02 P2t 7.71e-02 | glob FV1 1.3e-04 FV2 1.1e-04 P2t 1.4e-04 (39s)
+  TC2_h   l2 FV1 9.19e-03 FV2 9.56e-05 P 4.65e-02 P2 1.72e-01 Pt 1.18e-03 P2t 9.50e-05 ext 8.41e-05 D1 2.80e-04 | coast FV1 1.10e-02 FV2 1.19e-04 P2t 1.20e-04 | glob FV1 5.3e-06 FV2 5.3e-09 P2t 1.5e-08 (41s)
+  RH4_h   l2 FV1 1.30e-02 FV2 2.31e-04 P 1.21e+00 P2 1.53e-01 Pt 1.64e-03 P2t 2.30e-04 ext 2.31e-04 D1 3.83e-04 | coast FV1 1.14e-02 FV2 2.06e-04 P2t 2.08e-04 | glob FV1 3.3e-07 FV2 1.9e-08 P2t 1.7e-08 (42s)
+  vortex  l2 FV1 1.84e-02 FV2 3.97e-03 P 5.14e+00 P2 3.82e-01 Pt 4.46e-03 P2t 3.88e-03 ext 2.72e-03 D1 2.76e-03 | coast FV1 2.26e-02 FV2 4.90e-03 P2t 4.77e-03 | glob FV1 4.7e-06 FV2 1.3e-06 P2t 1.3e-07 (44s)
+done 44s

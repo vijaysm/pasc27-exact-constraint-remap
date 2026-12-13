@@ -1,0 +1,35 @@
+
+Lmod is automatically replacing "nvidia/25.9" with "gcc-native/14".
+
+
+Lmod is automatically replacing "PrgEnv-nvidia/8.7.0" with "PrgEnv-gnu/8.7.0".
+
+
+Due to MODULEPATH changes, the following have been reloaded:
+  1) cray-libsci/26.03.0     2) cray-mpich/9.1.0
+
+torch 2.8.0 cuda 12.9 gpus 4 th 0.8.0 pyg 2.8.1 numpy 2.2.6 scipy 1.16.2
+wrote data/s_train.npz (288, 3, 32, 64)
+wrote data/s_test.npz (64, 3, 32, 64)
+wrote data/s_ood.npz (48, 3, 32, 64)
+level 1: 6144 -> 40962, overlaps 85056, row/col sum errors 2.2e-16/1.4e-16, 34s
+level 2: 24576 -> 163842, overlaps 340848, row/col sum errors 2.2e-16/1.6e-16, 138s
+level 3: 98304 -> 655362, overlaps 1361736, row/col sum errors 2.5e-16/1.7e-16, 562s
+structured 0 train cached
+structured 0 test cached
+structured 0 ood cached
+unstructured 0 train cached
+unstructured 0 test cached
+unstructured 0 ood cached
+structured 1 train cached
+structured 1 test cached
+structured 1 ood cached
+unstructured 1 train cached
+unstructured 1 test cached
+unstructured 1 ood cached
+structured 2 train cached
+structured 2 test cached
+structured 2 ood cached
+unstructured 2 train cached
+unstructured 2 test cached
+unstructured 2 ood cached

@@ -1,0 +1,222 @@
+== cs64-ll180
+  cap
+    FV1                    l2 5.397e-02 glob 4.2e-12 locS 4.2e-12 locE 4.2e-12 fracE 0.000 cons 3e-16
+    FV2                    l2 4.018e-02 glob 4.2e-12 locS 7.0e-02 locE 4.2e-12 fracE 0.000 cons 8e-15
+    FV2 unlimited          l2 4.674e-02 glob 9.5e-02 locS 9.5e-02 locE 9.5e-02 fracE 0.022 cons 1e-14
+    FV2+P2                 l2 4.022e-02 glob 2.7e-01 locS 2.7e-01 locE 2.7e-01 fracE 0.167 cons 2e-14 defect 1.1e-15
+    FV2+P2+CAAS extended   l2 3.436e-02 glob 0.0e+00 locS 1.8e-01 locE 0.0e+00 fracE 0.000 cons 0e+00 defect 1.3e-01
+    FV2u+CAAS strict       l2 4.555e-02 glob 0.0e+00 locS 0.0e+00 locE 0.0e+00 fracE 0.000 cons 0e+00
+    FV2u+CAAS extended     l2 4.548e-02 glob 0.0e+00 locS 7.0e-02 locE 0.0e+00 fracE 0.000 cons 0e+00
+    D1 learned limiter     l2 4.554e-02 glob 0.0e+00 locS 7.0e-02 locE 2.3e-06 fracE 0.306 cons 5e-16
+    2A                     l2 5.480e-02 glob 1.4e-05 locS 5.8e-02 locE 1.4e-05 fracE 0.001 cons 6e-16
+    2B                     l2 5.482e-02 glob 4.9e-07 locS 1.3e-01 locE 4.9e-07 fracE 0.000 cons 3e-16
+    2C+CAAS                l2 5.346e-02 glob 0.0e+00 locS 6.2e-02 locE 0.0e+00 fracE 0.000 cons 2e-16
+  Y16_32
+    FV1                    l2 5.169e-02 glob 0.0e+00 locS 3.8e-11 locE 3.8e-11 fracE 0.000 cons 4e-16
+    FV2                    l2 7.843e-03 glob 0.0e+00 locS 2.3e-02 locE 3.8e-11 fracE 0.000 cons 5e-15
+    FV2 unlimited          l2 5.347e-03 glob 6.5e-03 locS 2.3e-02 locE 1.3e-02 fracE 0.003 cons 5e-15
+    FV2+P2                 l2 5.949e-03 glob 7.3e-03 locS 2.4e-02 locE 7.3e-03 fracE 0.003 cons 5e-15 defect 2.0e-15
+    FV2+P2+CAAS extended   l2 6.356e-03 glob 0.0e+00 locS 2.4e-02 locE 0.0e+00 fracE 0.000 cons 1e-16 defect 3.7e-03
+    FV2u+CAAS strict       l2 1.086e-02 glob 0.0e+00 locS 0.0e+00 locE 0.0e+00 fracE 0.000 cons 1e-16
+    FV2u+CAAS extended     l2 6.009e-03 glob 0.0e+00 locS 2.3e-02 locE 0.0e+00 fracE 0.000 cons 3e-16
+    D1 learned limiter     l2 7.390e-03 glob 0.0e+00 locS 2.1e-02 locE 6.6e-03 fracE 0.079 cons 6e-16
+    2A                     l2 4.660e-02 glob 0.0e+00 locS 1.8e-02 locE 3.4e-16 fracE 0.000 cons 4e-16
+    2B                     l2 3.186e-02 glob 0.0e+00 locS 2.6e-02 locE 4.5e-16 fracE 0.000 cons 4e-16
+    2C+CAAS                l2 4.295e-02 glob 0.0e+00 locS 1.4e-02 locE 0.0e+00 fracE 0.000 cons 1e-16
+  land
+    FV1                    l2 1.370e-01 glob 4.1e-13 locS 3.7e-11 locE 3.7e-11 fracE 0.000 cons 2e-16
+    FV2                    l2 1.166e-01 glob 4.1e-13 locS 1.5e-01 locE 3.7e-11 fracE 0.000 cons 5e-15
+    FV2 unlimited          l2 1.231e-01 glob 1.7e-01 locS 1.7e-01 locE 1.7e-01 fracE 0.176 cons 1e-15
+    FV2+P2                 l2 1.198e-01 glob 4.5e-01 locS 5.2e-01 locE 4.5e-01 fracE 0.715 cons 2e-14 defect 2.2e-15
+    FV2+P2+CAAS extended   l2 1.106e-01 glob 0.0e+00 locS 3.2e-01 locE 0.0e+00 fracE 0.000 cons 0e+00 defect 2.0e-01
+    FV2u+CAAS strict       l2 1.223e-01 glob 0.0e+00 locS 0.0e+00 locE 0.0e+00 fracE 0.000 cons 0e+00
+    FV2u+CAAS extended     l2 1.217e-01 glob 0.0e+00 locS 1.5e-01 locE 0.0e+00 fracE 0.000 cons 1e-16
+    D1 learned limiter     l2 1.222e-01 glob 0.0e+00 locS 1.5e-01 locE 7.1e-02 fracE 0.062 cons 1e-16
+    2A                     l2 1.373e-01 glob 3.6e-05 locS 1.6e-01 locE 3.6e-05 fracE 0.009 cons 1e-15
+    2B                     l2 1.375e-01 glob 2.8e-06 locS 2.6e-01 locE 3.2e-06 fracE 0.001 cons 1e-15
+    2C+CAAS                l2 1.351e-01 glob 0.0e+00 locS 1.6e-01 locE 0.0e+00 fracE 0.000 cons 2e-16
+== cs64-vor6
+  cap
+    FV1                    l2 5.247e-02 glob 3.9e-13 locS 4.8e-13 locE 4.8e-13 fracE 0.000 cons 0e+00
+    FV2                    l2 3.816e-02 glob 3.9e-13 locS 3.9e-02 locE 4.8e-13 fracE 0.000 cons 8e-15
+    FV2 unlimited          l2 4.394e-02 glob 6.6e-02 locS 6.6e-02 locE 6.6e-02 fracE 0.025 cons 5e-15
+    FV2+P2                 l2 4.478e-02 glob 3.3e-01 locS 3.3e-01 locE 3.3e-01 fracE 0.240 cons 5e-15 defect 1.0e-14
+    FV2+P2+CAAS extended   l2 3.629e-02 glob 0.0e+00 locS 2.5e-01 locE 0.0e+00 fracE 0.000 cons 0e+00 defect 1.6e-01
+    FV2u+CAAS strict       l2 4.281e-02 glob 0.0e+00 locS 0.0e+00 locE 0.0e+00 fracE 0.000 cons 0e+00
+    FV2u+CAAS extended     l2 4.282e-02 glob 0.0e+00 locS 3.9e-02 locE 0.0e+00 fracE 0.000 cons 0e+00
+    D1 learned limiter     l2 4.280e-02 glob 0.0e+00 locS 3.9e-02 locE 5.9e-06 fracE 0.411 cons 3e-16
+    2A                     l2 5.277e-02 glob 3.1e-07 locS 1.6e-02 locE 3.1e-07 fracE 0.000 cons 3e-16
+    2B                     l2 5.230e-02 glob 1.2e-16 locS 6.6e-02 locE 3.7e-16 fracE 0.000 cons 3e-16
+    2C+CAAS                l2 5.092e-02 glob 0.0e+00 locS 1.4e-02 locE 0.0e+00 fracE 0.000 cons 2e-16
+  Y16_32
+    FV1                    l2 3.769e-02 glob 0.0e+00 locS 1.1e-13 locE 4.6e-14 fracE 0.000 cons 1e-16
+    FV2                    l2 6.109e-03 glob 0.0e+00 locS 7.8e-03 locE 4.6e-14 fracE 0.000 cons 2e-15
+    FV2 unlimited          l2 3.607e-03 glob 5.6e-03 locS 1.2e-02 locE 1.2e-02 fracE 0.003 cons 3e-15
+    FV2+P2                 l2 3.236e-03 glob 5.6e-03 locS 1.1e-02 locE 1.1e-02 fracE 0.003 cons 8e-16 defect 1.2e-15
+    FV2+P2+CAAS extended   l2 3.628e-03 glob 0.0e+00 locS 7.9e-03 locE 0.0e+00 fracE 0.000 cons 1e-16 defect 6.0e-03
+    FV2u+CAAS strict       l2 4.394e-03 glob 0.0e+00 locS 0.0e+00 locE 0.0e+00 fracE 0.000 cons 1e-16
+    FV2u+CAAS extended     l2 4.116e-03 glob 0.0e+00 locS 9.0e-03 locE 0.0e+00 fracE 0.000 cons 1e-16
+    D1 learned limiter     l2 4.105e-03 glob 0.0e+00 locS 9.0e-03 locE 6.6e-03 fracE 0.128 cons 1e-16
+    2A                     l2 3.315e-02 glob 0.0e+00 locS 8.6e-04 locE 4.5e-16 fracE 0.000 cons 1e-16
+    2B                     l2 2.935e-02 glob 0.0e+00 locS 2.1e-03 locE 3.4e-16 fracE 0.000 cons 1e-16
+    2C+CAAS                l2 3.124e-02 glob 0.0e+00 locS 2.1e-03 locE 0.0e+00 fracE 0.000 cons 1e-16
+  land
+    FV1                    l2 1.202e-01 glob 4.0e-13 locS 4.0e-13 locE 4.0e-13 fracE 0.000 cons 4e-16
+    FV2                    l2 1.004e-01 glob 4.0e-13 locS 6.0e-02 locE 4.0e-13 fracE 0.000 cons 1e-14
+    FV2 unlimited          l2 1.070e-01 glob 1.1e-01 locS 1.1e-01 locE 1.1e-01 fracE 0.174 cons 2e-14
+    FV2+P2                 l2 1.338e-01 glob 1.4e+00 locS 1.4e+00 locE 1.4e+00 fracE 0.772 cons 3e-14 defect 2.9e-14
+    FV2+P2+CAAS extended   l2 1.065e-01 glob 0.0e+00 locS 9.3e-01 locE 0.0e+00 fracE 0.000 cons 1e-16 defect 5.3e-01
+    FV2u+CAAS strict       l2 1.059e-01 glob 0.0e+00 locS 0.0e+00 locE 0.0e+00 fracE 0.000 cons 1e-16
+    FV2u+CAAS extended     l2 1.058e-01 glob 0.0e+00 locS 6.1e-02 locE 0.0e+00 fracE 0.000 cons 1e-16
+    D1 learned limiter     l2 1.058e-01 glob 0.0e+00 locS 6.3e-02 locE 4.2e-02 fracE 0.081 cons 1e-16
+    2A                     l2 1.205e-01 glob 2.2e-06 locS 4.3e-02 locE 2.2e-06 fracE 0.003 cons 1e-16
+    2B                     l2 1.222e-01 glob 0.0e+00 locS 8.7e-02 locE 4.0e-06 fracE 0.000 cons 1e-16
+    2C+CAAS                l2 1.171e-01 glob 0.0e+00 locS 2.9e-02 locE 0.0e+00 fracE 0.000 cons 1e-16
+== his1
+  cap
+    FV1                    l2 1.076e-01 glob 3.1e-13 locS 3.3e-13 locE 3.3e-13 fracE 0.000 cons 2e-16
+    FV2                    l2 8.299e-02 glob 3.1e-13 locS 1.4e-01 locE 3.3e-13 fracE 0.000 cons 3e-15
+    FV2 unlimited          l2 8.939e-02 glob 1.4e-01 locS 1.7e-01 locE 1.4e-01 fracE 0.038 cons 7e-15
+    FV2+P2                 l2 8.156e-02 glob 7.1e-02 locS 1.6e-01 locE 7.1e-02 fracE 0.165 cons 9e-15 defect 1.7e-15
+    FV2+P2+CAAS extended   l2 8.103e-02 glob 0.0e+00 locS 1.6e-01 locE 0.0e+00 fracE 0.000 cons 0e+00 defect 4.7e-02
+    FV2u+CAAS strict       l2 8.939e-02 glob 0.0e+00 locS 0.0e+00 locE 0.0e+00 fracE 0.000 cons 0e+00
+    FV2u+CAAS extended     l2 8.676e-02 glob 0.0e+00 locS 1.7e-01 locE 0.0e+00 fracE 0.000 cons 2e-16
+    D1 learned limiter     l2 8.819e-02 glob 0.0e+00 locS 1.7e-01 locE 7.4e-16 fracE 0.000 cons 2e-16
+    2A                     l2 1.048e-01 glob 1.2e-16 locS 8.1e-02 locE 3.7e-16 fracE 0.000 cons 2e-16
+    2B                     l2 9.837e-02 glob 1.2e-16 locS 2.1e-01 locE 4.9e-16 fracE 0.000 cons 2e-16
+    2C+CAAS                l2 1.044e-01 glob 0.0e+00 locS 7.0e-02 locE 0.0e+00 fracE 0.000 cons 2e-16
+  Y16_32
+    FV1                    l2 1.881e-01 glob 1.2e-13 locS 2.7e-13 locE 1.7e-13 fracE 0.000 cons 0e+00
+    FV2                    l2 6.777e-02 glob 1.2e-13 locS 1.2e-01 locE 1.7e-13 fracE 0.000 cons 3e-15
+    FV2 unlimited          l2 5.757e-02 glob 3.8e-02 locS 1.2e-01 locE 6.5e-02 fracE 0.042 cons 4e-15
+    FV2+P2                 l2 6.486e-02 glob 1.9e-02 locS 1.2e-01 locE 2.1e-02 fracE 0.012 cons 1e-15 defect 1.6e-15
+    FV2+P2+CAAS extended   l2 6.547e-02 glob 0.0e+00 locS 1.2e-01 locE 0.0e+00 fracE 0.000 cons 0e+00 defect 8.0e-03
+    FV2u+CAAS strict       l2 9.966e-02 glob 0.0e+00 locS 0.0e+00 locE 0.0e+00 fracE 0.000 cons 1e-16
+    FV2u+CAAS extended     l2 5.949e-02 glob 0.0e+00 locS 1.2e-01 locE 0.0e+00 fracE 0.000 cons 3e-16
+    D1 learned limiter     l2 9.146e-02 glob 0.0e+00 locS 1.1e-01 locE 3.5e-02 fracE 0.035 cons 3e-16
+    2A                     l2 1.523e-01 glob 0.0e+00 locS 5.2e-02 locE 2.4e-16 fracE 0.000 cons 3e-16
+    2B                     l2 1.210e-01 glob 0.0e+00 locS 1.4e-01 locE 3.6e-16 fracE 0.000 cons 3e-16
+    2C+CAAS                l2 1.463e-01 glob 0.0e+00 locS 5.8e-02 locE 0.0e+00 fracE 0.000 cons 1e-16
+  land
+    FV1                    l2 2.297e-01 glob 3.3e-13 locS 3.7e-13 locE 3.5e-13 fracE 0.000 cons 1e-16
+    FV2                    l2 1.998e-01 glob 3.3e-13 locS 1.7e-01 locE 3.5e-13 fracE 0.000 cons 2e-15
+    FV2 unlimited          l2 2.073e-01 glob 1.6e-01 locS 1.7e-01 locE 1.6e-01 fracE 0.214 cons 6e-15
+    FV2+P2                 l2 1.969e-01 glob 2.4e-01 locS 2.8e-01 locE 2.8e-01 fracE 0.623 cons 2e-14 defect 1.1e-15
+    FV2+P2+CAAS extended   l2 1.963e-01 glob 0.0e+00 locS 2.1e-01 locE 0.0e+00 fracE 0.000 cons 0e+00 defect 1.1e-01
+    FV2u+CAAS strict       l2 2.093e-01 glob 0.0e+00 locS 0.0e+00 locE 0.0e+00 fracE 0.000 cons 2e-16
+    FV2u+CAAS extended     l2 2.048e-01 glob 0.0e+00 locS 1.7e-01 locE 0.0e+00 fracE 0.000 cons 1e-16
+    D1 learned limiter     l2 2.083e-01 glob 0.0e+00 locS 1.7e-01 locE 6.0e-02 fracE 0.003 cons 0e+00
+    2A                     l2 2.271e-01 glob 2.2e-16 locS 1.1e-01 locE 3.3e-16 fracE 0.000 cons 2e-16
+    2B                     l2 2.221e-01 glob 1.1e-16 locS 3.0e-01 locE 3.3e-16 fracE 0.000 cons 2e-16
+    2C+CAAS                l2 2.263e-01 glob 0.0e+00 locS 1.1e-01 locE 0.0e+00 fracE 0.000 cons 2e-16
+== his2
+  cap
+    FV1                    l2 7.288e-02 glob 1.6e-12 locS 1.6e-12 locE 1.6e-12 fracE 0.000 cons 8e-16
+    FV2                    l2 5.563e-02 glob 1.6e-12 locS 1.5e-01 locE 1.6e-12 fracE 0.000 cons 2e-15
+    FV2 unlimited          l2 6.129e-02 glob 1.4e-01 locS 1.5e-01 locE 1.4e-01 fracE 0.019 cons 5e-15
+    FV2+P2                 l2 5.446e-02 glob 8.5e-02 locS 1.6e-01 locE 8.5e-02 fracE 0.084 cons 1e-14 defect 1.2e-15
+    FV2+P2+CAAS extended   l2 5.398e-02 glob 0.0e+00 locS 1.6e-01 locE 0.0e+00 fracE 0.000 cons 2e-16 defect 5.2e-02
+    FV2u+CAAS strict       l2 6.237e-02 glob 0.0e+00 locS 0.0e+00 locE 0.0e+00 fracE 0.000 cons 0e+00
+    FV2u+CAAS extended     l2 5.937e-02 glob 0.0e+00 locS 1.5e-01 locE 0.0e+00 fracE 0.000 cons 2e-16
+    D1 learned limiter     l2 6.145e-02 glob 0.0e+00 locS 1.5e-01 locE 6.2e-17 fracE 0.000 cons 2e-16
+    2A                     l2 7.159e-02 glob 1.2e-16 locS 5.7e-02 locE 3.7e-16 fracE 0.000 cons 2e-16
+    2B                     l2 6.818e-02 glob 1.2e-16 locS 1.7e-01 locE 3.7e-16 fracE 0.000 cons 2e-16
+    2C+CAAS                l2 7.117e-02 glob 0.0e+00 locS 6.6e-02 locE 0.0e+00 fracE 0.000 cons 0e+00
+  Y16_32
+    FV1                    l2 8.931e-02 glob 6.7e-14 locS 1.3e-12 locE 7.0e-13 fracE 0.000 cons 6e-16
+    FV2                    l2 1.262e-02 glob 6.8e-14 locS 6.7e-02 locE 7.0e-13 fracE 0.000 cons 3e-15
+    FV2 unlimited          l2 9.767e-03 glob 1.1e-02 locS 6.7e-02 locE 1.7e-02 fracE 0.010 cons 3e-15
+    FV2+P2                 l2 1.232e-02 glob 6.7e-03 locS 6.7e-02 locE 6.7e-03 fracE 0.003 cons 4e-15 defect 1.6e-15
+    FV2+P2+CAAS extended   l2 1.242e-02 glob 0.0e+00 locS 6.7e-02 locE 0.0e+00 fracE 0.000 cons 3e-16 defect 3.2e-03
+    FV2u+CAAS strict       l2 3.800e-02 glob 0.0e+00 locS 0.0e+00 locE 0.0e+00 fracE 0.000 cons 1e-16
+    FV2u+CAAS extended     l2 1.023e-02 glob 0.0e+00 locS 6.7e-02 locE 0.0e+00 fracE 0.000 cons 0e+00
+    D1 learned limiter     l2 2.612e-02 glob 0.0e+00 locS 6.7e-02 locE 6.6e-03 fracE 0.005 cons 1e-16
+    2A                     l2 6.969e-02 glob 0.0e+00 locS 1.9e-02 locE 3.4e-16 fracE 0.000 cons 1e-16
+    2B                     l2 4.251e-02 glob 0.0e+00 locS 5.2e-02 locE 3.4e-16 fracE 0.000 cons 0e+00
+    2C+CAAS                l2 6.722e-02 glob 0.0e+00 locS 1.9e-02 locE 0.0e+00 fracE 0.000 cons 0e+00
+  land
+    FV1                    l2 1.810e-01 glob 1.4e-12 locS 1.5e-12 locE 1.5e-12 fracE 0.000 cons 1e-16
+    FV2                    l2 1.558e-01 glob 1.4e-12 locS 1.9e-01 locE 1.5e-12 fracE 0.000 cons 6e-15
+    FV2 unlimited          l2 1.620e-01 glob 1.7e-01 locS 1.9e-01 locE 1.7e-01 fracE 0.141 cons 2e-14
+    FV2+P2                 l2 1.534e-01 glob 1.6e-01 locS 2.4e-01 locE 2.4e-01 fracE 0.505 cons 1e-14 defect 1.5e-15
+    FV2+P2+CAAS extended   l2 1.530e-01 glob 0.0e+00 locS 2.2e-01 locE 0.0e+00 fracE 0.000 cons 1e-16 defect 1.0e-01
+    FV2u+CAAS strict       l2 1.644e-01 glob 0.0e+00 locS 0.0e+00 locE 0.0e+00 fracE 0.000 cons 1e-16
+    FV2u+CAAS extended     l2 1.601e-01 glob 0.0e+00 locS 1.9e-01 locE 0.0e+00 fracE 0.000 cons 2e-16
+    D1 learned limiter     l2 1.635e-01 glob 0.0e+00 locS 1.9e-01 locE 1.1e-01 fracE 0.002 cons 1e-16
+    2A                     l2 1.790e-01 glob 1.1e-16 locS 9.7e-02 locE 4.4e-16 fracE 0.000 cons 1e-16
+    2B                     l2 1.737e-01 glob 1.1e-16 locS 2.5e-01 locE 3.3e-16 fracE 0.000 cons 0e+00
+    2C+CAAS                l2 1.782e-01 glob 0.0e+00 locS 1.0e-01 locE 0.0e+00 fracE 0.000 cons 1e-16
+== ll90-cs64
+  cap
+    FV1                    l2 5.409e-02 glob 2.5e-13 locS 2.7e-13 locE 2.5e-13 fracE 0.000 cons 0e+00
+    FV2                    l2 3.988e-02 glob 2.5e-13 locS 6.8e-02 locE 2.5e-13 fracE 0.000 cons 1e-15
+    FV2 unlimited          l2 4.652e-02 glob 7.7e-02 locS 1.1e-01 locE 7.7e-02 fracE 0.032 cons 3e-15
+    FV2+P2                 l2 5.182e-02 glob 3.9e-01 locS 3.9e-01 locE 3.9e-01 fracE 0.270 cons 4e-15 defect 1.0e-15
+    FV2+P2+CAAS extended   l2 3.938e-02 glob 0.0e+00 locS 2.6e-01 locE 0.0e+00 fracE 0.000 cons 0e+00 defect 2.3e-01
+    FV2u+CAAS strict       l2 4.536e-02 glob 0.0e+00 locS 0.0e+00 locE 0.0e+00 fracE 0.000 cons 0e+00
+    FV2u+CAAS extended     l2 4.490e-02 glob 0.0e+00 locS 1.1e-01 locE 0.0e+00 fracE 0.000 cons 0e+00
+    D1 learned limiter     l2 4.524e-02 glob 0.0e+00 locS 1.1e-01 locE 1.6e-03 fracE 0.412 cons 2e-16
+    2A                     l2 5.477e-02 glob 7.9e-05 locS 3.3e-02 locE 7.9e-05 fracE 0.003 cons 9e-16
+    2B                     l2 5.568e-02 glob 3.2e-05 locS 1.1e-01 locE 3.2e-05 fracE 0.001 cons 3e-16
+    2C+CAAS                l2 5.281e-02 glob 0.0e+00 locS 3.7e-02 locE 0.0e+00 fracE 0.000 cons 3e-16
+  Y16_32
+    FV1                    l2 4.847e-02 glob 0.0e+00 locS 9.4e-14 locE 1.8e-14 fracE 0.000 cons 1e-16
+    FV2                    l2 8.055e-03 glob 0.0e+00 locS 2.1e-02 locE 1.8e-14 fracE 0.000 cons 1e-15
+    FV2 unlimited          l2 4.778e-03 glob 0.0e+00 locS 2.1e-02 locE 8.8e-03 fracE 0.036 cons 1e-15
+    FV2+P2                 l2 6.200e-03 glob 6.1e-04 locS 2.5e-02 locE 8.2e-03 fracE 0.025 cons 2e-15 defect 1.4e-15
+    FV2+P2+CAAS extended   l2 6.771e-03 glob 0.0e+00 locS 2.5e-02 locE 0.0e+00 fracE 0.000 cons 0e+00 defect 6.4e-03
+    FV2u+CAAS strict       l2 1.200e-02 glob 0.0e+00 locS 0.0e+00 locE 0.0e+00 fracE 0.000 cons 0e+00
+    FV2u+CAAS extended     l2 5.508e-03 glob 0.0e+00 locS 2.1e-02 locE 0.0e+00 fracE 0.000 cons 0e+00
+    D1 learned limiter     l2 8.782e-03 glob 0.0e+00 locS 2.1e-02 locE 8.7e-03 fracE 0.163 cons 1e-16
+    2A                     l2 4.934e-02 glob 0.0e+00 locS 1.3e-02 locE 3.4e-16 fracE 0.000 cons 6e-16
+    2B                     l2 4.619e-02 glob 0.0e+00 locS 1.5e-02 locE 3.4e-16 fracE 0.000 cons 3e-16
+    2C+CAAS                l2 4.560e-02 glob 0.0e+00 locS 8.6e-03 locE 0.0e+00 fracE 0.000 cons 3e-16
+  land
+    FV1                    l2 1.366e-01 glob 1.6e-13 locS 2.3e-13 locE 2.1e-13 fracE 0.000 cons 0e+00
+    FV2                    l2 1.128e-01 glob 1.6e-13 locS 1.1e-01 locE 2.1e-13 fracE 0.000 cons 3e-15
+    FV2 unlimited          l2 1.211e-01 glob 1.2e-01 locS 1.2e-01 locE 1.2e-01 fracE 0.199 cons 7e-16
+    FV2+P2                 l2 2.883e-01 glob 3.7e+00 locS 3.9e+00 locE 3.7e+00 fracE 0.730 cons 5e-15 defect 6.9e-14
+    FV2+P2+CAAS extended   l2 1.469e-01 glob 0.0e+00 locS 9.2e-01 locE 0.0e+00 fracE 0.000 cons 0e+00 defect 5.9e-01
+    FV2u+CAAS strict       l2 1.199e-01 glob 0.0e+00 locS 0.0e+00 locE 0.0e+00 fracE 0.000 cons 2e-16
+    FV2u+CAAS extended     l2 1.193e-01 glob 0.0e+00 locS 1.1e-01 locE 0.0e+00 fracE 0.000 cons 0e+00
+    D1 learned limiter     l2 1.199e-01 glob 0.0e+00 locS 1.1e-01 locE 4.5e-02 fracE 0.072 cons 2e-16
+    2A                     l2 1.397e-01 glob 2.4e-04 locS 7.4e-02 locE 2.4e-04 fracE 0.026 cons 2e-15
+    2B                     l2 1.410e-01 glob 1.2e-04 locS 1.7e-01 locE 2.9e-04 fracE 0.013 cons 9e-16
+    2C+CAAS                l2 1.372e-01 glob 0.0e+00 locS 6.3e-02 locE 0.0e+00 fracE 0.000 cons 1e-16
+== ll90-vor6
+  cap
+    FV1                    l2 7.323e-02 glob 3.2e-13 locS 4.7e-13 locE 4.7e-13 fracE 0.000 cons 3e-16
+    FV2                    l2 5.507e-02 glob 3.2e-13 locS 1.2e-01 locE 4.7e-13 fracE 0.000 cons 2e-16
+    FV2 unlimited          l2 6.146e-02 glob 1.2e-01 locS 1.2e-01 locE 1.2e-01 fracE 0.028 cons 2e-15
+    FV2+P2                 l2 7.453e-02 glob 1.1e+00 locS 1.1e+00 locE 1.1e+00 fracE 0.209 cons 7e-15 defect 3.2e-14
+    FV2+P2+CAAS extended   l2 6.275e-02 glob 0.0e+00 locS 6.1e-01 locE 0.0e+00 fracE 0.000 cons 0e+00 defect 2.5e-01
+    FV2u+CAAS strict       l2 6.076e-02 glob 0.0e+00 locS 0.0e+00 locE 0.0e+00 fracE 0.000 cons 0e+00
+    FV2u+CAAS extended     l2 5.974e-02 glob 0.0e+00 locS 1.2e-01 locE 0.0e+00 fracE 0.000 cons 0e+00
+    D1 learned limiter     l2 6.058e-02 glob 0.0e+00 locS 1.2e-01 locE 2.9e-03 fracE 0.416 cons 2e-16
+    2A                     l2 7.413e-02 glob 1.0e-03 locS 2.5e-02 locE 1.0e-03 fracE 0.003 cons 8e-15
+    2B                     l2 7.300e-02 glob 4.5e-04 locS 1.3e-01 locE 4.5e-04 fracE 0.002 cons 6e-15
+    2C+CAAS                l2 7.309e-02 glob 0.0e+00 locS 2.1e-02 locE 0.0e+00 fracE 0.000 cons 2e-16
+  Y16_32
+    FV1                    l2 6.710e-02 glob 0.0e+00 locS 2.8e-13 locE 1.5e-13 fracE 0.000 cons 0e+00
+    FV2                    l2 1.015e-02 glob 0.0e+00 locS 2.9e-02 locE 1.5e-13 fracE 0.000 cons 2e-15
+    FV2 unlimited          l2 6.843e-03 glob 4.3e-03 locS 2.9e-02 locE 2.4e-02 fracE 0.038 cons 2e-15
+    FV2+P2                 l2 8.942e-03 glob 2.3e-03 locS 3.3e-02 locE 7.4e-03 fracE 0.018 cons 1e-15 defect 1.3e-15
+    FV2+P2+CAAS extended   l2 9.215e-03 glob 0.0e+00 locS 3.3e-02 locE 0.0e+00 fracE 0.000 cons 1e-16 defect 4.5e-03
+    FV2u+CAAS strict       l2 1.651e-02 glob 0.0e+00 locS 0.0e+00 locE 0.0e+00 fracE 0.000 cons 0e+00
+    FV2u+CAAS extended     l2 7.766e-03 glob 0.0e+00 locS 2.9e-02 locE 0.0e+00 fracE 0.000 cons 1e-16
+    D1 learned limiter     l2 1.023e-02 glob 0.0e+00 locS 2.9e-02 locE 1.9e-02 fracE 0.079 cons 3e-16
+    2A                     l2 6.377e-02 glob 0.0e+00 locS 1.5e-02 locE 3.7e-05 fracE 0.000 cons 1e-15
+    2B                     l2 4.930e-02 glob 0.0e+00 locS 4.6e-02 locE 3.4e-16 fracE 0.000 cons 6e-16
+    2C+CAAS                l2 6.144e-02 glob 0.0e+00 locS 1.8e-02 locE 0.0e+00 fracE 0.000 cons 1e-16
+  land
+    FV1                    l2 1.681e-01 glob 3.2e-13 locS 3.7e-13 locE 3.2e-13 fracE 0.000 cons 5e-16
+    FV2                    l2 1.406e-01 glob 3.2e-13 locS 1.1e-01 locE 3.2e-13 fracE 0.000 cons 2e-15
+    FV2 unlimited          l2 1.485e-01 glob 1.4e-01 locS 1.4e-01 locE 1.4e-01 fracE 0.189 cons 3e-15
+    FV2+P2                 l2 3.774e-01 glob 7.6e+00 locS 7.9e+00 locE 7.7e+00 fracE 0.683 cons 2e-15 defect 4.4e-13
+    FV2+P2+CAAS extended   l2 1.771e-01 glob 0.0e+00 locS 9.9e-01 locE 0.0e+00 fracE 0.000 cons 1e-16 defect 5.1e-01
+    FV2u+CAAS strict       l2 1.477e-01 glob 0.0e+00 locS 0.0e+00 locE 0.0e+00 fracE 0.000 cons 1e-16
+    FV2u+CAAS extended     l2 1.463e-01 glob 0.0e+00 locS 1.2e-01 locE 0.0e+00 fracE 0.000 cons 0e+00
+    D1 learned limiter     l2 1.476e-01 glob 0.0e+00 locS 1.2e-01 locE 5.6e-02 fracE 0.074 cons 1e-16
+    2A                     l2 1.715e-01 glob 9.9e-04 locS 4.8e-02 locE 9.9e-04 fracE 0.028 cons 2e-14
+    2B                     l2 1.686e-01 glob 3.8e-04 locS 1.6e-01 locE 3.8e-04 fracE 0.013 cons 3e-15
+    2C+CAAS                l2 1.702e-01 glob 0.0e+00 locS 5.3e-02 locE 0.0e+00 fracE 0.000 cons 2e-16

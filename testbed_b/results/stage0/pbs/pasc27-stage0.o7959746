@@ -1,0 +1,105 @@
+
+Lmod is automatically replacing "nvidia/25.9" with "gcc-native/14".
+
+
+Lmod is automatically replacing "PrgEnv-nvidia/8.7.0" with "PrgEnv-gnu/8.7.0".
+
+
+Due to MODULEPATH changes, the following have been reloaded:
+  1) cray-libsci/26.03.0     2) cray-mpich/9.1.0
+
+torch 2.8.0 cuda 12.9 gpus 4 th 0.8.0 pyg 2.8.1 numpy 2.2.6 scipy 1.16.2
+name, memory.total [MiB], driver_version
+NVIDIA A100-SXM4-40GB, 40960 MiB, 580.65.06
+NVIDIA A100-SXM4-40GB, 40960 MiB, 580.65.06
+NVIDIA A100-SXM4-40GB, 40960 MiB, 580.65.06
+NVIDIA A100-SXM4-40GB, 40960 MiB, 580.65.06
+cpu A lu: max|Ay-x| = 2.22e-15
+cpu A chol: max|Ay-x| = 2.22e-15
+cpu A cg: max|Ay-x| = 1.37e-13  cg iters 19
+   chol vs lu: 3.55e-15
+   cg vs lu: 2.97e-13
+cpu A2 lu: max|Ay-x| = 4.00e-15
+cpu A2 chol: max|Ay-x| = 3.55e-15
+cpu A2 cg: max|Ay-x| = 1.67e-13  cg iters 13
+   chol vs lu: 5.77e-15
+   cg vs lu: 2.34e-13
+cpu separable vs sparse P: 5.33e-15
+cuda A lu: max|Ay-x| = 2.66e-15
+cuda A chol: max|Ay-x| = 2.66e-15
+cuda A cg: max|Ay-x| = 1.36e-13  cg iters 19
+   chol vs lu: 3.55e-15
+   cg vs lu: 2.98e-13
+cuda A2 lu: max|Ay-x| = 3.55e-15
+cuda A2 chol: max|Ay-x| = 3.11e-15
+cuda A2 cg: max|Ay-x| = 1.67e-13  cg iters 13
+   chol vs lu: 6.66e-15
+   cg vs lu: 2.34e-13
+cuda separable vs sparse P: 5.33e-15
+ALL OK
+sfno_structured_L0 [cuda] 14s  test shf FV2 0.1982 FV2+P 0.1869 learned 0.1643 gain 12.1%  (round 4: 12.1%)  max rel diff 1.1e-03 at 'RH4 learned+P2 u3' (0.0133378 vs 0.0133232)
+gnn_unstructured_L0 [cuda] 28s  test shf FV2 0.2248 FV2+P 0.2113 learned 0.1655 gain 21.8%  (round 4: 21.8%)  max rel diff 1.4e-06 at 'RH4 learned+P2 u3' (0.0475687 vs 0.0475686)
+gnn_structured_L0 [cuda] 18s  test shf FV2 0.1982 FV2+P 0.1869 learned 0.1478 gain 21.0%  (round 4: 21.0%)  max rel diff 3.8e-06 at 'TC2 learned+P2 lhf' (0.00584217 vs 0.0058422)
+sfno_unstructured_L0 [cuda] 21s  test shf FV2 0.2248 FV2+P 0.2113 learned 0.1785 gain 15.6%  (round 4: 15.6%)  max rel diff 2.8e-04 at 'TC2 learned+P2 h' (0.00453611 vs 0.00453485)
+gnn_structured_L1 [cuda] 281s  test shf FV2 0.0690 FV2+P 0.0646 learned 0.0282 gain 56.4%  (round 4: 56.4%)  max rel diff 5.9e-06 at 'RH4 learned+P2 u3' (0.00629841 vs 0.00629837)
+gnn_unstructured_L1 [cuda] 230s  test shf FV2 0.0773 FV2+P 0.0718 learned 0.0320 gain 55.4%  (round 4: 55.4%)  max rel diff 1.2e-01 at 'swe test lhf oracle' (0.00708161 vs 0.00808583)
+worst relative difference vs round 4: 1.24e-01
+gnn_structured_L0_wd_P_b4 {'setup_s': 12.4, 'step_s': 0.029467696323990822, 'epoch_s_est': 2.121674135327339, 'solver': 'separable', 'n_src': 2048, 'n_tgt': 10368, 'params': 61251, 'peak_mem_gb': 1.12, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+gnn_structured_L0_wd_P2_b4 {'setup_s': 12.6, 'step_s': 0.03208460612222552, 'epoch_s_est': 2.3100916408002377, 'solver': 'chol', 'n_src': 2048, 'n_tgt': 10368, 'params': 61251, 'peak_mem_gb': 1.16, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+gnn_structured_L0_w128_P_b4 {'setup_s': 11.2, 'step_s': 0.036451879888772964, 'epoch_s_est': 2.6245353519916534, 'solver': 'separable', 'n_src': 2048, 'n_tgt': 10368, 'params': 237187, 'peak_mem_gb': 2.1, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+gnn_structured_L0_w128_P2_b4 {'setup_s': 13.2, 'step_s': 0.045241308864206076, 'epoch_s_est': 3.2573742382228374, 'solver': 'chol', 'n_src': 2048, 'n_tgt': 10368, 'params': 237187, 'peak_mem_gb': 2.11, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+sfno_structured_L0_wd_P_b4 {'setup_s': 3.2, 'step_s': 0.013284478802233934, 'epoch_s_est': 0.9564824737608433, 'solver': 'separable', 'n_src': 2048, 'n_tgt': 10368, 'params': 295136, 'peak_mem_gb': 0.29, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+sfno_structured_L0_wd_P2_b4 {'setup_s': 4.2, 'step_s': 0.04392678942531347, 'epoch_s_est': 3.16272883862257, 'solver': 'chol', 'n_src': 2048, 'n_tgt': 10368, 'params': 295136, 'peak_mem_gb': 0.34, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+sfno_structured_L0_w128_P_b4 {'setup_s': 3.9, 'step_s': 0.014774042181670666, 'epoch_s_est': 1.063731037080288, 'solver': 'separable', 'n_src': 2048, 'n_tgt': 10368, 'params': 4719488, 'peak_mem_gb': 0.64, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+sfno_structured_L0_w128_P2_b4 {'setup_s': 4.4, 'step_s': 0.02200364088639617, 'epoch_s_est': 1.5842621438205242, 'solver': 'chol', 'n_src': 2048, 'n_tgt': 10368, 'params': 4719488, 'peak_mem_gb': 0.58, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+gnn_unstructured_L0_wd_P_b4 {'setup_s': 12.1, 'step_s': 0.027703637722879648, 'epoch_s_est': 1.9946619160473347, 'solver': 'chol', 'n_src': 1536, 'n_tgt': 10242, 'params': 61251, 'peak_mem_gb': 1.06, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+gnn_unstructured_L0_wd_P2_b4 {'setup_s': 15.1, 'step_s': 0.027207461651414633, 'epoch_s_est': 1.9589372389018536, 'solver': 'chol', 'n_src': 1536, 'n_tgt': 10242, 'params': 61251, 'peak_mem_gb': 0.97, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+gnn_unstructured_L0_w128_P_b4 {'setup_s': 13.5, 'step_s': 0.033905509393662214, 'epoch_s_est': 2.4411966763436794, 'solver': 'chol', 'n_src': 1536, 'n_tgt': 10242, 'params': 237187, 'peak_mem_gb': 1.74, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+gnn_unstructured_L0_w128_P2_b4 {'setup_s': 19.2, 'step_s': 0.04595109447836876, 'epoch_s_est': 3.3084788024425507, 'solver': 'chol', 'n_src': 1536, 'n_tgt': 10242, 'params': 237187, 'peak_mem_gb': 1.74, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+sfno_unstructured_L0_wd_P_b4 {'setup_s': 7.5, 'step_s': 0.022327750455588102, 'epoch_s_est': 1.6075980328023434, 'solver': 'chol', 'n_src': 1536, 'n_tgt': 10242, 'params': 295136, 'peak_mem_gb': 0.31, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+sfno_unstructured_L0_wd_P2_b4 {'setup_s': 12.3, 'step_s': 0.02116477070376277, 'epoch_s_est': 1.5238634906709194, 'solver': 'chol', 'n_src': 1536, 'n_tgt': 10242, 'params': 295136, 'peak_mem_gb': 0.29, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+sfno_unstructured_L0_w128_P_b4 {'setup_s': 8.2, 'step_s': 0.020398715045303106, 'epoch_s_est': 1.4687074832618237, 'solver': 'chol', 'n_src': 1536, 'n_tgt': 10242, 'params': 4719488, 'peak_mem_gb': 0.62, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+sfno_unstructured_L0_w128_P2_b4 {'setup_s': 11.8, 'step_s': 0.01899552997201681, 'epoch_s_est': 1.3676781579852104, 'solver': 'chol', 'n_src': 1536, 'n_tgt': 10242, 'params': 4719488, 'peak_mem_gb': 0.72, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+gnn_structured_L1_wd_P_b4 {'setup_s': 135.4, 'step_s': 0.08786879433318973, 'epoch_s_est': 6.32655319198966, 'solver': 'separable', 'n_src': 8192, 'n_tgt': 41472, 'params': 61251, 'peak_mem_gb': 4.55, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+gnn_structured_L1_wd_P2_b4 {'setup_s': 56.6, 'step_s': 0.10975901084020734, 'epoch_s_est': 7.902648780494928, 'solver': 'chol', 'n_src': 8192, 'n_tgt': 41472, 'params': 61251, 'peak_mem_gb': 4.97, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+gnn_structured_L1_w128_P_b4 {'setup_s': 16.3, 'step_s': 0.12594462325796485, 'epoch_s_est': 9.06801287457347, 'solver': 'separable', 'n_src': 8192, 'n_tgt': 41472, 'params': 237187, 'peak_mem_gb': 8.76, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+gnn_structured_L1_w128_P2_b4 {'setup_s': 31.9, 'step_s': 0.1555178239941597, 'epoch_s_est': 11.197283327579498, 'solver': 'chol', 'n_src': 8192, 'n_tgt': 41472, 'params': 237187, 'peak_mem_gb': 8.76, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+sfno_structured_L1_wd_P_b4 {'setup_s': 94.1, 'step_s': 0.014212696813046932, 'epoch_s_est': 1.0233141705393791, 'solver': 'separable', 'n_src': 8192, 'n_tgt': 41472, 'params': 590048, 'peak_mem_gb': 1.46, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+sfno_structured_L1_wd_P2_b4 {'setup_s': 80.2, 'step_s': 0.0346637568436563, 'epoch_s_est': 2.4957904927432537, 'solver': 'chol', 'n_src': 8192, 'n_tgt': 41472, 'params': 590048, 'peak_mem_gb': 2.45, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+sfno_structured_L1_w128_P_b4 {'setup_s': 46.6, 'step_s': 0.05311920074746013, 'epoch_s_est': 3.824582453817129, 'solver': 'separable', 'n_src': 8192, 'n_tgt': 41472, 'params': 9438080, 'peak_mem_gb': 3.06, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+sfno_structured_L1_w128_P2_b4 {'setup_s': 70.9, 'step_s': 0.07509907148778439, 'epoch_s_est': 5.407133147120476, 'solver': 'chol', 'n_src': 8192, 'n_tgt': 41472, 'params': 9438080, 'peak_mem_gb': 3.32, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+gnn_unstructured_L1_wd_P_b4 {'setup_s': 24.9, 'step_s': 0.08765606954693794, 'epoch_s_est': 6.311237007379532, 'solver': 'chol', 'n_src': 6144, 'n_tgt': 40962, 'params': 61251, 'peak_mem_gb': 4.63, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+gnn_unstructured_L1_wd_P2_b4 {'setup_s': 25.9, 'step_s': 0.08786616055294871, 'epoch_s_est': 6.326363559812307, 'solver': 'chol', 'n_src': 6144, 'n_tgt': 40962, 'params': 61251, 'peak_mem_gb': 4.27, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+gnn_unstructured_L1_w128_P_b4 {'setup_s': 19.1, 'step_s': 0.12006664695218205, 'epoch_s_est': 8.644798580557108, 'solver': 'chol', 'n_src': 6144, 'n_tgt': 40962, 'params': 237187, 'peak_mem_gb': 7.31, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+gnn_unstructured_L1_w128_P2_b4 {'setup_s': 26.1, 'step_s': 0.12027423735707998, 'epoch_s_est': 8.659745089709759, 'solver': 'chol', 'n_src': 6144, 'n_tgt': 40962, 'params': 237187, 'peak_mem_gb': 7.31, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+sfno_unstructured_L1_wd_P_b4 {'setup_s': 11.0, 'step_s': 0.0314709166996181, 'epoch_s_est': 2.2659060023725033, 'solver': 'chol', 'n_src': 6144, 'n_tgt': 40962, 'params': 590048, 'peak_mem_gb': 1.73, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+sfno_unstructured_L1_wd_P2_b4 {'setup_s': 17.8, 'step_s': 0.029078743420541286, 'epoch_s_est': 2.0936695262789726, 'solver': 'chol', 'n_src': 6144, 'n_tgt': 40962, 'params': 590048, 'peak_mem_gb': 1.78, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+sfno_unstructured_L1_w128_P_b4 {'setup_s': 11.3, 'step_s': 0.07002535788342357, 'epoch_s_est': 5.041825767606497, 'solver': 'chol', 'n_src': 6144, 'n_tgt': 40962, 'params': 9438080, 'peak_mem_gb': 2.89, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+sfno_unstructured_L1_w128_P2_b4 {'setup_s': 17.8, 'step_s': 0.07017985498532653, 'epoch_s_est': 5.05294955894351, 'solver': 'chol', 'n_src': 6144, 'n_tgt': 40962, 'params': 9438080, 'peak_mem_gb': 2.68, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+gnn_structured_L2_wd_P_b4 {'setup_s': 68.7, 'step_s': 0.3417820786125958, 'epoch_s_est': 24.608309660106897, 'solver': 'separable', 'n_src': 32768, 'n_tgt': 165888, 'params': 61251, 'peak_mem_gb': 18.22, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+gnn_structured_L2_wd_P2_b4 {'setup_s': 66.6, 'step_s': 0.47660268656909466, 'epoch_s_est': 34.315393432974815, 'solver': 'chol', 'n_src': 32768, 'n_tgt': 165888, 'params': 61251, 'peak_mem_gb': 30.87, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+gnn_structured_L2_w128_P_b4 {'error': "OutOfMemoryError('CUDA out of memory. Tried to allocate 2.53 GiB. GPU 0 has a total capacity of 39.49 GiB of which 1.86 GiB is free. Including non-PyTorch memory, this process has 37.62 GiB memory in use. Of the allocated memory 34.67 GiB is allocated by PyTorch, and 2.37 GiB is reserved by PyTorch "}
+gnn_structured_L2_w128_P2_b4 {'error': "OutOfMemoryError('CUDA out of memory. Tried to allocate 2.53 GiB. GPU 0 has a total capacity of 39.49 GiB of which 613.25 MiB is free. Including non-PyTorch memory, this process has 38.88 GiB memory in use. Of the allocated memory 35.11 GiB is allocated by PyTorch, and 3.19 GiB is reserved by PyTorc"}
+sfno_structured_L2_wd_P_b4 {'setup_s': 11.8, 'step_s': 0.05004305951297283, 'epoch_s_est': 3.603100284934044, 'solver': 'separable', 'n_src': 32768, 'n_tgt': 165888, 'params': 1179872, 'peak_mem_gb': 19.93, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+sfno_structured_L2_wd_P2_b4 {'setup_s': 13.6, 'step_s': 0.18839303217828274, 'epoch_s_est': 13.564298316836357, 'solver': 'chol', 'n_src': 32768, 'n_tgt': 165888, 'params': 1179872, 'peak_mem_gb': 28.04, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+sfno_structured_L2_w128_P_b4 {'setup_s': 12.0, 'step_s': 0.24938007025048137, 'epoch_s_est': 17.95536505803466, 'solver': 'separable', 'n_src': 32768, 'n_tgt': 165888, 'params': 18875264, 'peak_mem_gb': 24.18, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+sfno_structured_L2_w128_P2_b4 {'setup_s': 13.8, 'step_s': 0.3876436068676412, 'epoch_s_est': 27.910339694470167, 'solver': 'chol', 'n_src': 32768, 'n_tgt': 165888, 'params': 18875264, 'peak_mem_gb': 30.83, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+gnn_unstructured_L2_wd_P_b4 {'setup_s': 253.5, 'step_s': 0.36174049181863666, 'epoch_s_est': 26.04531541094184, 'solver': 'chol', 'n_src': 24576, 'n_tgt': 163842, 'params': 61251, 'peak_mem_gb': 30.05, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+gnn_unstructured_L2_wd_P2_b4 {'setup_s': 104.6, 'step_s': 0.3629159447737038, 'epoch_s_est': 26.129948023706675, 'solver': 'chol', 'n_src': 24576, 'n_tgt': 163842, 'params': 61251, 'peak_mem_gb': 26.26, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+gnn_unstructured_L2_w128_P_b4 {'error': "OutOfMemoryError('CUDA out of memory. Tried to allocate 1.88 GiB. GPU 0 has a total capacity of 39.49 GiB of which 1.25 GiB is free. Including non-PyTorch memory, this process has 38.23 GiB memory in use. Of the allocated memory 34.06 GiB is allocated by PyTorch, and 3.59 GiB is reserved by PyTorch "}
+gnn_unstructured_L2_w128_P2_b4 {'error': "OutOfMemoryError('CUDA out of memory. Tried to allocate 1.88 GiB. GPU 0 has a total capacity of 39.49 GiB of which 1.71 GiB is free. Including non-PyTorch memory, this process has 37.77 GiB memory in use. Of the allocated memory 34.08 GiB is allocated by PyTorch, and 3.11 GiB is reserved by PyTorch "}
+sfno_unstructured_L2_wd_P_b4 {'setup_s': 46.0, 'step_s': 0.13675162242725492, 'epoch_s_est': 9.846116814762354, 'solver': 'chol', 'n_src': 24576, 'n_tgt': 163842, 'params': 1179872, 'peak_mem_gb': 21.62, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+sfno_unstructured_L2_wd_P2_b4 {'setup_s': 72.9, 'step_s': 0.13728687074035406, 'epoch_s_est': 9.884654693305492, 'solver': 'chol', 'n_src': 24576, 'n_tgt': 163842, 'params': 1179872, 'peak_mem_gb': 17.48, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+sfno_unstructured_L2_w128_P_b4 {'setup_s': 46.8, 'step_s': 0.33623911067843437, 'epoch_s_est': 24.209215968847275, 'solver': 'chol', 'n_src': 24576, 'n_tgt': 163842, 'params': 18875264, 'peak_mem_gb': 24.93, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+sfno_unstructured_L2_w128_P2_b4 {'setup_s': 73.3, 'step_s': 0.3368279840797186, 'epoch_s_est': 24.25161485373974, 'solver': 'chol', 'n_src': 24576, 'n_tgt': 163842, 'params': 18875264, 'peak_mem_gb': 20.27, 'gpu': 'NVIDIA A100-SXM4-40GB', 'torch': '2.8.0'}
+==> stage0_retrain_cart.log <==
+epoch 20/20 loss 3.4787e-02 37s
+stage0_gnn_structured_L0_cart_s0 test shf FV2+P 0.1868 learned 0.1525 gain 18.4% [17.8, 19.1] TC2 shf learned/FV2+P2 1.77 RH4 shf learned/FV2+P2 1.25
+
+==> stage0_retrain_cart_P2.log <==
+epoch 20/20 loss 3.2627e-02 47s
+stage0_gnn_structured_L0_cart_P2_s0 test shf FV2+P 0.1868 learned 0.1487 gain 20.5% [19.7, 21.2] TC2 shf learned/FV2+P2 1.95 RH4 shf learned/FV2+P2 1.20
+
+==> stage0_retrain.log <==
+epoch 20/20 loss 2.9677e-02 43s
+stage0_gnn_structured_L0_s0 test shf FV2+P 0.1869 learned 0.1477 gain 21.1% [20.4, 21.8] TC2 shf learned/FV2+P2 1.85 RH4 shf learned/FV2+P2 1.19

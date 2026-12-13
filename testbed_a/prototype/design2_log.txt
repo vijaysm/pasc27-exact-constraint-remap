@@ -1,0 +1,58 @@
+train pairs ready 27s, edges per target cell ~15.4
+jit2500->vr4000 {'candidate_recall': np.float64(1.0), 'edges_per_cell': np.float64(9.7758), 'sinkhorn_A': (np.float64(8.323181194288773e-06), 3000), 'sinkhorn_B': (np.float64(4.879365564387517e-06), 3000), 'min_weight_A_after_proj': np.float64(-0.0), 'min_weight_B_after_proj': np.float64(-0.0), 'weight_L1_err_A': np.float64(0.1356), 'C_neg_weight_frac': np.float64(0.465), 'C_rowsum_err': np.float64(0.0), 'C_cons_err': np.float64(0.0), 'build_seconds': np.float64(4.9237), 'C_CAAS_relative_change_mean': np.float64(0.0021)}
+vr4000->jit2500 {'candidate_recall': np.float64(1.0), 'edges_per_cell': np.float64(15.362), 'sinkhorn_A': (np.float64(8.776204093253438e-06), 3000), 'sinkhorn_B': (np.float64(2.63027981721021e-06), 3000), 'min_weight_A_after_proj': np.float64(-0.0), 'min_weight_B_after_proj': np.float64(-0.0), 'weight_L1_err_A': np.float64(0.1378), 'C_neg_weight_frac': np.float64(0.4914), 'C_rowsum_err': np.float64(0.0), 'C_cons_err': np.float64(0.0), 'build_seconds': np.float64(4.4138), 'C_CAAS_relative_change_mean': np.float64(0.0016)}
+cs20->jit6000 {'candidate_recall': np.float64(1.0), 'edges_per_cell': np.float64(8.3485), 'sinkhorn_A': (np.float64(4.504589374443225e-06), 3000), 'sinkhorn_B': (np.float64(9.025931901732376e-07), 3000), 'min_weight_A_after_proj': np.float64(-0.0), 'min_weight_B_after_proj': np.float64(0.0), 'weight_L1_err_A': np.float64(0.0925), 'C_neg_weight_frac': np.float64(0.4876), 'C_rowsum_err': np.float64(0.0), 'C_cons_err': np.float64(0.0), 'build_seconds': np.float64(3.7968), 'C_CAAS_relative_change_mean': np.float64(0.0016)}
+jit6000->ll30 {'candidate_recall': np.float64(0.9999), 'edges_per_cell': np.float64(24.8944), 'sinkhorn_A': (np.float64(2.1212066403257596e-06), 3000), 'sinkhorn_B': (np.float64(5.0773368689041255e-06), 3000), 'min_weight_A_after_proj': np.float64(-0.0), 'min_weight_B_after_proj': np.float64(-0.0), 'weight_L1_err_A': np.float64(0.1141), 'C_neg_weight_frac': np.float64(0.4953), 'C_rowsum_err': np.float64(0.0), 'C_cons_err': np.float64(0.0), 'build_seconds': np.float64(5.4569), 'C_CAAS_relative_change_mean': np.float64(0.0025)}
+
+mean over the 4 unseen test pairs (L1 / L2 / Linf normalized; max extrema violation; max conservation error)
+
+[Y2_2]
+  R1 (exact overlaps)      2.474e-03 3.384e-03 1.643e-02  extrema 0.0e+00  cons 4.4e-15
+  R2+CAAS strict           2.812e-04 9.721e-04 1.246e-02  extrema 0.0e+00  cons 4.2e-16
+  A learned overlaps       2.778e-03 3.701e-03 1.567e-02  extrema 0.0e+00  cons 1.4e-16
+  B learned, field loss    2.128e-03 2.785e-03 1.295e-02  extrema 0.0e+00  cons 2.8e-16
+  C signed, projected      2.742e-03 3.646e-03 1.549e-02  extrema 1.5e-04  cons 9.3e-14
+  C signed+proj+CAAS       2.749e-03 3.652e-03 1.543e-02  extrema 0.0e+00  cons 0.0e+00
+
+[Y16_32]
+  R1 (exact overlaps)      1.377e-02 3.070e-02 1.688e-01  extrema 0.0e+00  cons 4.5e-15
+  R2+CAAS strict           8.024e-03 1.886e-02 1.288e-01  extrema 0.0e+00  cons 1.4e-16
+  A learned overlaps       1.412e-02 3.128e-02 1.778e-01  extrema 0.0e+00  cons 1.4e-16
+  B learned, field loss    1.401e-02 3.099e-02 1.715e-01  extrema 0.0e+00  cons 1.4e-16
+  C signed, projected      1.187e-02 2.686e-02 1.785e-01  extrema 8.8e-03  cons 3.4e-15
+  C signed+proj+CAAS       1.190e-02 2.691e-02 1.785e-01  extrema 0.0e+00  cons 1.4e-16
+
+[bell]
+  R1 (exact overlaps)      4.953e-03 2.023e-02 4.598e-02  extrema 1.1e-15  cons 4.4e-15
+  R2+CAAS strict           9.412e-04 4.644e-03 1.730e-02  extrema 0.0e+00  cons 1.5e-16
+  A learned overlaps       5.329e-03 2.167e-02 4.575e-02  extrema 1.8e-08  cons 1.5e-16
+  B learned, field loss    4.645e-03 1.846e-02 3.855e-02  extrema 4.5e-09  cons 1.5e-16
+  C signed, projected      5.007e-03 2.091e-02 4.408e-02  extrema 5.6e-03  cons 2.9e-13
+  C signed+proj+CAAS       4.967e-03 2.089e-02 4.406e-02  extrema 0.0e+00  cons 1.5e-16
+
+[disk]
+  R1 (exact overlaps)      1.648e-02 6.857e-02 3.247e-01  extrema 3.3e-14  cons 4.6e-15
+  R2+CAAS strict           1.246e-02 5.415e-02 2.446e-01  extrema 0.0e+00  cons 0.0e+00
+  A learned overlaps       1.717e-02 7.013e-02 2.861e-01  extrema 2.1e-06  cons 2.4e-16
+  B learned, field loss    1.765e-02 6.862e-02 2.577e-01  extrema 8.1e-07  cons 2.4e-16
+  C signed, projected      1.645e-02 6.550e-02 2.802e-01  extrema 5.6e-02  cons 7.3e-13
+  C signed+proj+CAAS       1.506e-02 6.491e-02 2.801e-01  extrema 0.0e+00  cons 0.0e+00
+
+[random(20)]
+  R1 (exact overlaps)      1.596e-02 3.892e-02 1.731e-01  extrema 1.0e-14  cons 1.2e-13
+  R2+CAAS strict           8.026e-03 2.887e-02 1.378e-01  extrema 0.0e+00  cons 9.0e-15
+  A learned overlaps       1.711e-02 4.004e-02 1.784e-01  extrema 0.0e+00  cons 1.3e-14
+  B learned, field loss    1.526e-02 3.829e-02 1.623e-01  extrema 0.0e+00  cons 4.2e-14
+  C signed, projected      1.647e-02 3.788e-02 1.711e-01  extrema 3.8e-02  cons 7.7e-11
+  C signed+proj+CAAS       1.636e-02 3.778e-02 1.710e-01  extrema 0.0e+00  cons 9.0e-15
+two way x100 Y2_2  R1               L2 1.013e-01 Linf 1.587e-01 cons 4.5e-13 extrema 0.0e+00
+two way x100 Y2_2  R2+CAAS strict   L2 1.441e-02 Linf 7.448e-02 cons 5.7e-16 extrema 0.0e+00
+two way x100 Y2_2  A                L2 1.025e-01 Linf 1.553e-01 cons 9.9e-16 extrema 0.0e+00
+two way x100 Y2_2  B                L2 1.116e-01 Linf 1.703e-01 cons 1.4e-16 extrema 0.0e+00
+two way x100 Y2_2  C+CAAS           L2 6.993e-02 Linf 1.093e-01 cons 1.3e-15 extrema 0.0e+00
+two way x100 bell  R1               L2 4.918e-01 Linf 7.382e-01 cons 4.4e-13 extrema 0.0e+00
+two way x100 bell  R2+CAAS strict   L2 1.795e-01 Linf 2.811e-01 cons 7.6e-16 extrema 0.0e+00
+two way x100 bell  A                L2 4.926e-01 Linf 7.394e-01 cons 5.3e-15 extrema 0.0e+00
+two way x100 bell  B                L2 5.021e-01 Linf 7.508e-01 cons 2.7e-15 extrema 0.0e+00
+two way x100 bell  C+CAAS           L2 4.381e-01 Linf 6.673e-01 cons 7.6e-16 extrema 0.0e+00
+total 259s

@@ -1,0 +1,67 @@
+
+Lmod is automatically replacing "nvidia/25.9" with "gcc-native/14".
+
+
+Lmod is automatically replacing "PrgEnv-nvidia/8.7.0" with "PrgEnv-gnu/8.7.0".
+
+
+Due to MODULEPATH changes, the following have been reloaded:
+  1) cray-libsci/26.03.0     2) cray-mpich/9.1.0
+
+torch 2.8.0 cuda 12.9 gpus 4 th 0.8.0 pyg 2.8.1 numpy 2.2.6 scipy 1.16.2
+job 8049083.polaris-pbs-01.hsn.cm.polaris.alcf.anl.gov on x3210c0s7b1n0, commit 53de827
+rotated run 1/36
+rotated run 2/36
+rotated run 3/36
+rotated run 4/36
+rotated run 5/36
+rotated run 6/36
+rotated run 7/36
+rotated run 8/36
+rotated run 9/36
+rotated run 10/36
+rotated run 11/36
+rotated run 12/36
+rotated run 13/36
+rotated run 14/36
+rotated run 15/36
+rotated run 16/36
+rotated run 17/36
+rotated run 18/36
+rotated run 19/36
+rotated run 20/36
+rotated run 21/36
+rotated run 22/36
+rotated run 23/36
+rotated run 24/36
+rotated run 25/36
+rotated run 26/36
+rotated run 27/36
+rotated run 28/36
+rotated run 29/36
+rotated run 30/36
+rotated run 31/36
+rotated run 32/36
+rotated run 33/36
+rotated run 34/36
+rotated run 35/36
+rotated run 36/36
+wrote data/rot_train.npy (288, 3, 128, 256) h range 9118.705648294363 11249.278823003999
+wrote data/train_f25.npy 9/36 runs
+wrote data/train_f50.npy 18/36 runs
+-rw-r--r-- 1 vijaysm MOAB_App 226492544 Dec 11 04:55 data/rot_train.npy
+-rw-r--r-- 1 vijaysm MOAB_App  25165952 Dec 11 04:56 data/sweep_p1.5_test.npy
+-rw-r--r-- 1 vijaysm MOAB_App  25165952 Dec 11 04:56 data/sweep_p1_test.npy
+-rw-r--r-- 1 vijaysm MOAB_App  25165952 Dec 11 04:56 data/sweep_p2_test.npy
+-rw-r--r-- 1 vijaysm MOAB_App  25165952 Dec 11 04:56 data/sweep_p3_test.npy
+-rw-r--r-- 1 vijaysm MOAB_App  25165952 Dec 11 04:56 data/sweep_p4_test.npy
+-rw-r--r-- 1 vijaysm MOAB_App  25165952 Dec 11 04:56 data/sweep_p5_test.npy
+-rw-r--r-- 1 vijaysm MOAB_App  25165952 Dec 11 04:56 data/sweep_p6_test.npy
+-rw-r--r-- 1 vijaysm MOAB_App  25165952 Dec 11 04:56 data/sweep_p8_test.npy
+-rw-r--r-- 1 vijaysm MOAB_App  56623232 Dec 11 04:55 data/train_f25.npy
+-rw-r--r-- 1 vijaysm MOAB_App 113246336 Dec 11 04:55 data/train_f50.npy
+structured L0 cart: ['train', 'test', 'ood', 'rot_train', 'train_f25', 'train_f50', 'div_slope_train', 'div_rh_train', 'div_geo_train', 'div_galewsky_train', 'div_slope_test', 'div_rh_test', 'div_geo_test', 'div_galewsky_test', 'sweep_p1_test', 'sweep_p1.5_test', 'sweep_p2_test', 'sweep_p3_test', 'sweep_p4_test', 'sweep_p5_test', 'sweep_p6_test', 'sweep_p8_test'] cached in 35s
+structured L1 cart: ['train', 'test', 'ood', 'rot_train', 'train_f25', 'train_f50', 'div_slope_train', 'div_rh_train', 'div_geo_train', 'div_galewsky_train', 'div_slope_test', 'div_rh_test', 'div_geo_test', 'div_galewsky_test', 'sweep_p1_test', 'sweep_p1.5_test', 'sweep_p2_test', 'sweep_p3_test', 'sweep_p4_test', 'sweep_p5_test', 'sweep_p6_test', 'sweep_p8_test'] cached in 315s
+structured L2 cart: ['train', 'test', 'ood', 'rot_train', 'train_f25', 'train_f50', 'div_slope_train', 'div_rh_train', 'div_geo_train', 'div_galewsky_train', 'div_slope_test', 'div_rh_test', 'div_geo_test', 'div_galewsky_test', 'sweep_p1_test', 'sweep_p1.5_test', 'sweep_p2_test', 'sweep_p3_test', 'sweep_p4_test', 'sweep_p5_test', 'sweep_p6_test', 'sweep_p8_test'] cached in 1431s
+structured L0 latlon: ['train', 'test', 'ood'] cached in 1s
+66

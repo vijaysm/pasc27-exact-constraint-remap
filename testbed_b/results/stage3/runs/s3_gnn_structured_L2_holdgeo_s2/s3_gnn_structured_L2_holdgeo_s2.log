@@ -1,0 +1,67 @@
+epoch 1/100 loss 8.8999e-05 159s
+epoch 2/100 loss 2.0704e-05 318s
+epoch 3/100 loss 1.4518e-05 477s
+epoch 4/100 loss 6.5144e-06 635s
+epoch 5/100 loss 6.2511e-06 794s
+epoch 6/100 loss 5.2107e-06 953s
+epoch 7/100 loss 5.0220e-06 1112s
+epoch 8/100 loss 4.8436e-06 1270s
+epoch 9/100 loss 4.8305e-06 1429s
+epoch 10/100 loss 4.5850e-06 1588s
+epoch 11/100 loss 4.5211e-06 1747s
+epoch 12/100 loss 4.6376e-06 1906s
+epoch 13/100 loss 4.1205e-06 2064s
+epoch 14/100 loss 5.5036e-06 2223s
+epoch 15/100 loss 2.4342e-06 2382s
+epoch 16/100 loss 1.8041e-06 2541s
+epoch 17/100 loss 1.6984e-06 2699s
+epoch 18/100 loss 1.3581e-06 2858s
+epoch 19/100 loss 1.2301e-06 3017s
+epoch 20/100 loss 1.2050e-06 3176s
+epoch 21/100 loss 1.4634e-05 3334s
+epoch 22/100 loss 5.8859e-06 3493s
+epoch 23/100 loss 3.2378e-06 3652s
+epoch 24/100 loss 2.3443e-06 3811s
+epoch 25/100 loss 2.0296e-06 3970s
+epoch 26/100 loss 1.7347e-06 4128s
+epoch 27/100 loss 1.4650e-06 4287s
+epoch 28/100 loss 1.9848e-06 4446s
+epoch 29/100 loss 1.4661e-06 4605s
+epoch 30/100 loss 1.2595e-06 4764s
+epoch 31/100 loss 1.1945e-06 4922s
+epoch 32/100 loss 3.4974e-06 5081s
+epoch 33/100 loss 1.7181e-06 5240s
+epoch 34/100 loss 1.7806e-06 5399s
+epoch 35/100 loss 1.2608e-06 5558s
+epoch 36/100 loss 1.4159e-06 5716s
+epoch 37/100 loss 1.7138e-06 5875s
+epoch 38/100 loss 1.1630e-06 6034s
+epoch 39/100 loss 1.1765e-06 6193s
+epoch 40/100 loss 1.1352e-06 6352s
+epoch 41/100 loss 1.0129e-06 6511s
+epoch 42/100 loss 9.7680e-07 6669s
+epoch 43/100 loss 9.7796e-07 6828s
+epoch 44/100 loss 9.5504e-07 6987s
+epoch 45/100 loss 9.5311e-07 7146s
+epoch 46/100 loss 1.1807e-06 7305s
+epoch 47/100 loss 9.2705e-07 7463s
+epoch 48/100 loss 9.3025e-07 7622s
+epoch 49/100 loss 8.9686e-07 7781s
+epoch 50/100 loss 9.1403e-07 7940s
+epoch 51/100 loss 4.6501e-06 8099s
+epoch 52/100 loss 1.3416e-06 8257s
+epoch 53/100 loss 1.0381e-06 8416s
+epoch 54/100 loss 9.6836e-07 8575s
+epoch 55/100 loss 9.3646e-07 8734s
+epoch 56/100 loss 9.1835e-07 8893s
+epoch 57/100 loss 9.0514e-07 9051s
+epoch 58/100 loss 9.0180e-07 9210s
+epoch 59/100 loss 8.9001e-07 9369s
+epoch 60/100 loss 8.8469e-07 9528s
+Traceback (most recent call last):
+  File "/lus/grand/projects/MOAB_App/vijaysm/e3sm-gnn-sfno/pasc27-learned-coupling/experiments/train_gpu.py", line 65, in <module>
+    ep0, hist = c["epoch"], c["hist"]; np.random.set_state(c["np_rng"]); torch.set_rng_state(c["torch_rng"])
+                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/soft/applications/conda/2025-09-25/mconda3/lib/python3.12/site-packages/torch/random.py", line 19, in set_rng_state
+    default_generator.set_state(new_state)
+TypeError: RNG state must be a torch.ByteTensor

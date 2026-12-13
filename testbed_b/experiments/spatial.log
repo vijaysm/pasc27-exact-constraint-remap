@@ -1,0 +1,50 @@
+prepared in 1s {'train': (288, 3, 32, 64), 'test': (64, 3, 32, 64), 'ood': (48, 3, 32, 64)}
+  epoch 0 loss 4.1411e-02
+  epoch 10 loss 3.5155e-02
+  epoch 20 loss 3.4926e-02
+  epoch 30 loss 3.4763e-02
+  epoch 39 loss 3.4686e-02
+SFNO+P trained 787.0 s
+  epoch 0 loss 1.4818e-01
+  epoch 10 loss 3.7443e-02
+  epoch 20 loss 3.7319e-02
+  epoch 30 loss 3.7226e-02
+  epoch 39 loss 3.7176e-02
+SFNO trained 731.7 s
+test
+  FV1       shf 0.2370 tau 0.4599 h 0.1921 u 0.3034 v 0.2680 cons_cell 1.5e-01 cons_glob 4.4e-15
+  FV1+P     shf 0.2169 tau 0.4087 h 0.1805 u 0.2939 v 0.2567 cons_cell 8.2e-15 cons_glob 4.4e-15
+  FV2       shf 0.1952 tau 0.3980 h 0.1362 u 0.2672 v 0.2273 cons_cell 1.3e-01 cons_glob 4.4e-15
+  FV2+P     shf 0.1824 tau 0.3600 h 0.1314 u 0.2636 v 0.2220 cons_cell 7.8e-15 cons_glob 4.4e-15
+  bilinear  shf 0.2460 tau 0.4976 h 0.1771 u 0.3036 v 0.2662 cons_cell 2.2e-01 cons_glob 5.3e-04
+  spectral  shf 0.2172 tau 0.4398 h 0.1307 u 0.2883 v 0.2696 cons_cell 2.6e-01 cons_glob 8.8e-16
+  SFNO      shf 0.1689 tau 0.3433 h 0.1019 u 0.2435 v 0.2056 cons_cell 1.2e-01 cons_glob 7.0e-05
+  SFNO+P    shf 0.1599 tau 0.3212 h 0.0933 u 0.2402 v 0.1964 cons_cell 7.5e-15 cons_glob 4.4e-15
+  oracle    shf 0.0341 tau 0.0631 h 0.0000 u 0.0000 v 0.0000 cons_cell 6.1e-02 cons_glob 8.4e-15
+ood
+  FV1       shf 0.2714 tau 0.4480 h 0.1946 u 0.2951 v 0.2667 cons_cell 1.5e-01 cons_glob 4.2e-15
+  FV1+P     shf 0.2474 tau 0.3959 h 0.1841 u 0.2847 v 0.2547 cons_cell 3.9e-15 cons_glob 4.2e-15
+  FV2       shf 0.2186 tau 0.3805 h 0.1434 u 0.2546 v 0.2219 cons_cell 1.2e-01 cons_glob 4.2e-15
+  FV2+P     shf 0.2034 tau 0.3425 h 0.1393 u 0.2505 v 0.2165 cons_cell 3.8e-15 cons_glob 4.2e-15
+  bilinear  shf 0.2816 tau 0.4851 h 0.1811 u 0.2933 v 0.2623 cons_cell 2.2e-01 cons_glob 6.9e-04
+  spectral  shf 0.2373 tau 0.4131 h 0.1464 u 0.2708 v 0.2580 cons_cell 2.4e-01 cons_glob 1.3e-15
+  SFNO      shf 0.1862 tau 0.3230 h 0.1175 u 0.2280 v 0.1983 cons_cell 1.2e-01 cons_glob 4.9e-05
+  SFNO+P    shf 0.1757 tau 0.3002 h 0.1102 u 0.2237 v 0.1877 cons_cell 3.9e-15 cons_glob 4.2e-15
+  oracle    shf 0.0371 tau 0.0605 h 0.0000 u 0.0000 v 0.0000 cons_cell 5.8e-02 cons_glob 8.4e-15
+{
+ "FV1_separable": 0.00011085200048910338,
+ "FV1_sparse_spmv": 4.505300012169755e-05,
+ "FV2_separable": 0.0007989649998307868,
+ "bilinear": 0.00011256449988650274,
+ "spectral": 0.0003361875001246517,
+ "projection_separable": 0.0002158050001526135,
+ "projection_sparse_lu": 0.00036065349968339433,
+ "SFNO_inference": 0.031030253500375693,
+ "SFNO+P_inference": 0.03135665950003386,
+ "nnz_W": 21216,
+ "n_src": 2048,
+ "n_tgt": 10368,
+ "nnz_LU": 104859,
+ "hardware": "2 CPU cores, no GPU; times in seconds per coupling event, 3 fields"
+}
+total 1531 s

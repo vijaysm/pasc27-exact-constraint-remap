@@ -1,0 +1,11 @@
+[o3_s1] train graphs ready 26s, edges per target 34.8
+[o3_s1] epoch 0 field loss 2.700e-03 38s
+[o3_s1] epoch 12 field loss 2.469e-03 152s
+[o3_s1] epoch 24 field loss 3.263e-03 264s
+[o3_s1] epoch 36 field loss 3.010e-03 380s
+[o3_s1] epoch 48 field loss 2.756e-03 496s
+[o3_s1] epoch 60 field loss 2.973e-03 612s
+[o3_s1] epoch 72 field loss 2.664e-03 725s
+[o3_s1] epoch 84 field loss 2.548e-03 858s
+[o3_s1] epoch 96 field loss 2.537e-03 1005s
+[o3_s1] epoch 108 field loss 2.527e-03 1117s

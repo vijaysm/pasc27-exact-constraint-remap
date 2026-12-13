@@ -1,0 +1,105 @@
+{
+ "_meta": {
+  "host": "x3001c0s13b1n0",
+  "device": "cuda",
+  "threads": 8,
+  "cpus": 64,
+  "gpu": "NVIDIA A100-SXM4-40GB",
+  "torch": "2.8.0",
+  "numpy": "2.2.6",
+  "batch": 32,
+  "solver_arg": "auto",
+  "date": "2026-12-10 21:54:13",
+  "reps": 5
+ },
+ "structured_L0": {
+  "n_src": 2048,
+  "n_tgt": 10368,
+  "channels": 4,
+  "fv2": [
+   0.06395117100328207,
+   0.0626034929882735,
+   0.06438769100350328
+  ],
+  "P2": [
+   0.002406795014394447,
+   0.0024037289840634912,
+   0.002437241986626759
+  ],
+  "P2_solver": "chol",
+  "learned_gnn": [
+   0.17263012399780564,
+   0.17230301100062206,
+   0.18465806599124335
+  ],
+  "network_gnn": [
+   0.11450610400061123,
+   0.11447411400149576,
+   0.1147177200182341
+  ],
+  "params_gnn": 61380,
+  "peak_mem_gb_gnn": 2.822176456451416
+ },
+ "structured_L1": {
+  "n_src": 8192,
+  "n_tgt": 41472,
+  "channels": 4,
+  "fv2": [
+   0.173633134982083,
+   0.17319710800074972,
+   0.17397594900103286
+  ],
+  "P2": [
+   0.009034516988322139,
+   0.00902579101966694,
+   0.0090395669976715
+  ],
+  "P2_solver": "chol",
+  "learned_gnn": [
+   0.42009029700420797,
+   0.41973538100137375,
+   0.4201675610092934
+  ],
+  "network_gnn": [
+   0.2562752779922448,
+   0.2560858419747092,
+   0.256294483988313
+  ],
+  "params_gnn": 61380,
+  "peak_mem_gb_gnn": 11.710700988769531
+ },
+ "structured_L2": {
+  "n_src": 32768,
+  "n_tgt": 165888,
+  "channels": 4,
+  "fv2": [
+   0.5877911149873398,
+   0.5867607019899879,
+   0.5889900540059898
+  ],
+  "P2": [
+   0.060562834987649694,
+   0.057533432001946494,
+   0.06194548899657093
+  ],
+  "P2_solver": "chol",
+  "learned_gnn": "failed: CUDA out of memory. Tried to allocate 10.10 GiB. GPU 0 has a total capacity of 39.49 GiB of which 3.63 GiB is free. Including non-PyTorch memory, this process has 35.85 GiB memory in use. Of the alloc"
+ },
+ "structured_L3": {
+  "n_src": 131072,
+  "n_tgt": 663552,
+  "channels": 4,
+  "fv2": [
+   2.5933501700055785,
+   2.5920840809994843,
+   2.629162394994637
+  ],
+  "P2": [
+   0.10024570199311711,
+   0.10023057399666868,
+   0.10025805499753915
+  ],
+  "P2_solver": "cg",
+  "learned_gnn": "failed: CUDA out of memory. Tried to allocate 40.45 GiB. GPU 0 has a total capacity of 39.49 GiB of which 4.26 GiB is free. Including non-PyTorch memory, this process has 35.23 GiB memory in use. Of the alloc"
+ }
+}

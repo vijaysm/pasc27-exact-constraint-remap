@@ -1,0 +1,15 @@
+#!/bin/bash -l
+# Optional: run hpc/prep_alcf.sh (meshes and data caches, CPU only, roughly 30 min, not measured on Polaris) on a
+# debug node instead of a shared login node. Data (experiments/data/{train,test,ood}.npy) must be in place first.
+#PBS -N pasc27-prep
+#PBS -A ACCOUNT_TO_FILL
+#PBS -q debug
+#PBS -l select=1:system=polaris
+#PBS -l place=scatter
+#PBS -l walltime=1:00:00
+#PBS -l filesystems=home:grand:eagle
+#PBS -j oe
+set -eo pipefail
+ROOT=$(git -C "${PBS_O_WORKDIR}" rev-parse --show-toplevel 2>/dev/null || echo "${PBS_O_WORKDIR}/..")
+cd "$ROOT/hpc"
+./prep_alcf.sh

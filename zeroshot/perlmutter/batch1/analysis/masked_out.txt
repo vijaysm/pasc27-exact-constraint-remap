@@ -1,0 +1,34 @@
+== L2 n_tgt 116138 isolated 28 ocean 0.7109 coastal src 2806 min_f 1.18e-08 proj {'P': {'n_constraints': 18732, 'singular': False}, 'P2': {'n_constraints': 18732, 'singular': False}, 'P tau': {'n_constraints': 17516, 'singular': False}, 'P2 tau': {'n_constraints': 17516, 'singular': False}}
+  agg {'0.5': {'n_constraints': 18719, 'n_small': 351, 'singular': False}, '1.0': {'n_constraints': 18710, 'n_small': 519, 'singular': False}, '2.0': {'n_constraints': 18704, 'n_small': 810, 'singular': False}}
+  coast/all FV1,FV2: {'Y22': (1.131, 1.127), 'hills': (1.06, 0.931), 'TC2_h': (1.194, 1.246), 'RH4_h': (0.872, 0.891), 'vortex': (1.231, 1.233)}
+  global FV1/FV2: {'Y22': 8190.8, 'hills': 522.7, 'TC2_h': 990.3, 'RH4_h': 17.7, 'vortex': 3.6}
+  P2 masked all /FV2: {'Y22': '1.12e+03', 'hills': '1.05', 'TC2_h': '1.8e+03', 'RH4_h': '660', 'vortex': '96.1'} Y22 0.0937381364995164 8.370572589888802e-05
+  P2 unmasked rhs l2: {'Y22': '8.6e+05', 'Y16_32': '1.5e+06', 'hills': '1.9e+05', 'cap': '6.2e+04', 'TC2_h': '1e+06', 'RH4_h': '2.6e+06', 'vortex': '6.1e+05'}
+  P2 thr /FV2 all: {'Y22': 1.0, 'Y16_32': 0.977, 'hills': 0.997, 'cap': 0.982, 'TC2_h': 0.994, 'RH4_h': 0.995, 'vortex': 0.977}
+  P2 thr /FV2 coast: {'Y22': 1.016, 'Y16_32': 0.99, 'hills': 1.02, 'cap': 0.979, 'TC2_h': 1.008, 'RH4_h': 1.01, 'vortex': 0.973}
+  tau 0.1/0.9 vs 0.5 max rel change: 0.025774698671691576
+  P thr /FV2: {'Y22': 14.9, 'hills': 5.3, 'TC2_h': 12.3, 'RH4_h': 7.1, 'vortex': 1.1}
+  P (masked) present? ['FV2+P (unmasked rhs)', 'FV2+P (masked)', 'FV2+P (masked, f>=0.5)']
+  merged P2 tau0.5 /FV2: {'Y22': 1.39, 'Y16_32': 0.993, 'hills': 1.044, 'cap': 0.987, 'TC2_h': 1.441, 'RH4_h': 1.104, 'vortex': 0.979}
+  merged P2 tau1.0 /FV2: {'Y22': 1.125, 'Y16_32': 0.979, 'hills': 1.039, 'cap': 0.985, 'TC2_h': 1.155, 'RH4_h': 1.045, 'vortex': 0.979}
+  merged P2 tau2.0 /FV2: {'Y22': 1.108, 'Y16_32': 0.978, 'hills': 1.039, 'cap': 0.985, 'TC2_h': 1.147, 'RH4_h': 1.033, 'vortex': 0.979}
+  CAAS ext/FV2: {'Y22': 0.985, 'hills': 0.97, 'TC2_h': 0.88, 'RH4_h': 0.998, 'vortex': 0.686}
+  D1 beats best classical: [('vortex', 2, 0.984)] of 25  D1 mean Y22 0.0002574161248635641 ext Y22 8.245525992396773e-05
+  overshoot cap thr: 0.09785584154397643 0.09338836614514323  merged: 0.2924373583321552  FV2 over 1.6059992841772133e-12
+== L3 n_tgt 464506 isolated 71 ocean 0.7108 coastal src 6778 min_f 2.43e-07 proj {'P': {'n_constraints': 72984, 'singular': True}, 'P2': {'n_constraints': 72984, 'singular': False}, 'P tau': {'n_constraints': 69998, 'singular': False}, 'P2 tau': {'n_constraints': 69998, 'singular': False}}
+  agg {'0.5': {'n_constraints': 72949, 'n_small': 867, 'singular': False}, '1.0': {'n_constraints': 72924, 'n_small': 1318, 'singular': False}, '2.0': {'n_constraints': 72899, 'n_small': 2051, 'singular': False}}
+  coast/all FV1,FV2: {'Y22': (1.147, 1.164), 'hills': (1.034, 0.965), 'TC2_h': (1.216, 1.17), 'RH4_h': (0.871, 0.885), 'vortex': (1.208, 1.223)}
+  global FV1/FV2: {'Y22': 964.9, 'hills': 504.6, 'TC2_h': 656.4, 'RH4_h': 291.5, 'vortex': 7.3}
+  P2 masked all /FV2: {'Y22': '184', 'hills': '8.69', 'TC2_h': '218', 'RH4_h': '154', 'vortex': '2.08'} Y22 0.0037440233592114913 2.0326280322842506e-05
+  P2 unmasked rhs l2: {'Y22': '1.3e+04', 'Y16_32': '2.3e+04', 'hills': '1e+03', 'cap': '2.5e+03', 'TC2_h': '1.3e+04', 'RH4_h': '4.6e+04', 'vortex': '8e+03'}
+  P2 thr /FV2 all: {'Y22': 1.01, 'Y16_32': 0.987, 'hills': 0.999, 'cap': 0.981, 'TC2_h': 1.003, 'RH4_h': 0.998, 'vortex': 0.981}
+  P2 thr /FV2 coast: {'Y22': 1.142, 'Y16_32': 0.998, 'hills': 1.031, 'cap': 0.991, 'TC2_h': 1.115, 'RH4_h': 1.043, 'vortex': 0.983}
+  tau 0.1/0.9 vs 0.5 max rel change: 0.28310209236620554
+  P thr /FV2: {'Y22': 24.5, 'hills': 9.3, 'TC2_h': 21.5, 'RH4_h': 11.5, 'vortex': 1.5}
+  P (masked) present? ['FV2+P (masked, f>=0.5)']
+  merged P2 tau0.5 /FV2: {'Y22': 16.192, 'Y16_32': 1.325, 'hills': 3.776, 'cap': 0.985, 'TC2_h': 30.377, 'RH4_h': 11.804, 'vortex': 1.225}
+  merged P2 tau1.0 /FV2: {'Y22': 3.367, 'Y16_32': 0.999, 'hills': 1.499, 'cap': 0.982, 'TC2_h': 3.504, 'RH4_h': 2.392, 'vortex': 1.043}
+  merged P2 tau2.0 /FV2: {'Y22': 2.592, 'Y16_32': 0.994, 'hills': 1.032, 'cap': 0.982, 'TC2_h': 2.704, 'RH4_h': 2.313, 'vortex': 1.037}
+  CAAS ext/FV2: {'Y22': 0.996, 'hills': 0.992, 'TC2_h': 0.93, 'RH4_h': 1.0, 'vortex': 0.639}
+  D1 beats best classical: [] of 25  D1 mean Y22 0.0002302814621178745 ext Y22 2.0245966363885523e-05
+  overshoot cap thr: 0.0832550138678622 0.10189165359294779  merged: 0.21150121642920472  FV2 over 8.241432228020238e-12
