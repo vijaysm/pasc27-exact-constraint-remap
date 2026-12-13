@@ -15,10 +15,10 @@ source-consistent projection (Design 3). A snapshot of the submitted manuscript 
 | Path | Content | Paper |
 |---|---|---|
 | `testbed_a/prototype/` | Remap core, Designs 1 and 2 on spherical Voronoi pairs with quadrature overlaps | Sec. 3.3, 3.4, 4.1 |
-| `testbed_a/seeds/` | Five-seed runs of Designs 1 and 2, convergence under refinement, two-way drift and spectra | Sec. 5.1, Table 2 |
+| `testbed_a/seeds/` | Five replicates of Designs 1 and 2, convergence under refinement, two-way drift and spectra | Sec. 5.1, Table 2 |
 | `testbed_a/design2g/` | Design 2G (G2, G3) and the untrained prior G0; trained networks, logs, results | Sec. 3.5, 5.2, Table 3 |
 | `zeroshot/` | Designs 1 and 2 applied without retraining to Testbed B meshes, native cells and a masked ocean target | Sec. 4.3, 5.4, Table 7, Fig. 1 |
-| `zeroshot/perlmutter/` | Level-3 and five-seed runs on Perlmutter (batches 1 to 3) and their analysis scripts | Sec. 5.4 |
+| `zeroshot/perlmutter/` | Level-3 runs and five-replicate runs on Perlmutter (batches 1 to 3) and their analysis scripts | Sec. 5.4 |
 | `testbed_b/experiments/` | Shallow-water testbed, classical maps (FV1, FV2), projections P and P2, Design 3 (SFNO, graph) | Sec. 3.6, 4.2, 5.3, Tables 4, 5 |
 | `testbed_b/hpc/` | Polaris (PBS) and Perlmutter (Slurm) job scripts and sweep configurations | Sec. 4.2 |
 | `testbed_b/results/` | Stage 0 to 3 GPU results, cost benchmarks and extra evaluations | Sec. 5.3, Tables 5, 6 |
@@ -26,8 +26,13 @@ source-consistent projection (Design 3). A snapshot of the submitted manuscript 
 | `paper/` | Manuscript source and PDF as submitted, and the figure scripts | |
 | `provenance/` | Origin and checksum of every file, the cleanup diff, notes on archived outputs | |
 
-Run tags `his1`, `his2` and file names `results_his_*` refer to the unstructured Testbed B pair (cubed sphere to
-icosahedral Voronoi); they are kept as recorded in the original runs.
+Names in the code and the result files are kept as recorded in the original runs:
+
+- `seed` (`s0` to `s4` in file names and tags) is the index of an independent training replicate; the paper calls
+  these replicates. A replicate fixes the random initial weights and the order of training samples.
+- `oracle` (for example `R2+oracle limiter`) is the Design 1 limiter applied with the reference labels, the bound
+  option closest to the exact target average in each flagged cell; the paper calls these the reference labels.
+- `his1`, `his2` and `results_his_*` refer to the unstructured Testbed B pair (cubed sphere to icosahedral Voronoi).
 
 ## Environment
 
@@ -53,7 +58,7 @@ tests. See `provenance/VERIFICATION.md` for the expected output and the two know
 
 | Paper item | Command (from the folder named) | Output |
 |---|---|---|
-| Table 2, Sec. 5.1 (Testbed A) | `testbed_a/seeds`: `python3 seeds_d1.py`, `python3 seeds_d2.py <seed>`, `python3 conv_seeds.py <seed>`, then `python3 summarize_d1.py`, `summarize_d2.py`, `summarize_conv.py` | `summary_*.json` |
+| Table 2, Sec. 5.1 (Testbed A) | `testbed_a/seeds`: `python3 seeds_d1.py`, `python3 seeds_d2.py <replicate>`, `python3 conv_seeds.py <replicate>`, then `python3 summarize_d1.py`, `summarize_d2.py`, `summarize_conv.py` | `summary_*.json` |
 | Sec. 5.1 (two-way drift, Testbed A) | `testbed_a/seeds`: `python3 roundtrip_spectrum.py` | `results_roundtrip_spectrum.json` |
 | Table 3, Sec. 5.2 (Design 2G) | `testbed_a/design2g`: `./run_all.sh` (training, about 25 to 50 min per run), `python3 summarize.py`, `python3 weight_norms.py` | `results_o{2,3}_s*.json`, `summary_design2g.*` |
 | Table 4, Sec. 5.3 (P and P2 under refinement) | `testbed_b/experiments`: `python3 refine_study.py` | `results_refine_classical.json` |
