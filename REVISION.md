@@ -22,8 +22,9 @@ Archived values for the same case (zeroshot/perlmutter/batch1/results_topology_l
 
 LSQR stopped with istop = 3: its condition estimate reached SciPy's default `conlim` = 1e8. It did not reach the
 iteration limit or the 1e-15 tolerances. The finer pair has smaller polar source cells relative to the target cells
-(source to target area ratios down to 1.8%), which raises the condition number of the constraint matrix from about
-9e6 to 1e8. A direct minimum-norm solve of the same constraints (sparse LU of C_r C_r^T, one redundant constraint
+(the paper reports smallest source to target area ratios falling from 3.5% to 1.8% under refinement). LSQR's
+condition estimate rose from 9e6 on ll90-vor6 to the 1e8 limit on ll180s-vor7; that the small polar cells cause
+this rise is a hypothesis, not tested here. A direct minimum-norm solve of the same constraints (sparse LU of C_r C_r^T, one redundant constraint
 dropped; 38 s to factor, 228,641 rows) restores roundoff. The shipped pipeline is unchanged on this branch.
 
 ## 2. Manuscript (paper/main.tex)
