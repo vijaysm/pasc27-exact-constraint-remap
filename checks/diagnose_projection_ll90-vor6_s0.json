@@ -1,0 +1,88 @@
+{
+ "pair": "ll90-vor6",
+ "seed": 0,
+ "n_src": 16200,
+ "n_tgt": 40962,
+ "edges": 334400,
+ "deficient": 2,
+ "maps": {
+  "2A": [
+   {
+    "method": "before projection",
+    "max_row_sum_error": 6.661338147750939e-16,
+    "max_rel_col_sum_error": 0.0003375538818559819,
+    "rel_integral_error_Y22": 1.2095520294814097e-06,
+    "min_weight": 7.808042122675063e-09
+   },
+   {
+    "method": "LSQR, iter_lim 20000",
+    "max_row_sum_error": 1.3322676295501878e-15,
+    "max_rel_col_sum_error": 2.2659542949830223e-11,
+    "rel_integral_error_Y22": 2.827159716856461e-16,
+    "min_weight": -0.0005699917811861838,
+    "istop": 1,
+    "itn": 2346,
+    "acond": "9.1e+06",
+    "seconds": 11.6
+   },
+   {
+    "method": "LSQR, iter_lim 200000",
+    "max_row_sum_error": 1.3322676295501878e-15,
+    "max_rel_col_sum_error": 2.2659542949830223e-11,
+    "rel_integral_error_Y22": 2.827159716856461e-16,
+    "min_weight": -0.0005699917811861838,
+    "istop": 1,
+    "itn": 2346,
+    "acond": "9.1e+06",
+    "seconds": 11.4
+   },
+   {
+    "method": "direct (sparse LU)",
+    "max_row_sum_error": 6.661338147750939e-16,
+    "max_rel_col_sum_error": 3.4618498267976544e-11,
+    "rel_integral_error_Y22": 4.2407395752846914e-16,
+    "min_weight": -0.0005699917811046873,
+    "seconds": 0.0
+   }
+  ],
+  "2B": [
+   {
+    "method": "before projection",
+    "max_row_sum_error": 6.661338147750939e-16,
+    "max_rel_col_sum_error": 0.00014770085822679569,
+    "rel_integral_error_Y22": 2.6418643005942437e-06,
+    "min_weight": 1.5279149279420782e-08
+   },
+   {
+    "method": "LSQR, iter_lim 20000",
+    "max_row_sum_error": 6.661338147750939e-16,
+    "max_rel_col_sum_error": 6.500132070378693e-12,
+    "rel_integral_error_Y22": 7.067899292141153e-16,
+    "min_weight": -0.00024198512005950282,
+    "istop": 1,
+    "itn": 2323,
+    "acond": "9.0e+06",
+    "seconds": 11.8
+   },
+   {
+    "method": "LSQR, iter_lim 200000",
+    "max_row_sum_error": 6.661338147750939e-16,
+    "max_rel_col_sum_error": 6.500132070378693e-12,
+    "rel_integral_error_Y22": 7.067899292141153e-16,
+    "min_weight": -0.00024198512005950282,
+    "istop": 1,
+    "itn": 2323,
+    "acond": "9.0e+06",
+    "seconds": 12.2
+   },
+   {
+    "method": "direct (sparse LU)",
+    "max_row_sum_error": 5.551115123125783e-16,
+    "max_rel_col_sum_error": 3.053119380309792e-11,
+    "rel_integral_error_Y22": 9.895059008997613e-16,
+    "min_weight": -0.00024198511981412055,
+    "seconds": 0.1
+   }
+  ]
+ }
+}
